@@ -16,6 +16,7 @@ export function ConfirmarPago({ cliente, grupo, folios, pagado, conCheck = false
   cliente: { nombre: string; rut: string };
   grupo: GrupoPago;
 }) {
+  const etiqueta = conCheck ? `Marcar transferencia realizada a ${cliente.nombre} por ${formatCLP(grupo.total)}` : undefined;
   const dialog = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [guardando, iniciar] = useTransition();
@@ -31,13 +32,13 @@ export function ConfirmarPago({ cliente, grupo, folios, pagado, conCheck = false
 
   return (
     <>
-      <button type="button" className={conCheck
-        ? "flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-3 font-semibold text-white hover:bg-emerald-800"
+      <button type="button" aria-label={etiqueta} title={etiqueta} className={conCheck
+        ? "grid size-11 place-items-center rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 focus-visible:outline-emerald-700"
         : boton} onClick={() => {
         setError(null);
         dialog.current?.showModal();
       }}>
-        {conCheck ? <><Check aria-hidden="true" size={20} /> Transferencia realizada</> : "Registrar transferencia realizada"}
+        {conCheck ? <Check aria-hidden="true" size={22} strokeWidth={2.5} /> : "Registrar transferencia realizada"}
       </button>
       <dialog ref={dialog} aria-label="Registrar pago semanal" onCancel={e => {
         if (guardando) e.preventDefault();

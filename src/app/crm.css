@@ -279,12 +279,12 @@
   flex: none;
 }
 .recent tr:nth-child(even) .person span,
-.transfer-list > details:nth-child(even) .person span {
+.transfer-list > div:nth-child(even) .person span {
   background: #e2f6ef;
   color: #10745c;
 }
 .recent tr:nth-child(3n) .person span,
-.transfer-list > details:nth-child(3n) .person span {
+.transfer-list > div:nth-child(3n) .person span {
   background: #f0ebff;
   color: #6946b5;
 }

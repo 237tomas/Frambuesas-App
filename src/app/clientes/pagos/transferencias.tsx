@@ -46,33 +46,39 @@ export async function Transferencias({ semana }: { semana: Semana }) {
           const pagado = anteriores.reduce((s, f) => s + f.montoTotal, 0);
           const iniciales = nombre.trim().split(/\s+/).slice(0, 2).map(s => s[0]).join("").toUpperCase();
           return (
-            <details key={clienteId} name="transferencias-pendientes" className="group/cliente">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center gap-2 rounded-2xl px-3 py-3 text-sm hover:bg-rose-50/50 focus-visible:outline-rose-600 sm:gap-4 sm:px-5 sm:text-base [&::-webkit-details-marker]:hidden">
-                <span className="person min-w-0 flex-1">
-                  <span aria-hidden="true">{iniciales}</span>
-                  {nombre}
-                </span>
-                <strong className="shrink-0 tabular-nums">
-                  <span className="sr-only">Saldo a transferir </span>{formatCLP(monto)}
-                </strong>
-                <ChevronDown aria-hidden="true" size={18} className="shrink-0 text-zinc-500 group-open/cliente:rotate-180" />
-              </summary>
-              <div className="px-3 pb-4 sm:px-5 sm:pb-5">
-                <p className="mb-3 text-sm text-zinc-600">RUT {rut}</p>
-                <Cuenta clienteId={clienteId} datos={datos.get(clienteId) ?? null} monto={monto} />
-                <details className="my-3 text-sm text-zinc-600">
-                  <summary className="cursor-pointer py-2">
-                    {filas.length === 1 ? "1 entrega" : filas.length + " entregas"} · {kg(kilos)} · Ver detalle
-                  </summary>
-                  {filas.map(f => (
-                    <p key={f.id} className="mt-2 break-words">{f.folio} · {formatFechaChile(f.createdAt)} · {kg(f.kilos)} × {formatCLP(f.precioKilo)}/kg · {formatCLP(f.montoTotal)}</p>
-                  ))}
-                </details>
-                {pagado > 0 && <p className="mb-4 text-sm text-amber-900">Ya recibió {formatCLP(pagado)} por otras entregas de esta semana.</p>}
+            <div key={clienteId} className="relative">
+              <details name="transferencias-pendientes" className="group/cliente">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center gap-2 rounded-2xl py-3 pl-3 pr-16 text-sm hover:bg-rose-50/50 focus-visible:outline-rose-600 sm:gap-4 sm:pl-5 sm:pr-20 sm:text-base [&::-webkit-details-marker]:hidden">
+                  <span className="person min-w-0 flex-1">
+                    <span aria-hidden="true">{iniciales}</span>
+                    <bdi className="min-w-0">
+                      {nombre}
+                      <small className="block text-xs font-normal leading-4 text-zinc-600">RUT {rut}</small>
+                    </bdi>
+                  </span>
+                  <strong className="shrink-0 tabular-nums">
+                    <span className="sr-only">Saldo a transferir </span>{formatCLP(monto)}
+                  </strong>
+                  <ChevronDown aria-hidden="true" size={18} className="shrink-0 text-zinc-500 group-open/cliente:rotate-180" />
+                </summary>
+                <div className="px-3 pb-4 sm:px-5 sm:pb-5">
+                  <Cuenta clienteId={clienteId} datos={datos.get(clienteId) ?? null} monto={monto} />
+                  <details className="my-3 text-sm text-zinc-600">
+                    <summary className="cursor-pointer py-2">
+                      {filas.length === 1 ? "1 entrega" : filas.length + " entregas"} · {kg(kilos)} · Ver detalle
+                    </summary>
+                    {filas.map(f => (
+                      <p key={f.id} className="mt-2 break-words">{f.folio} · {formatFechaChile(f.createdAt)} · {kg(f.kilos)} × {formatCLP(f.precioKilo)}/kg · {formatCLP(f.montoTotal)}</p>
+                    ))}
+                  </details>
+                  {pagado > 0 && <p className="mb-4 text-sm text-amber-900">Ya recibió {formatCLP(pagado)} por otras entregas de esta semana.</p>}
+                </div>
+              </details>
+              <div className="absolute right-2 top-2 sm:top-2.5 sm:right-4">
                 <ConfirmarPago conCheck cliente={{ nombre, rut }} pagado={pagado} folios={filas.map(f => f.folio)}
                   grupo={{ clienteId, fecha: sabado, total: monto, ids: filas.map(f => f.id) }} />
               </div>
-            </details>
+            </div>
           );
         })}
       </div>
