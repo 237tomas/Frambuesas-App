@@ -19,7 +19,7 @@ const nuevoClienteSchema = z.object({
     .int("El precio por kilo debe ser un número entero.")
     .nonnegative("El precio por kilo no puede ser negativo."),
   activo: z.boolean(),
-  notas: z
+  datosTransferencia: z
     .string()
     .trim()
     .transform((value) => (value.length > 0 ? value : null)),
@@ -34,7 +34,7 @@ export async function crearCliente(formData: FormData) {
     telefonoWhatsapp: formData.get("telefonoWhatsapp"),
     precioKiloActual: formData.get("precioKiloActual"),
     activo: formData.get("activo") === "on",
-    notas: formData.get("notas") ?? "",
+    datosTransferencia: formData.get("datosTransferencia") ?? "",
   };
 
   const parsed = nuevoClienteSchema.safeParse(rawData);
@@ -61,6 +61,7 @@ export async function crearCliente(formData: FormData) {
   revalidatePath("/compras");
   revalidatePath("/comprobantes");
   revalidatePath("/clientes");
+  revalidatePath("/clientes/pagos");
   revalidatePath("/clientes/nuevo");
   redirect("/clientes/nuevo?ok=1");
 }

@@ -1,3 +1,4 @@
+import { DatosTransferencia } from "../datos-transferencia";
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/admin-auth";
 import { crearCliente } from "./actions";
@@ -141,18 +142,7 @@ export default async function NuevoClientePage({
             </label>
           </div>
 
-          <div className="grid gap-2">
-            <label htmlFor="notas" className="text-sm font-medium text-zinc-800">
-              Notas
-            </label>
-            <textarea
-              id="notas"
-              name="notas"
-              rows={4}
-              placeholder="Comentarios adicionales del cliente..."
-              className="rounded-xl border border-zinc-300 px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-rose-400 focus:ring-4 focus:ring-rose-100"
-            />
-          </div>
+          <DatosTransferencia />
 
           <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:justify-end">
             <button

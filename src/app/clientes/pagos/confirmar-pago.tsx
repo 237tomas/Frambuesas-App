@@ -32,7 +32,7 @@ export function ConfirmarPago({ cliente, grupo, folios, pagado }: {
       <button className={boton} onClick={() => {
         setError(null);
         dialog.current?.showModal();
-      }}>Registrar transferencia</button>
+      }}>Registrar transferencia realizada</button>
       <dialog ref={dialog} aria-label="Registrar pago semanal" onCancel={e => {
         if (guardando) e.preventDefault();
       }} className="fixed max-h-[90dvh] overflow-auto break-words inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-5 text-zinc-900 backdrop:bg-zinc-950/45">

@@ -82,6 +82,7 @@ export const ClienteScalarFieldEnum = {
   precioKiloActual: 'precioKiloActual',
   activo: 'activo',
   notas: 'notas',
+  datosTransferencia: 'datosTransferencia',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

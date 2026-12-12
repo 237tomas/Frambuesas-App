@@ -45,9 +45,19 @@ export async function pagosSemana(fecha: string | undefined, consulta: string) {
     inmediatos: new Map<string, typeof filas>(),
     antiguos: new Map<string, typeof filas>(),
   };
+  const pendientesSemana = new Set<string>();
+  let totalSemana = 0;
+  let pagosSemanales = 0;
   const busqueda = normalizar(consulta);
   for (const fila of filas) {
     const { cliente, clienteId, modalidadPago, pagadoEn } = fila;
+    if (modalidadPago === "SABADO") {
+      if (pagadoEn) pagosSemanales++;
+      else {
+        pendientesSemana.add(clienteId);
+        totalSemana += fila.montoTotal;
+      }
+    }
     if (!normalizar(cliente.nombre).includes(busqueda) && !normalizar(cliente.rut).includes(busqueda)) continue;
     const grupo = modalidadPago === null ? grupos.antiguos
       : modalidadPago === "INMEDIATO" ? grupos.inmediatos
@@ -56,6 +66,7 @@ export async function pagosSemana(fecha: string | undefined, consulta: string) {
     grupo.get(clienteId)!.push(fila);
   }
   return {
+    totalSemana, cantidadPendientes: pendientesSemana.size, pagosSemanales,
     grupos, domingo, sabado, vencida: sabado < hoy, atrasos,
     clientesVencidos: new Set(vencidos.map(v => v.clienteId)).size,
   };

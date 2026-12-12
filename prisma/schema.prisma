@@ -20,6 +20,7 @@ model Cliente {
   precioKiloActual   Int
   activo             Boolean  @default(true)
   notas              String?
+  datosTransferencia String?
   comprobantes       Comprobante[]
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt

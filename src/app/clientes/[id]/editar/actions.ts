@@ -14,7 +14,7 @@ const editarClienteSchema = z.object({
   telefonoWhatsapp: z.string().trim().min(1),
   precioKiloActual: z.coerce.number().int().nonnegative(),
   activo: z.boolean(),
-  notas: z
+  datosTransferencia: z
     .string()
     .trim()
     .transform((value) => (value.length > 0 ? value : null)),
@@ -30,7 +30,7 @@ export async function actualizarCliente(formData: FormData) {
     telefonoWhatsapp: formData.get("telefonoWhatsapp"),
     precioKiloActual: formData.get("precioKiloActual"),
     activo: formData.get("activo") === "on",
-    notas: formData.get("notas") ?? "",
+    datosTransferencia: formData.get("datosTransferencia"),
   };
 
   const parsed = editarClienteSchema.safeParse(rawData);
@@ -49,7 +49,7 @@ export async function actualizarCliente(formData: FormData) {
         telefonoWhatsapp: parsed.data.telefonoWhatsapp,
         precioKiloActual: parsed.data.precioKiloActual,
         activo: parsed.data.activo,
-        notas: parsed.data.notas,
+        datosTransferencia: parsed.data.datosTransferencia,
       },
     });
   } catch (error) {
@@ -67,6 +67,7 @@ export async function actualizarCliente(formData: FormData) {
   revalidatePath("/comprobantes");
   revalidatePath("/");
   revalidatePath("/clientes");
+  revalidatePath("/clientes/pagos");
   revalidatePath(`/clientes/${parsed.data.id}/editar`);
   redirect(`/clientes/${parsed.data.id}/editar?ok=1`);
 }

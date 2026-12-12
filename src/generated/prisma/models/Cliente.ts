@@ -42,6 +42,7 @@ export type ClienteMinAggregateOutputType = {
   precioKiloActual: number | null
   activo: boolean | null
   notas: string | null
+  datosTransferencia: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -54,6 +55,7 @@ export type ClienteMaxAggregateOutputType = {
   precioKiloActual: number | null
   activo: boolean | null
   notas: string | null
+  datosTransferencia: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -66,6 +68,7 @@ export type ClienteCountAggregateOutputType = {
   precioKiloActual: number
   activo: number
   notas: number
+  datosTransferencia: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -88,6 +91,7 @@ export type ClienteMinAggregateInputType = {
   precioKiloActual?: true
   activo?: true
   notas?: true
+  datosTransferencia?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -100,6 +104,7 @@ export type ClienteMaxAggregateInputType = {
   precioKiloActual?: true
   activo?: true
   notas?: true
+  datosTransferencia?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -112,6 +117,7 @@ export type ClienteCountAggregateInputType = {
   precioKiloActual?: true
   activo?: true
   notas?: true
+  datosTransferencia?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -211,6 +217,7 @@ export type ClienteGroupByOutputType = {
   precioKiloActual: number
   activo: boolean
   notas: string | null
+  datosTransferencia: string | null
   createdAt: Date
   updatedAt: Date
   _count: ClienteCountAggregateOutputType | null
@@ -246,6 +253,7 @@ export type ClienteWhereInput = {
   precioKiloActual?: Prisma.IntFilter<"Cliente"> | number
   activo?: Prisma.BoolFilter<"Cliente"> | boolean
   notas?: Prisma.StringNullableFilter<"Cliente"> | string | null
+  datosTransferencia?: Prisma.StringNullableFilter<"Cliente"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Cliente"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Cliente"> | Date | string
   comprobantes?: Prisma.ComprobanteListRelationFilter
@@ -259,6 +267,7 @@ export type ClienteOrderByWithRelationInput = {
   precioKiloActual?: Prisma.SortOrder
   activo?: Prisma.SortOrder
   notas?: Prisma.SortOrderInput | Prisma.SortOrder
+  datosTransferencia?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   comprobantes?: Prisma.ComprobanteOrderByRelationAggregateInput
@@ -275,6 +284,7 @@ export type ClienteWhereUniqueInput = Prisma.AtLeast<{
   precioKiloActual?: Prisma.IntFilter<"Cliente"> | number
   activo?: Prisma.BoolFilter<"Cliente"> | boolean
   notas?: Prisma.StringNullableFilter<"Cliente"> | string | null
+  datosTransferencia?: Prisma.StringNullableFilter<"Cliente"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Cliente"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Cliente"> | Date | string
   comprobantes?: Prisma.ComprobanteListRelationFilter
@@ -288,6 +298,7 @@ export type ClienteOrderByWithAggregationInput = {
   precioKiloActual?: Prisma.SortOrder
   activo?: Prisma.SortOrder
   notas?: Prisma.SortOrderInput | Prisma.SortOrder
+  datosTransferencia?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ClienteCountOrderByAggregateInput
@@ -308,6 +319,7 @@ export type ClienteScalarWhereWithAggregatesInput = {
   precioKiloActual?: Prisma.IntWithAggregatesFilter<"Cliente"> | number
   activo?: Prisma.BoolWithAggregatesFilter<"Cliente"> | boolean
   notas?: Prisma.StringNullableWithAggregatesFilter<"Cliente"> | string | null
+  datosTransferencia?: Prisma.StringNullableWithAggregatesFilter<"Cliente"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Cliente"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Cliente"> | Date | string
 }
@@ -320,6 +332,7 @@ export type ClienteCreateInput = {
   precioKiloActual: number
   activo?: boolean
   notas?: string | null
+  datosTransferencia?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   comprobantes?: Prisma.ComprobanteCreateNestedManyWithoutClienteInput
@@ -333,6 +346,7 @@ export type ClienteUncheckedCreateInput = {
   precioKiloActual: number
   activo?: boolean
   notas?: string | null
+  datosTransferencia?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   comprobantes?: Prisma.ComprobanteUncheckedCreateNestedManyWithoutClienteInput
@@ -346,6 +360,7 @@ export type ClienteUpdateInput = {
   precioKiloActual?: Prisma.IntFieldUpdateOperationsInput | number
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  datosTransferencia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comprobantes?: Prisma.ComprobanteUpdateManyWithoutClienteNestedInput
@@ -359,6 +374,7 @@ export type ClienteUncheckedUpdateInput = {
   precioKiloActual?: Prisma.IntFieldUpdateOperationsInput | number
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  datosTransferencia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comprobantes?: Prisma.ComprobanteUncheckedUpdateManyWithoutClienteNestedInput
@@ -372,6 +388,7 @@ export type ClienteCreateManyInput = {
   precioKiloActual: number
   activo?: boolean
   notas?: string | null
+  datosTransferencia?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -384,6 +401,7 @@ export type ClienteUpdateManyMutationInput = {
   precioKiloActual?: Prisma.IntFieldUpdateOperationsInput | number
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  datosTransferencia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -396,6 +414,7 @@ export type ClienteUncheckedUpdateManyInput = {
   precioKiloActual?: Prisma.IntFieldUpdateOperationsInput | number
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  datosTransferencia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -408,6 +427,7 @@ export type ClienteCountOrderByAggregateInput = {
   precioKiloActual?: Prisma.SortOrder
   activo?: Prisma.SortOrder
   notas?: Prisma.SortOrder
+  datosTransferencia?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -424,6 +444,7 @@ export type ClienteMaxOrderByAggregateInput = {
   precioKiloActual?: Prisma.SortOrder
   activo?: Prisma.SortOrder
   notas?: Prisma.SortOrder
+  datosTransferencia?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -436,6 +457,7 @@ export type ClienteMinOrderByAggregateInput = {
   precioKiloActual?: Prisma.SortOrder
   activo?: Prisma.SortOrder
   notas?: Prisma.SortOrder
+  datosTransferencia?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -495,6 +517,7 @@ export type ClienteCreateWithoutComprobantesInput = {
   precioKiloActual: number
   activo?: boolean
   notas?: string | null
+  datosTransferencia?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -507,6 +530,7 @@ export type ClienteUncheckedCreateWithoutComprobantesInput = {
   precioKiloActual: number
   activo?: boolean
   notas?: string | null
+  datosTransferencia?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -535,6 +559,7 @@ export type ClienteUpdateWithoutComprobantesInput = {
   precioKiloActual?: Prisma.IntFieldUpdateOperationsInput | number
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  datosTransferencia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -547,6 +572,7 @@ export type ClienteUncheckedUpdateWithoutComprobantesInput = {
   precioKiloActual?: Prisma.IntFieldUpdateOperationsInput | number
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  datosTransferencia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -590,6 +616,7 @@ export type ClienteSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   precioKiloActual?: boolean
   activo?: boolean
   notas?: boolean
+  datosTransferencia?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   comprobantes?: boolean | Prisma.Cliente$comprobantesArgs<ExtArgs>
@@ -604,6 +631,7 @@ export type ClienteSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   precioKiloActual?: boolean
   activo?: boolean
   notas?: boolean
+  datosTransferencia?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["cliente"]>
@@ -616,6 +644,7 @@ export type ClienteSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   precioKiloActual?: boolean
   activo?: boolean
   notas?: boolean
+  datosTransferencia?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["cliente"]>
@@ -628,11 +657,12 @@ export type ClienteSelectScalar = {
   precioKiloActual?: boolean
   activo?: boolean
   notas?: boolean
+  datosTransferencia?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ClienteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "rut" | "nombre" | "telefonoWhatsapp" | "precioKiloActual" | "activo" | "notas" | "createdAt" | "updatedAt", ExtArgs["result"]["cliente"]>
+export type ClienteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "rut" | "nombre" | "telefonoWhatsapp" | "precioKiloActual" | "activo" | "notas" | "datosTransferencia" | "createdAt" | "updatedAt", ExtArgs["result"]["cliente"]>
 export type ClienteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   comprobantes?: boolean | Prisma.Cliente$comprobantesArgs<ExtArgs>
   _count?: boolean | Prisma.ClienteCountOutputTypeDefaultArgs<ExtArgs>
@@ -653,6 +683,7 @@ export type $ClientePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     precioKiloActual: number
     activo: boolean
     notas: string | null
+    datosTransferencia: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["cliente"]>
@@ -1086,6 +1117,7 @@ export interface ClienteFieldRefs {
   readonly precioKiloActual: Prisma.FieldRef<"Cliente", 'Int'>
   readonly activo: Prisma.FieldRef<"Cliente", 'Boolean'>
   readonly notas: Prisma.FieldRef<"Cliente", 'String'>
+  readonly datosTransferencia: Prisma.FieldRef<"Cliente", 'String'>
   readonly createdAt: Prisma.FieldRef<"Cliente", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Cliente", 'DateTime'>
 }
