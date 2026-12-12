@@ -3,12 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { leerKilos } from "@/lib/pago";
 import { requireAdmin } from "@/lib/admin-auth";
 import { crearComprobanteParaCliente } from "@/lib/comprobante-service";
 
 const crearCompraSchema = z.object({
   clienteId: z.string().trim().min(1),
-  kilos: z.coerce.number().positive(),
+  kilos: z.string().transform(leerKilos).pipe(z.number().positive()),
   precioKilo: z.coerce.number().int().positive().max(2147483647),
   bandejas: z.coerce.number().int().min(0).max(2147483647),
   gramosBandeja: z.coerce.number().int().min(0).max(2147483647),

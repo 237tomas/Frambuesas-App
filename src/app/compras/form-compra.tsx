@@ -1,6 +1,6 @@
 "use client";
 
-import { calcularPago, calcularPeso, kg } from "@/lib/pago";
+import { calcularPago, calcularPeso, kg, leerKilos } from "@/lib/pago";
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { ClienteSearchField } from "@/app/comprobantes/cliente-search-field";
@@ -39,7 +39,10 @@ export function FormCompra({
   const [valor, setValor] = useState("");
   const [kilos, setKilos] = useState("");
   const precio = personalizado ? Number(valor) : diario;
-  const peso = Number(kilos);
+  const peso = leerKilos(kilos);
+  const [editandoKilos, setEditandoKilos] = useState(false);
+  const kilosInvalidos =
+    kilos !== "" && !(peso > 0) && !(editandoKilos && /^\d*[.,]$/.test(kilos));
   const [cantidad, setCantidad] = useState("");
   const [tara, setTara] = useState(gramosBandeja);
   const [pesoCambio, setPesoCambio] = useState(false);
@@ -124,13 +127,20 @@ export function FormCompra({
                 id="kilos"
                 value={kilos}
                 onChange={(event) => setKilos(event.target.value)}
-                type="number"
+                onFocus={() => setEditandoKilos(true)}
+                onBlur={() => setEditandoKilos(false)}
+                type="text"
                 inputMode="decimal"
-                min="0.001"
-                step="0.001"
+                aria-invalid={kilosInvalidos}
+                aria-describedby={kilosInvalidos ? "error-kilos" : undefined}
                 required
-                placeholder="10.5"
+                placeholder="10,5"
               />
+              {kilosInvalidos && (
+                <p id="error-kilos" className="text-xs text-rose-700">
+                  Usa un peso positivo con hasta 3 decimales, por ejemplo 10,525.
+                </p>
+              )}
             </div>
             <div className="grid gap-1">
               <label className="text-[13px] font-semibold" htmlFor="bandejas">

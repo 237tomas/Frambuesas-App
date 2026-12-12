@@ -1,3 +1,9 @@
+export function leerKilos(valor: string): number {
+  const texto = valor.trim();
+  if (!/^(?:\d+|\d*[.,]\d{1,3})$/.test(texto)) return NaN;
+  return Number(texto.replace(",", "."));
+}
+
 export function calcularPeso(bruto: number, bandejas: number, gramos: number) {
   const gramosBrutos = Math.round(bruto * 1000);
   const tara = bandejas * gramos;
