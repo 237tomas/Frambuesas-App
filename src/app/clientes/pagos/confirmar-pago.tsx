@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { registrarPago } from "./registrar-pago";
 import { formatCLP } from "@/lib/comprobante-ui";
@@ -8,7 +9,8 @@ import type { GrupoPago } from "@/lib/pagar-grupo";
 
 const boton = "min-h-11 rounded-xl bg-rose-600 px-4 font-semibold text-white hover:bg-rose-700 disabled:opacity-50";
 
-export function ConfirmarPago({ cliente, grupo, folios, pagado }: {
+export function ConfirmarPago({ cliente, grupo, folios, pagado, conCheck = false }: {
+  conCheck?: boolean;
   folios: string[];
   pagado: number;
   cliente: { nombre: string; rut: string };
@@ -29,10 +31,14 @@ export function ConfirmarPago({ cliente, grupo, folios, pagado }: {
 
   return (
     <>
-      <button className={boton} onClick={() => {
+      <button type="button" className={conCheck
+        ? "flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-3 font-semibold text-white hover:bg-emerald-800"
+        : boton} onClick={() => {
         setError(null);
         dialog.current?.showModal();
-      }}>Registrar transferencia realizada</button>
+      }}>
+        {conCheck ? <><Check aria-hidden="true" size={20} /> Transferencia realizada</> : "Registrar transferencia realizada"}
+      </button>
       <dialog ref={dialog} aria-label="Registrar pago semanal" onCancel={e => {
         if (guardando) e.preventDefault();
       }} className="fixed max-h-[90dvh] overflow-auto break-words inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-5 text-zinc-900 backdrop:bg-zinc-950/45">
