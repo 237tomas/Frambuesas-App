@@ -7,7 +7,7 @@ import { RutInput } from "../../rut-input";
 import { actualizarCliente } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Editar Cliente",
+  title: "Editar cliente",
   description: "Actualizacion de datos del cliente",
 };
 
@@ -54,35 +54,14 @@ export default async function EditarClientePage({
   const errorMessage = getErrorMessage(error);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-zinc-50 via-white to-zinc-100 px-4 py-10">
-      <main className="w-full max-w-3xl rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl shadow-zinc-200/70 sm:p-8">
-        <div className="mb-8 flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <main className="max-w-3xl">
+        <header className="page-heading">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-zinc-500">
-              Frambuesas App
-            </p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight text-zinc-900">
-              Editar Cliente
-            </h1>
-            <p className="mt-2 text-sm text-zinc-600">
-              Ajusta la informacion del cliente y guarda los cambios.
-            </p>
+            <h1>Editar cliente</h1>
+            <p>Ajusta la información del cliente y guarda los cambios.</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href="/compras"
-              className="inline-flex h-10 items-center rounded-full bg-rose-600 px-4 text-sm font-semibold text-white transition hover:bg-rose-700"
-            >
-              Nueva Compra
-            </Link>
-            <Link
-              href="/clientes"
-              className="inline-flex h-10 items-center rounded-full border border-zinc-300 px-4 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50"
-            >
-              Volver a clientes
-            </Link>
-          </div>
-        </div>
+        </header>
 
         {successMessage ? (
           <p className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
@@ -96,7 +75,7 @@ export default async function EditarClientePage({
           </p>
         ) : null}
 
-        <form action={actualizarCliente} className="grid gap-6">
+        <form action={actualizarCliente} className="surface grid gap-6 p-5 sm:p-7">
           <input type="hidden" name="id" value={cliente.id} />
 
           <div className="grid gap-2">
@@ -199,7 +178,7 @@ export default async function EditarClientePage({
             </Link>
             <button
               type="submit"
-              className="inline-flex h-11 items-center justify-center rounded-full bg-zinc-900 px-6 text-sm font-semibold text-white transition hover:bg-zinc-800"
+              className="inline-flex h-11 items-center justify-center rounded-full bg-rose-600 px-6 text-sm font-semibold text-white transition hover:bg-rose-700"
             >
               Guardar cambios
             </button>

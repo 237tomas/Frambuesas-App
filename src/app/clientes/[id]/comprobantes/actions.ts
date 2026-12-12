@@ -42,6 +42,9 @@ export async function crearComprobante(formData: FormData) {
     redirect(`/clientes/${result.cliente.id}/comprobantes?error=${result.reason}`);
   }
 
+  revalidatePath("/compras");
+  revalidatePath("/");
+  revalidatePath("/flujo-caja");
   revalidatePath("/clientes");
   revalidatePath("/comprobantes");
   revalidatePath(`/clientes/${result.cliente.id}/comprobantes`);

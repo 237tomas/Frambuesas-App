@@ -175,11 +175,11 @@ export function ChatbotWidget({ mensajesIniciales }: ChatbotWidgetProps) {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3">
+    <div className="fixed top-3 lg:top-auto lg:bottom-4 right-4 z-50 flex flex-col-reverse lg:flex-col items-end gap-3">
       {abierto ? (
         <section
           aria-label="Asistente de datos"
-          className="flex h-[85vh] max-h-[46rem] w-[calc(100vw-2rem)] max-w-md flex-col overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-2xl shadow-zinc-400/30"
+          className="flex h-[calc(100dvh-11rem-env(safe-area-inset-bottom))] lg:h-[calc(100dvh-7rem)] max-h-[46rem] w-[calc(100vw-2rem)] max-w-md flex-col overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-2xl shadow-zinc-400/30"
         >
           <header className="flex items-start justify-between gap-3 bg-chat-header px-5 py-4">
             <div>
@@ -332,7 +332,7 @@ export function ChatbotWidget({ mensajesIniciales }: ChatbotWidgetProps) {
         onClick={() => setAbierto((valor) => !valor)}
         aria-expanded={abierto}
         aria-label={abierto ? "Cerrar asistente de datos" : "Abrir asistente de datos"}
-        className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-600 text-white shadow-xl shadow-rose-400/40 transition hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 focus-visible:ring-offset-2 motion-reduce:transition-none"
+        className="flex h-10 w-10 lg:h-14 lg:w-14 items-center justify-center rounded-full bg-rose-600 text-white lg:shadow-xl lg:shadow-rose-400/40 transition hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 focus-visible:ring-offset-2 motion-reduce:transition-none"
       >
         {abierto ? (
           <svg

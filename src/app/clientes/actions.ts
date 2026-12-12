@@ -32,6 +32,8 @@ export async function toggleClienteActivo(formData: FormData) {
     redirect("/clientes?error=estado");
   }
 
+  revalidatePath("/compras");
+  revalidatePath("/comprobantes");
   revalidatePath("/clientes");
   redirect("/clientes?ok=estado");
 }

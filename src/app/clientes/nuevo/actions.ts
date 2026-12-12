@@ -58,6 +58,9 @@ export async function crearCliente(formData: FormData) {
     redirect("/clientes/nuevo?error=guardar");
   }
 
+  revalidatePath("/compras");
+  revalidatePath("/comprobantes");
+  revalidatePath("/clientes");
   revalidatePath("/clientes/nuevo");
   redirect("/clientes/nuevo?ok=1");
 }

@@ -63,6 +63,9 @@ export async function actualizarCliente(formData: FormData) {
     redirect(`/clientes/${parsed.data.id}/editar?error=guardar`);
   }
 
+  revalidatePath("/compras");
+  revalidatePath("/comprobantes");
+  revalidatePath("/");
   revalidatePath("/clientes");
   revalidatePath(`/clientes/${parsed.data.id}/editar`);
   redirect(`/clientes/${parsed.data.id}/editar?ok=1`);

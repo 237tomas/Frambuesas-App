@@ -64,6 +64,8 @@ export async function crearCompra(formData: FormData) {
 
   revalidatePath("/compras");
   revalidatePath("/comprobantes");
+  revalidatePath("/");
+  revalidatePath("/flujo-caja");
   revalidatePath("/clientes");
   revalidatePath(`/clientes/${result.cliente.id}/comprobantes`);
   redirect(

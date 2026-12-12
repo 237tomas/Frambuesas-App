@@ -6,14 +6,14 @@ import { prisma } from "@/lib/prisma";
 import { hasSupabaseAdminEnv } from "@/lib/supabase-admin";
 import { getPublicAppUrl, isExternallyReachableAppUrl } from "@/lib/app-url";
 import {
-  buildWhatsappMessage,
   formatCLP,
   normalizePhoneForWa,
   parseDateEnd,
   parseDateStart,
 } from "@/lib/comprobante-ui";
 import { formatFechaChile } from "@/lib/timezone";
-import { buildSignedUrlMaps } from "@/lib/signed-urls";
+import { getComprobantePage, PAGE_SIZE } from "@/lib/comprobante-page";
+import { comprobanteLinks } from "@/lib/comprobante-links";
 
 export const metadata: Metadata = {
   title: "Comprobantes",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-const PAGE_SIZE = 10;
+
 
 type ComprobantesPageProps = {
   params: Promise<{ id: string }>;
@@ -84,26 +84,16 @@ export default async function ComprobantesPage({
       : {}),
   };
 
-  const [cliente, totalItems] = await Promise.all([
+  const [cliente, { comprobantes, totalItems, totalPages, safePage }] = await Promise.all([
     prisma.cliente.findUnique({
       where: { id },
     }),
-    prisma.comprobante.count({ where: whereClause }),
+    getComprobantePage(whereClause, currentPage),
   ]);
 
   if (!cliente) {
     notFound();
   }
-
-  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
-  const safePage = Math.min(currentPage, totalPages);
-
-  const comprobantes = await prisma.comprobante.findMany({
-    where: whereClause,
-    orderBy: { createdAt: "desc" },
-    take: PAGE_SIZE,
-    skip: (safePage - 1) * PAGE_SIZE,
-  });
 
   const makePageHref = (targetPage: number): string => {
     const query = new URLSearchParams();
@@ -117,45 +107,22 @@ export default async function ComprobantesPage({
   const appUrl = getPublicAppUrl();
   const canUseShortLinks = isExternallyReachableAppUrl(appUrl);
   const hasStorageConfig = hasSupabaseAdminEnv();
-  const { viewUrls: signedViewUrlMap, downloadUrls: signedDownloadUrlMap } =
-    await buildSignedUrlMaps(comprobantes);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-zinc-50 via-white to-zinc-100 px-4 py-10">
-      <main className="mx-auto w-full max-w-6xl rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl shadow-zinc-200/70 sm:p-8">
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <main>
+        <header className="page-heading">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-zinc-500">
-              Frambuesas App
-            </p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight text-zinc-900">
-              Comprobantes
-            </h1>
-            <p className="mt-2 text-sm text-zinc-600">
-              Cliente: {cliente.nombre} ({cliente.rut})
-            </p>
+            <h1>Comprobantes</h1>
+            <p>Cliente: {cliente.nombre} ({cliente.rut})</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href="/compras"
-              className="inline-flex h-10 items-center rounded-full bg-rose-600 px-4 text-sm font-semibold text-white transition hover:bg-rose-700"
-            >
-              Nueva Compra
-            </Link>
-            <Link
-              href="/clientes"
-              className="inline-flex h-10 items-center rounded-full border border-zinc-300 px-4 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50"
-            >
-              Volver a clientes
-            </Link>
-            <Link
+          <Link
               href={`/clientes/${cliente.id}/editar`}
-              className="inline-flex h-10 items-center rounded-full bg-zinc-900 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800"
+              className="inline-flex h-10 items-center rounded-full bg-rose-600 px-4 text-sm font-semibold text-white transition hover:bg-rose-700"
             >
               Editar cliente
             </Link>
-          </div>
-        </div>
+        </header>
 
         {message ? (
           <p
@@ -179,7 +146,7 @@ export default async function ComprobantesPage({
 
         <section>
           <h2 className="mb-3 text-lg font-semibold text-zinc-900">Historial</h2>
-          <form className="mb-4 grid gap-3 rounded-2xl border border-zinc-200 bg-zinc-50 p-4 sm:grid-cols-4 sm:items-end">
+          <form className="mb-4 grid gap-3 surface p-4 sm:grid-cols-4 sm:items-end">
             <input type="hidden" name="page" value="1" />
             <div className="grid gap-2 sm:col-span-1">
               <label htmlFor="from" className="text-sm font-medium text-zinc-800">
@@ -208,7 +175,7 @@ export default async function ComprobantesPage({
             <div className="sm:col-span-2 flex gap-2">
               <button
                 type="submit"
-                className="inline-flex h-10 items-center rounded-full bg-zinc-900 px-5 text-sm font-semibold text-white transition hover:bg-zinc-800"
+                className="inline-flex h-10 items-center rounded-full bg-rose-600 px-5 text-sm font-semibold text-white transition hover:bg-rose-700"
               >
                 Filtrar fechas
               </button>
@@ -228,7 +195,7 @@ export default async function ComprobantesPage({
           ) : (
             <div className="space-y-4">
             <div className="overflow-x-auto rounded-2xl border border-zinc-200">
-              <table className="min-w-full divide-y divide-zinc-200">
+              <table className="records min-w-full divide-y divide-zinc-200">
                 <thead className="bg-zinc-50">
                   <tr>
                     <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500">
@@ -250,34 +217,36 @@ export default async function ComprobantesPage({
                 </thead>
                 <tbody className="divide-y divide-zinc-100 bg-white">
                   {comprobantes.map((item) => {
-                    const signedViewUrl = signedViewUrlMap.get(item.storagePath);
-                    const signedDownloadUrl = signedDownloadUrlMap.get(item.storagePath);
+                    const { viewUrl, downloadUrl, whatsappUrl } = comprobanteLinks(
+                      item.id, canUseShortLinks && Boolean(item.shortCode),
+                    );
+                    const waHref = normalizePhoneForWa(cliente?.telefonoWhatsapp ?? "") ? whatsappUrl : undefined;
 
                     return (
                       <tr key={item.id}>
-                        <td className="px-4 py-3 text-sm font-medium text-zinc-900">{item.folio}</td>
-                        <td className="px-4 py-3 text-sm text-zinc-700">{item.kilos}</td>
-                        <td className="px-4 py-3 text-sm text-zinc-700">
+                        <td data-label="Folio" className="px-4 py-3 text-sm font-medium text-zinc-900">{item.folio}</td>
+                        <td data-label="Kilos" className="px-4 py-3 text-sm text-zinc-700">{item.kilos}</td>
+                        <td data-label="Total" className="px-4 py-3 text-sm text-zinc-700">
                           {formatCLP(item.montoTotal)}
                         </td>
-                        <td className="px-4 py-3 text-sm text-zinc-700">
+                        <td data-label="Fecha" className="px-4 py-3 text-sm text-zinc-700">
                           {formatFechaChile(item.createdAt)}
                         </td>
-                        <td className="px-4 py-3 text-right text-sm">
+                        <td data-label="Acciones" className="px-4 py-3 text-right text-sm">
                           <div className="flex justify-end gap-2">
-                            {signedViewUrl ? (
+                            {viewUrl ? (
                               <a
-                                href={signedViewUrl}
+                                href={viewUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex h-9 items-center rounded-full bg-zinc-900 px-4 text-xs font-semibold text-white transition hover:bg-zinc-800"
+                                className="inline-flex h-9 items-center rounded-full bg-rose-600 px-4 text-xs font-semibold text-white transition hover:bg-rose-700"
                               >
                                 Ver
                               </a>
                             ) : null}
-                            {signedDownloadUrl ? (
+                            {downloadUrl ? (
                               <a
-                                href={signedDownloadUrl}
+                                href={downloadUrl}
                                 download={`comprobante-${item.folio}.pdf`}
                                 target="_blank"
                                 rel="noopener noreferrer"
@@ -288,19 +257,9 @@ export default async function ComprobantesPage({
                             ) : (
                               <span className="text-xs text-zinc-500">No disponible</span>
                             )}
-                            {item.shortCode || signedDownloadUrl ? (
+                            {waHref ? (
                               <a
-                                href={`https://wa.me/${normalizePhoneForWa(cliente.telefonoWhatsapp)}?text=${encodeURIComponent(
-                                  buildWhatsappMessage({
-                                    nombre: cliente.nombre,
-                                    folio: item.folio,
-                                    total: formatCLP(item.montoTotal),
-                                    fecha: formatFechaChile(item.createdAt),
-                                    link: canUseShortLinks && item.shortCode
-                                      ? `${appUrl}/c/${item.shortCode}`
-                                      : (signedDownloadUrl ?? ""),
-                                  }),
-                                )}`}
+                                href={waHref}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex h-9 items-center rounded-full bg-emerald-600 px-4 text-xs font-semibold text-white transition hover:bg-emerald-700"
@@ -338,7 +297,7 @@ export default async function ComprobantesPage({
                 {safePage < totalPages ? (
                   <Link
                     href={makePageHref(safePage + 1)}
-                    className="inline-flex h-10 items-center rounded-full bg-zinc-900 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800"
+                    className="inline-flex h-10 items-center rounded-full bg-rose-600 px-4 text-sm font-semibold text-white transition hover:bg-rose-700"
                   >
                     Siguiente
                   </Link>

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { formatCLP } from "@/lib/comprobante-ui";
@@ -114,38 +113,17 @@ export default async function FlujoCajaPage({ searchParams }: FlujoCajaPageProps
   const totalPurchases = dailyRows.reduce((total, row) => total + row.count, 0);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-zinc-50 via-white to-zinc-100 px-4 py-8">
-      <main className="mx-auto w-full max-w-5xl rounded-3xl border border-zinc-200 bg-white p-5 shadow-xl shadow-zinc-200/70 sm:p-7">
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <main>
+        <header className="page-heading">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-500">
-              Frambuesas App
-            </p>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight text-zinc-900">
-              Flujo de caja
-            </h1>
-            <p className="mt-2 text-sm text-zinc-600">
-              Este resumen muestra los egresos registrados por compras. No incluye ingresos
-              ni gastos manuales.
-            </p>
+            <h1>Flujo de caja</h1>
+            <p>Este resumen muestra los egresos registrados por compras. No incluye ingresos
+              ni gastos manuales.</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href="/"
-              className="inline-flex h-10 items-center rounded-full border border-zinc-300 px-4 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50"
-            >
-              Panel inicial
-            </Link>
-            <Link
-              href="/compras"
-              className="inline-flex h-10 items-center rounded-full bg-rose-600 px-4 text-sm font-semibold text-white transition hover:bg-rose-700"
-            >
-              Nueva compra
-            </Link>
-          </div>
-        </div>
+        </header>
 
-        <form className="mb-6 flex flex-wrap items-end gap-3 rounded-3xl border border-zinc-200 bg-zinc-50 p-5">
+        <form className="mb-6 flex flex-wrap items-end gap-3 surface p-5">
           <div className="grid gap-2">
             <label htmlFor="month" className="text-sm font-semibold text-zinc-800">
               Mes
@@ -160,20 +138,20 @@ export default async function FlujoCajaPage({ searchParams }: FlujoCajaPageProps
           </div>
           <button
             type="submit"
-            className="inline-flex h-11 items-center justify-center rounded-full bg-zinc-900 px-6 text-sm font-semibold text-white transition hover:bg-zinc-800"
+            className="inline-flex h-11 items-center justify-center rounded-full bg-rose-600 px-6 text-sm font-semibold text-white transition hover:bg-rose-700"
           >
             Ver mes
           </button>
         </form>
 
         <section className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-3xl border border-rose-200 bg-rose-50 p-5">
+          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5">
             <p className="text-sm font-semibold text-rose-800">Egresos por compras</p>
             <p className="mt-2 text-3xl font-bold tracking-tight text-rose-950">
               {formatCLP(monthlyTotal)}
             </p>
           </div>
-          <div className="rounded-3xl border border-zinc-200 bg-zinc-50 p-5">
+          <div className="surface p-5">
             <p className="text-sm font-semibold text-zinc-700">Compras registradas</p>
             <p className="mt-2 text-3xl font-bold tracking-tight text-zinc-900">
               {totalPurchases}
@@ -187,7 +165,7 @@ export default async function FlujoCajaPage({ searchParams }: FlujoCajaPageProps
           </div>
         ) : null}
 
-        <section className="mt-6 overflow-hidden rounded-3xl border border-zinc-200">
+        <section className="mt-6 overflow-hidden rounded-2xl border border-zinc-200">
           <div className="border-b border-zinc-200 bg-white px-5 py-4">
             <h2 className="text-lg font-bold tracking-tight text-zinc-900">Detalle diario</h2>
             <p className="mt-1 text-sm text-zinc-600">
@@ -195,7 +173,7 @@ export default async function FlujoCajaPage({ searchParams }: FlujoCajaPageProps
             </p>
           </div>
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-zinc-200">
+            <table className="daily min-w-full divide-y divide-zinc-200">
               <thead className="bg-zinc-50">
                 <tr>
                   <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500">
@@ -205,7 +183,7 @@ export default async function FlujoCajaPage({ searchParams }: FlujoCajaPageProps
                     Compras
                   </th>
                   <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                    Kg totales
+                    Kilos
                   </th>
                   <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-zinc-500">
                     Egresos
@@ -216,7 +194,8 @@ export default async function FlujoCajaPage({ searchParams }: FlujoCajaPageProps
                 {dailyRows.map((row) => (
                   <tr key={row.day}>
                     <td className="px-5 py-3 text-sm font-medium capitalize text-zinc-800">
-                      {row.label}
+                      <span className="hidden sm:inline">{row.label}</span>
+                      <span className="sm:hidden">{row.day}</span>
                     </td>
                     <td className="px-5 py-3 text-right text-sm text-zinc-600">{row.count}</td>
                     <td className="px-5 py-3 text-right text-sm text-zinc-600">

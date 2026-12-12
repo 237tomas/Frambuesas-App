@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-auth";
 import { crearCliente } from "./actions";
 import { RutInput } from "../rut-input";
 
 export const metadata: Metadata = {
-  title: "Nuevo Cliente",
+  title: "Nuevo cliente",
   description: "Registro de un nuevo cliente",
 };
 
@@ -42,41 +41,14 @@ export default async function NuevoClientePage({
   const successMessage = ok === "1" ? "Cliente guardado correctamente." : null;
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-rose-50 via-white to-pink-50 px-4 py-10">
-      <main className="w-full max-w-3xl rounded-3xl border border-rose-100 bg-white p-6 shadow-xl shadow-rose-100/60 sm:p-8">
-        <div className="mb-8 flex items-start justify-between gap-4">
+    <div>
+      <main className="max-w-3xl">
+        <header className="page-heading">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rose-500">
-              Frambuesas App
-            </p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight text-zinc-900">
-              Nuevo Cliente
-            </h1>
-            <p className="mt-2 text-sm text-zinc-600">
-              Completa los datos para registrar un cliente en el sistema.
-            </p>
+            <h1>Nuevo cliente</h1>
+            <p>Completa los datos para registrar un cliente en el sistema.</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href="/compras"
-              className="inline-flex h-10 items-center rounded-full bg-rose-600 px-4 text-sm font-semibold text-white transition hover:bg-rose-700"
-            >
-              Nueva Compra
-            </Link>
-            <Link
-              href="/clientes"
-              className="inline-flex h-10 items-center rounded-full border border-zinc-300 px-4 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50"
-            >
-              Ver clientes
-            </Link>
-            <Link
-              href="/"
-              className="inline-flex h-10 items-center rounded-full border border-rose-200 px-4 text-sm font-medium text-rose-700 transition hover:bg-rose-50"
-            >
-              Inicio
-            </Link>
-          </div>
-        </div>
+        </header>
 
         {successMessage ? (
           <p className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
@@ -90,7 +62,7 @@ export default async function NuevoClientePage({
           </p>
         ) : null}
 
-        <form action={crearCliente} className="grid gap-6">
+        <form action={crearCliente} className="surface grid gap-6 p-5 sm:p-7">
           <div className="grid gap-2">
             <label htmlFor="rut" className="text-sm font-medium text-zinc-800">
               RUT
