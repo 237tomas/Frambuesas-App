@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { iniciarSesion } from "./actions";
+import { CampoContrasena } from "./campo-contrasena";
 
 type LoginPageProps = {
   searchParams: Promise<{
@@ -54,19 +55,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
         <form action={iniciarSesion} className="mt-6 grid gap-5">
           <input type="hidden" name="next" value={nextPath} />
-          <div className="grid gap-2">
-            <label htmlFor="password" className="text-sm font-semibold text-zinc-800">
-              Contraseña
-            </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              className="h-12 rounded-2xl border border-zinc-300 bg-white px-4 text-sm text-zinc-900 outline-none transition focus:border-zinc-500 focus:ring-4 focus:ring-zinc-100"
-              required
-            />
-          </div>
+          <CampoContrasena />
           <button
             type="submit"
             className="inline-flex h-12 items-center justify-center rounded-full bg-rose-600 px-6 text-sm font-semibold text-white transition hover:bg-rose-700"
