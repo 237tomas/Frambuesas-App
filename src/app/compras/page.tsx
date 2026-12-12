@@ -5,7 +5,8 @@ import { FormCompra } from "./form-compra";
 import { prisma } from "@/lib/prisma";
 import { hasSupabaseAdminEnv } from "@/lib/supabase-admin";
 import { comprobanteLinks } from "@/lib/comprobante-links";
-import { formatCLP } from "@/lib/comprobante-ui";
+import { getPublicAppUrl, isExternallyReachableAppUrl } from "@/lib/app-url";
+import { formatCLP, normalizePhoneForWa } from "@/lib/comprobante-ui";
 import { formatFechaChile } from "@/lib/timezone";
 
 
@@ -76,6 +77,7 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
           select: {
             nombre: true,
             rut: true,
+            telefonoWhatsapp: true,
           },
         },
       },
@@ -83,6 +85,7 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
   ]);
   const selectedCliente = clientes.find((cliente) => cliente.id === clienteId) ?? null;
   const message = getMessage(ok, error);
+  const canUseShortLinks = isExternallyReachableAppUrl(getPublicAppUrl());
   const hasStorageConfig = hasSupabaseAdminEnv();
 
   return (
@@ -167,13 +170,19 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
                       Fecha
                     </th>
                     <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                      Acción
+                      Acciones
                     </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-100 bg-white">
                   {ultimosComprobantes.map((item) => {
-                    const { viewUrl, downloadUrl } = comprobanteLinks(item.id);
+                    const { viewUrl, downloadUrl, whatsappUrl } = comprobanteLinks(
+                      item.id,
+                      canUseShortLinks && Boolean(item.shortCode),
+                    );
+                    const waHref = normalizePhoneForWa(item.cliente.telefonoWhatsapp)
+                      ? whatsappUrl
+                      : undefined;
 
                     return (
                       <tr key={item.id}>
@@ -192,8 +201,8 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
                         <td data-label="Fecha" className="whitespace-nowrap px-4 py-3 text-sm text-zinc-700">
                           {formatFechaChile(item.createdAt)}
                         </td>
-                        <td data-label="Acción" className="whitespace-nowrap px-4 py-3 text-right text-sm">
-                          {viewUrl || downloadUrl ? (
+                        <td data-label="Acciones" className="whitespace-nowrap px-4 py-3 text-right text-sm">
+                          {viewUrl || downloadUrl || waHref ? (
                             <div className="flex justify-end gap-2">
                               {viewUrl ? (
                                 <a
@@ -214,6 +223,16 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
                                   className="inline-flex h-9 items-center rounded-full border border-zinc-300 px-4 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50"
                                 >
                                   Descargar
+                                </a>
+                              ) : null}
+                              {waHref ? (
+                                <a
+                                  href={waHref}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex h-9 items-center rounded-full bg-emerald-600 px-4 text-xs font-semibold text-white transition hover:bg-emerald-700"
+                                >
+                                  WhatsApp
                                 </a>
                               ) : null}
                             </div>
