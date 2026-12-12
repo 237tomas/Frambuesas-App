@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ArrowRight, Download, FileText, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-auth";
 import { FormCompra } from "./form-compra";
@@ -7,8 +8,16 @@ import { hasSupabaseAdminEnv } from "@/lib/supabase-admin";
 import { comprobanteLinks } from "@/lib/comprobante-links";
 import { getPublicAppUrl, isExternallyReachableAppUrl } from "@/lib/app-url";
 import { formatCLP, normalizePhoneForWa } from "@/lib/comprobante-ui";
-import { formatFechaChile } from "@/lib/timezone";
+import { CHILE_TIME_ZONE } from "@/lib/timezone";
 
+const kilos = new Intl.NumberFormat("es-CL", { maximumFractionDigits: 3 });
+const dateLabel = new Intl.DateTimeFormat("es-CL", {
+  timeZone: CHILE_TIME_ZONE,
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+});
 
 export const metadata: Metadata = {
   title: "Compras",
@@ -76,7 +85,6 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
         cliente: {
           select: {
             nombre: true,
-            rut: true,
             telefonoWhatsapp: true,
           },
         },
@@ -121,131 +129,90 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
           />
         </section>
 
-        <section className="mt-6 surface p-5 sm:p-7">
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="text-xl font-bold tracking-tight text-zinc-900">
-                Últimos comprobantes
-              </h2>
-              <p className="mt-1 text-sm text-zinc-600">
-                Los 10 PDF más recientes generados en el sistema.
-              </p>
-            </div>
-            <Link
-              href="/comprobantes"
-              className="inline-flex h-10 items-center rounded-full border border-zinc-300 px-4 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50"
-            >
-              Ver todos
+        <section className="surface recent purchase-recent">
+          <header>
+            <h2>Últimos comprobantes</h2>
+            <Link href="/comprobantes">
+              Ver todos <ArrowRight size={16} />
             </Link>
-          </div>
+          </header>
 
           {!hasStorageConfig ? (
-            <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <div className="mx-4 mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
               Faltan variables de Supabase para generar enlaces de descarga.
             </div>
           ) : null}
 
           {ultimosComprobantes.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 px-5 py-6 text-center text-sm text-zinc-600">
-              Aun no hay comprobantes cargados.
-            </div>
+            <p className="p-6 text-sm text-zinc-600">Aún no hay comprobantes cargados.</p>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border border-zinc-200">
-              <table className="records min-w-full divide-y divide-zinc-200">
-                <thead className="bg-zinc-50">
-                  <tr>
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                      Folio
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                      Cliente
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                      Kilos
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                      Total
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                      Fecha
-                    </th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                      Acciones
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-100 bg-white">
-                  {ultimosComprobantes.map((item) => {
-                    const { viewUrl, downloadUrl, whatsappUrl } = comprobanteLinks(
-                      item.id,
-                      canUseShortLinks && Boolean(item.shortCode),
-                    );
-                    const waHref = normalizePhoneForWa(item.cliente.telefonoWhatsapp)
-                      ? whatsappUrl
-                      : undefined;
+            <table className="records">
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>Fecha</th>
+                  <th>Kilos</th>
+                  <th>Total</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ultimosComprobantes.map((item) => {
+                  const { viewUrl, downloadUrl, whatsappUrl } = comprobanteLinks(
+                    item.id,
+                    canUseShortLinks && Boolean(item.shortCode),
+                  );
+                  const waHref = normalizePhoneForWa(item.cliente.telefonoWhatsapp)
+                    ? whatsappUrl
+                    : undefined;
+                  const name = item.cliente.nombre;
+                  const initials = name.trim().split(/\s+/).slice(0, 2)
+                    .map((word) => word[0]).join("").toUpperCase();
+                  const description = `comprobante de ${name}, folio ${item.folio}`;
 
-                    return (
-                      <tr key={item.id}>
-                        <td data-label="Folio" className="whitespace-nowrap px-4 py-3 text-sm font-medium text-zinc-900">
-                          {item.folio}
-                        </td>
-                        <td data-label="Cliente" className="whitespace-nowrap px-4 py-3 text-sm text-zinc-700">
-                          {item.cliente.nombre} ({item.cliente.rut})
-                        </td>
-                        <td data-label="Kilos" className="whitespace-nowrap px-4 py-3 text-sm text-zinc-700">
-                          {item.kilos}
-                        </td>
-                        <td data-label="Total" className="whitespace-nowrap px-4 py-3 text-sm text-zinc-700">
-                          {formatCLP(item.montoTotal)}
-                        </td>
-                        <td data-label="Fecha" className="whitespace-nowrap px-4 py-3 text-sm text-zinc-700">
-                          {formatFechaChile(item.createdAt)}
-                        </td>
-                        <td data-label="Acciones" className="whitespace-nowrap px-4 py-3 text-right text-sm">
-                          {viewUrl || downloadUrl || waHref ? (
-                            <div className="flex justify-end gap-2">
-                              {viewUrl ? (
-                                <a
-                                  href={viewUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex h-9 items-center rounded-full bg-rose-600 px-4 text-xs font-semibold text-white transition hover:bg-rose-700"
-                                >
-                                  Ver
-                                </a>
-                              ) : null}
-                              {downloadUrl ? (
-                                <a
-                                  href={downloadUrl}
-                                  download={`comprobante-${item.folio}.pdf`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex h-9 items-center rounded-full border border-zinc-300 px-4 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50"
-                                >
-                                  Descargar
-                                </a>
-                              ) : null}
-                              {waHref ? (
-                                <a
-                                  href={waHref}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex h-9 items-center rounded-full bg-emerald-600 px-4 text-xs font-semibold text-white transition hover:bg-emerald-700"
-                                >
-                                  WhatsApp
-                                </a>
-                              ) : null}
-                            </div>
-                          ) : (
-                            <span className="text-xs text-zinc-500">No disponible</span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                  return (
+                    <tr key={item.id}>
+                      <td data-label="Cliente">
+                        <div className="person">
+                          <span aria-hidden="true">{initials}</span>
+                          {name}
+                        </div>
+                      </td>
+                      <td data-label="Fecha">{dateLabel.format(item.createdAt)}</td>
+                      <td data-label="Kilos">{kilos.format(item.kilos)} kg</td>
+                      <td data-label="Total"><b>{formatCLP(item.montoTotal)}</b></td>
+                      <td data-label="Acciones">
+                        {viewUrl || downloadUrl || waHref ? (
+                          <div className="receipt-actions">
+                            {viewUrl && (
+                              <a href={viewUrl} target="_blank" rel="noopener noreferrer"
+                                aria-label={`Ver ${description}`} className="receipt-view">
+                                <FileText size={15} /> Ver
+                              </a>
+                            )}
+                            {downloadUrl && (
+                              <a href={downloadUrl} target="_blank" rel="noopener noreferrer"
+                                download={`comprobante-${item.folio}.pdf`}
+                                aria-label={`Descargar ${description}`}>
+                                <Download size={15} /> Descargar
+                              </a>
+                            )}
+                            {waHref && (
+                              <a href={waHref} target="_blank" rel="noopener noreferrer"
+                                aria-label={`Compartir por WhatsApp ${description}`} className="receipt-share">
+                                <MessageCircle size={15} /> WhatsApp
+                              </a>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-xs text-zinc-500">No disponible</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           )}
         </section>
       </main>

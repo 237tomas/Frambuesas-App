@@ -286,6 +286,52 @@
   background: #f0ebff;
   color: #6946b5;
 }
+.purchase-recent td:nth-child(3),
+.purchase-recent td:nth-child(4) {
+  white-space: nowrap;
+}
+@media (min-width: 901px) {
+  .purchase-recent td:nth-child(2) {
+    white-space: nowrap;
+  }
+}
+.receipt-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.receipt-actions a {
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: white;
+  color: #414554;
+  font-size: 12px;
+  gap: 4px;
+}
+.receipt-actions .receipt-view,
+.receipt-actions .receipt-share {
+  background: var(--accent);
+  border-color: transparent;
+  color: white;
+}
+.receipt-actions .receipt-share {
+  background: #087e59;
+}
+.receipt-actions a:hover {
+  text-decoration: none;
+  filter: brightness(0.93);
+}
+@media (min-width: 701px) and (max-width: 1250px) {
+  .purchase-recent :is(th, td) {
+    padding-inline: 8px;
+  }
+  .receipt-actions a {
+    padding-inline: 6px;
+  }
+}
 .weekly ol {
   display: flex;
   height: 146px;
@@ -580,18 +626,29 @@
   .recent td:last-child {
     grid-column: 1/-1;
   }
-  .recent td:last-child a {
+  .recent td:last-child > a {
     display: flex;
     justify-content: center;
     border-radius: 8px;
     background: #fff3f6;
     margin-top: 5px;
   }
-  .recent td:last-child a:after {
+  .recent td:last-child > a:after {
     content: " PDF";
   }
   .person span {
     display: none;
+  }
+  .purchase-recent .person span {
+    display: grid;
+  }
+  .receipt-actions {
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+  .receipt-actions a {
+    flex: 1 0 auto;
+    padding-inline: 5px;
   }
   .weekly ol {
     margin-inline: 8px;
