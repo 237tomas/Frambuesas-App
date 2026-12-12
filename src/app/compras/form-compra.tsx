@@ -6,6 +6,9 @@ import { useRef, useState, useTransition } from "react";
 import { ClienteSearchField } from "@/app/comprobantes/cliente-search-field";
 import { formatCLP } from "@/lib/comprobante-ui";
 import { CHILE_TIME_ZONE } from "@/lib/timezone";
+import type { MetodoPago } from "@/generated/prisma/enums";
+import { fechaPago, medios } from "@/lib/estado-pago";
+import { MedioPago, MomentoPago } from "../opciones-pago";
 import { crearCompra } from "./actions";
 
 type Cliente = {
@@ -23,16 +26,22 @@ const date = new Intl.DateTimeFormat("es-CL", {
 });
 
 export function FormCompra({
+  sabado,
   clientes,
   clienteId,
   precioDia,
   gramosBandeja,
 }: {
+  sabado: Date;
   clientes: Cliente[];
   clienteId?: string;
   gramosBandeja: number | null;
   precioDia: number | null;
 }) {
+  const [inmediato, setInmediato] = useState(false);
+  const [metodo, setMetodo] = useState<MetodoPago | null>(null);
+  const opcion = inmediato ? metodo : "SABADO";
+  const programado = "Transferencia bancaria programada para el sábado " + fechaPago(sabado);
   const [cliente, setCliente] = useState(clienteId ?? "");
   const [diario, setDiario] = useState(precioDia);
   const [personalizado, setPersonalizado] = useState(false);
@@ -68,7 +77,7 @@ export function FormCompra({
   function confirmarCompra() {
     const dialog = confirmacion.current;
     const form = dialog?.closest("form");
-    if (!dialog?.open || !form || pending || !seleccionado || !pago) return;
+    if (!dialog?.open || !form || pending || !seleccionado || !pago || !opcion) return;
     dialog.close();
     const data = new FormData(form);
     startTransition(async () => {
@@ -92,7 +101,7 @@ export function FormCompra({
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        if (!registrada && !pending && seleccionado && pago) confirmacion.current?.showModal();
+        if (!registrada && !pending && seleccionado && pago && opcion) confirmacion.current?.showModal();
       }}
     >
       <fieldset
@@ -111,6 +120,8 @@ export function FormCompra({
               clientes={clientes}
               onSelectCliente={(id) => {
                 setCliente(id);
+                setInmediato(false);
+                setMetodo(null);
                 setValor("");
               }}
             />
@@ -309,6 +320,20 @@ export function FormCompra({
               </output>
             </div>
           </section>
+          <fieldset className="grid min-w-0 gap-3">
+            <legend className="mb-2 font-semibold">¿Cuándo se realizará el pago?</legend>
+            <input type="hidden" name="opcionPago" value={opcion ?? ""} />
+            <input type="hidden" name="sabado" value={sabado.toISOString()} />
+            <MomentoPago inmediato={inmediato} cambiar={(valor) => {
+              if (inmediato !== valor) setMetodo(null);
+              setInmediato(valor);
+            }} />
+            {inmediato ? (
+              <MedioPago metodo={metodo} cambiar={setMetodo} />
+            ) : (
+              <p className="text-sm text-zinc-600">{programado}</p>
+            )}
+          </fieldset>
           <details>
             <summary className="cursor-pointer py-2 font-medium text-zinc-600">
               Observaciones (opcional)
@@ -323,7 +348,7 @@ export function FormCompra({
           </details>
           <button
             type="submit"
-            disabled={!cliente || !pago}
+            disabled={!cliente || !pago || !opcion}
             className="min-h-12 rounded-xl bg-rose-600 px-6 font-semibold text-white hover:bg-rose-700 disabled:bg-zinc-400"
           >
             {pending
@@ -352,7 +377,10 @@ export function FormCompra({
               {kg(pago.kilos)} netos × {formatCLP(precio)}/kg
             </p>
             <p className="mt-2 flex flex-wrap justify-between gap-2 font-bold">
-              Total a pagar <span>{formatCLP(pago.montoTotal)}</span>
+              {inmediato ? "Total pagado" : "Total a pagar"} <span>{formatCLP(pago.montoTotal)}</span>
+            </p>
+            <p className="mt-2 text-sm">
+              {inmediato && metodo ? "Pago inmediato · " + medios[metodo] : programado}
             </p>
           </div>
         )}
@@ -370,7 +398,7 @@ export function FormCompra({
             disabled={pending || registrada}
             className="min-h-12 rounded-xl bg-rose-600 px-4 font-semibold text-white hover:bg-rose-700"
           >
-            Confirmar y subir PDF
+            {inmediato ? "Confirmo que ya pagué y deseo generar el PDF" : "Confirmar y subir PDF"}
           </button>
         </div>
       </dialog>

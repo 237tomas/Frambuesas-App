@@ -150,6 +150,31 @@ export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDateTimeFilter<$PrismaModel>
 }
 
+export type EnumModalidadPagoNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.ModalidadPago | Prisma.EnumModalidadPagoFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ModalidadPago[] | Prisma.ListEnumModalidadPagoFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ModalidadPago[] | Prisma.ListEnumModalidadPagoFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumModalidadPagoNullableFilter<$PrismaModel> | $Enums.ModalidadPago | null
+}
+
+export type EnumMetodoPagoNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.MetodoPago | Prisma.EnumMetodoPagoFieldRefInput<$PrismaModel> | null
+  in?: $Enums.MetodoPago[] | Prisma.ListEnumMetodoPagoFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.MetodoPago[] | Prisma.ListEnumMetodoPagoFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumMetodoPagoNullableFilter<$PrismaModel> | $Enums.MetodoPago | null
+}
+
+export type DateTimeNullableFilter<$PrismaModel = never> = {
+  equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
+  in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
+  notIn?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
+  lt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  lte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  gt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  gte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+}
+
 export type FloatFilter<$PrismaModel = never> = {
   equals?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
@@ -159,6 +184,40 @@ export type FloatFilter<$PrismaModel = never> = {
   gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   not?: Prisma.NestedFloatFilter<$PrismaModel> | number
+}
+
+export type EnumModalidadPagoNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ModalidadPago | Prisma.EnumModalidadPagoFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ModalidadPago[] | Prisma.ListEnumModalidadPagoFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ModalidadPago[] | Prisma.ListEnumModalidadPagoFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumModalidadPagoNullableWithAggregatesFilter<$PrismaModel> | $Enums.ModalidadPago | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumModalidadPagoNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumModalidadPagoNullableFilter<$PrismaModel>
+}
+
+export type EnumMetodoPagoNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MetodoPago | Prisma.EnumMetodoPagoFieldRefInput<$PrismaModel> | null
+  in?: $Enums.MetodoPago[] | Prisma.ListEnumMetodoPagoFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.MetodoPago[] | Prisma.ListEnumMetodoPagoFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumMetodoPagoNullableWithAggregatesFilter<$PrismaModel> | $Enums.MetodoPago | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMetodoPagoNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMetodoPagoNullableFilter<$PrismaModel>
+}
+
+export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
+  in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
+  notIn?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
+  lt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  lte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  gt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  gte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>
 }
 
 export type FloatWithAggregatesFilter<$PrismaModel = never> = {
@@ -324,6 +383,65 @@ export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedDateTimeFilter<$PrismaModel>
   _max?: Prisma.NestedDateTimeFilter<$PrismaModel>
+}
+
+export type NestedEnumModalidadPagoNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.ModalidadPago | Prisma.EnumModalidadPagoFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ModalidadPago[] | Prisma.ListEnumModalidadPagoFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ModalidadPago[] | Prisma.ListEnumModalidadPagoFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumModalidadPagoNullableFilter<$PrismaModel> | $Enums.ModalidadPago | null
+}
+
+export type NestedEnumMetodoPagoNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.MetodoPago | Prisma.EnumMetodoPagoFieldRefInput<$PrismaModel> | null
+  in?: $Enums.MetodoPago[] | Prisma.ListEnumMetodoPagoFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.MetodoPago[] | Prisma.ListEnumMetodoPagoFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumMetodoPagoNullableFilter<$PrismaModel> | $Enums.MetodoPago | null
+}
+
+export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
+  equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
+  in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
+  notIn?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
+  lt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  lte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  gt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  gte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+}
+
+export type NestedEnumModalidadPagoNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ModalidadPago | Prisma.EnumModalidadPagoFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ModalidadPago[] | Prisma.ListEnumModalidadPagoFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ModalidadPago[] | Prisma.ListEnumModalidadPagoFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumModalidadPagoNullableWithAggregatesFilter<$PrismaModel> | $Enums.ModalidadPago | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumModalidadPagoNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumModalidadPagoNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumMetodoPagoNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MetodoPago | Prisma.EnumMetodoPagoFieldRefInput<$PrismaModel> | null
+  in?: $Enums.MetodoPago[] | Prisma.ListEnumMetodoPagoFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.MetodoPago[] | Prisma.ListEnumMetodoPagoFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumMetodoPagoNullableWithAggregatesFilter<$PrismaModel> | $Enums.MetodoPago | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMetodoPagoNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMetodoPagoNullableFilter<$PrismaModel>
+}
+
+export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
+  in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
+  notIn?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
+  lt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  lte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  gt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  gte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>
 }
 
 export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {

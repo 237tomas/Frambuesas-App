@@ -1,0 +1,54 @@
+"use client";
+
+import { useRef, useState, useTransition } from "react";
+import { registrarPago } from "./registrar-pago";
+import { formatCLP } from "@/lib/comprobante-ui";
+import { fechaPago } from "@/lib/estado-pago";
+import type { GrupoPago } from "@/lib/pagar-grupo";
+
+const boton = "min-h-11 rounded-xl bg-rose-600 px-4 font-semibold text-white hover:bg-rose-700 disabled:opacity-50";
+
+export function ConfirmarPago({ cliente, grupo }: {
+  cliente: { nombre: string; rut: string };
+  grupo: GrupoPago;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [guardando, iniciar] = useTransition();
+
+  function confirmar() {
+    if (guardando) return;
+    iniciar(async () => {
+      const mensaje = await registrarPago(grupo);
+      if (mensaje) setError(mensaje);
+      else dialog.current?.close();
+    });
+  }
+
+  return (
+    <>
+      <button className={boton} onClick={() => {
+        setError(null);
+        dialog.current?.showModal();
+      }}>Registrar transferencia</button>
+      <dialog ref={dialog} aria-label="Registrar pago semanal" onCancel={e => {
+        if (guardando) e.preventDefault();
+      }} className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-5 text-zinc-900 backdrop:bg-zinc-950/45">
+        <fieldset disabled={guardando} className="grid min-w-0 gap-4">
+          <h2 className="text-lg font-semibold">Pago del sábado {fechaPago(grupo.fecha)}</h2>
+          <div>
+            <p>{cliente.nombre} · {cliente.rut}</p>
+            <p className="text-xl font-bold">{formatCLP(grupo.total)}</p>
+            <p className="text-sm">Comprobantes incluidos · {grupo.ids.length}</p>
+          </div>
+          <p>Medio de pago · Transferencia bancaria</p>
+          {error && <p role="alert" className="text-rose-700">{error}</p>}
+          <button className={boton} disabled={!!error} onClick={confirmar}>
+            {guardando ? "Registrando…" : "Confirmo que ya transferí " + formatCLP(grupo.total)}
+          </button>
+          <button className="min-h-10" onClick={() => dialog.current?.close()}>Cancelar</button>
+        </fieldset>
+      </dialog>
+    </>
+  );
+}

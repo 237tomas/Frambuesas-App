@@ -1,3 +1,5 @@
+import { PagosPendientes } from "./pagos-pendientes";
+import { EstadoPago } from "@/app/estado-pago";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-auth";
@@ -86,6 +88,7 @@ export default async function ComprobantesGlobalPage({
           </div>
         </header>
 
+        <PagosPendientes clienteId={clienteId} />
         <form className="mb-6 grid gap-5 surface p-5 sm:grid-cols-4 sm:items-end sm:p-6">
           <input type="hidden" name="page" value="1" />
           <div className="grid gap-2 sm:col-span-2">
@@ -194,7 +197,7 @@ export default async function ComprobantesGlobalPage({
                             : "Cliente no disponible"}
                         </td>
                         <td data-label="Folio" className="px-4 py-3 text-sm font-medium text-zinc-900">{item.folio}</td>
-                        <td data-label="Total" className="px-4 py-3 text-sm text-zinc-700">{formatCLP(item.montoTotal)}</td>
+                        <td data-label="Total" className="px-4 py-3 text-sm text-zinc-700">{formatCLP(item.montoTotal)}<EstadoPago item={item} /></td>
                         <td data-label="Fecha" className="px-4 py-3 text-sm text-zinc-700">
                           {formatFechaChile(item.createdAt)}
                         </td>

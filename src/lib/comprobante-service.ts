@@ -1,3 +1,5 @@
+import { datosPago } from "./estado-pago";
+import type { MetodoPago } from "@/generated/prisma/enums";
 import { calcularPago } from "./pago";
 import { randomInt } from "node:crypto";
 import { prisma } from "@/lib/prisma";
@@ -10,6 +12,8 @@ import {
 import { getChileDateParts } from "@/lib/timezone";
 
 type CrearComprobanteInput = {
+  sabado?: string;
+  opcionPago: MetodoPago | "SABADO";
   clienteId: string;
   kilos: number;
   precioKilo: number;
@@ -95,6 +99,11 @@ export async function crearComprobanteParaCliente(
   if (!pago)
     return { ok: false as const, cliente, reason: "validacion" as const };
   const now = new Date();
+  const registroPago = datosPago(input.opcionPago, now);
+  if (input.sabado !== undefined && registroPago.fechaProgramada &&
+      registroPago.fechaProgramada.toISOString() !== input.sabado) {
+    return { ok: false as const, cliente, reason: "fecha" as const };
+  }
   const folio = buildFolio(now);
   const { kilos, montoTotal } = pago;
   const nombreArchivo = `${folio}.pdf`;
@@ -103,6 +112,7 @@ export async function crearComprobanteParaCliente(
 
   const pdfBuffer = await generarComprobantePdfBuffer({
     folio,
+    registroPago,
     bruto: input.kilos,
     tara: pago.tara,
     fechaIso: now.toISOString(),
@@ -131,6 +141,8 @@ export async function crearComprobanteParaCliente(
   }
 
   const data = {
+    ...registroPago,
+    createdAt: now,
     clienteId: cliente.id,
     folio,
     shortCode,

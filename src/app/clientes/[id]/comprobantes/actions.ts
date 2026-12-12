@@ -32,7 +32,7 @@ export async function crearComprobante(formData: FormData) {
     redirect(`/clientes/${rawClienteId}/comprobantes?error=validacion`);
   }
 
-  const result = await crearComprobanteParaCliente(parsed.data);
+  const result = await crearComprobanteParaCliente({ ...parsed.data, opcionPago: "SABADO" });
 
   if (!result.ok && result.reason === "cliente-no-encontrado") {
     redirect("/clientes?error=cliente-no-encontrado");

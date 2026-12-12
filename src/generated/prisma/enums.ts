@@ -9,7 +9,17 @@
 * 🟢 You can import this file directly.
 */
 
+export const ModalidadPago = {
+  INMEDIATO: 'INMEDIATO',
+  SABADO: 'SABADO'
+} as const
+
+export type ModalidadPago = (typeof ModalidadPago)[keyof typeof ModalidadPago]
 
 
-// This file is empty because there are no enums in the schema.
-export {}
+export const MetodoPago = {
+  EFECTIVO: 'EFECTIVO',
+  TRANSFERENCIA: 'TRANSFERENCIA'
+} as const
+
+export type MetodoPago = (typeof MetodoPago)[keyof typeof MetodoPago]

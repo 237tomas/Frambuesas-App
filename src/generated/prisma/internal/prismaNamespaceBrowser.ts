@@ -100,6 +100,10 @@ export type MensajeChatScalarFieldEnum = (typeof MensajeChatScalarFieldEnum)[key
 
 
 export const ComprobanteScalarFieldEnum = {
+  modalidadPago: 'modalidadPago',
+  metodoPago: 'metodoPago',
+  fechaProgramada: 'fechaProgramada',
+  pagadoEn: 'pagadoEn',
   id: 'id',
   clienteId: 'clienteId',
   folio: 'folio',

@@ -1,3 +1,5 @@
+import { sabadoPago } from "@/lib/estado-pago";
+import { EstadoPago } from "@/app/estado-pago";
 import type { Metadata } from "next";
 import { ArrowRight, Download, FileText, MessageCircle } from "lucide-react";
 import Link from "next/link";
@@ -37,6 +39,8 @@ function getMessage(
   if (ok === "creado") {
     return { kind: "ok", text: "Compra registrada y comprobante subido correctamente." };
   }
+
+  if (error === "fecha") return { kind: "error", text: "Cambió el sábado de pago. Revisa la nueva fecha y vuelve a registrar la compra." };
 
   if (error === "validacion") {
     return { kind: "error", text: "Selecciona un cliente y revisa los datos ingresados." };
@@ -119,6 +123,7 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
 
         <section className="surface p-3 sm:p-5">
           <FormCompra
+            sabado={sabadoPago(new Date())}
             key={JSON.stringify([clienteId, ultimosComprobantes[0]?.id, precio?.precioKilo])}
             gramosBandeja={peso?.gramos ?? null}
             precioDia={precio?.precioKilo ?? null}
@@ -175,7 +180,7 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
                       <td data-label="Cliente">
                         <div className="person">
                           <span aria-hidden="true">{initials}</span>
-                          {name}
+                          <div>{name}<EstadoPago item={item} /></div>
                         </div>
                       </td>
                       <td data-label="Fecha">{dateLabel.format(item.createdAt)}</td>

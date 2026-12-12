@@ -1,3 +1,4 @@
+import { EstadoPago } from "@/app/estado-pago";
 import { AjusteCompra } from "./precio-dia";
 import Link from "next/link";
 import {
@@ -55,7 +56,7 @@ async function loadPanel(now: Date) {
         createdAt: true,
         kilos: true,
         montoTotal: true,
-        folio: true,
+        folio: true, pagadoEn: true, metodoPago: true, fechaProgramada: true,
         cliente: { select: { nombre: true } },
       },
     }),
@@ -199,7 +200,7 @@ export default async function Home() {
                             .join("")
                             .toUpperCase()}
                         </span>
-                        {name}
+                        <div>{name}<EstadoPago item={item} /></div>
                       </div>
                     </td>
                     <td data-label="Fecha">

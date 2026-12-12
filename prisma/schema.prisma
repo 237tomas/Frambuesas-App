@@ -34,7 +34,21 @@ model MensajeChat {
   createdAt DateTime @default(now())
 }
 
+enum ModalidadPago {
+  INMEDIATO
+  SABADO
+}
+
+enum MetodoPago {
+  EFECTIVO
+  TRANSFERENCIA
+}
+
 model Comprobante {
+  modalidadPago ModalidadPago?
+  metodoPago    MetodoPago?
+  fechaProgramada DateTime? @db.Date
+  pagadoEn      DateTime?
   id            String   @id @default(cuid())
   clienteId     String
   folio         String   @unique
@@ -52,6 +66,7 @@ model Comprobante {
   cliente Cliente @relation(fields: [clienteId], references: [id], onDelete: Cascade)
 
   @@index([clienteId, createdAt])
+  @@index([pagadoEn, fechaProgramada, clienteId])
 }
 
 model PrecioDia {

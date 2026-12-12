@@ -1,9 +1,11 @@
 import { CHILE_TIME_ZONE } from "./timezone";
 import { kg } from "./pago";
 import { formatCLP } from "./comprobante-ui";
+import { type datosPago, fechaPago, medios } from "./estado-pago";
 import PDFDocument from "pdfkit";
 
 type ComprobantePdfInput = {
+  registroPago: ReturnType<typeof datosPago>;
   folio: string;
   fechaIso: string;
   clienteNombre: string;
@@ -68,7 +70,7 @@ export function generarComprobantePdfBuffer(
     doc.font(normal).fontSize(14);
     const altoNotas = notas ? 38 + doc.heightOfString(notas, texto) : 0;
     const altoContacto = contacto ? 30 + doc.heightOfString(contacto, texto) : 0;
-    const alto = 470 + altoNombre + altoNotas + altoContacto;
+    const alto = 500 + altoNombre + altoNotas + altoContacto;
     doc.addPage({
       size: [ancho, Math.min(alto, 1200)],
       margins: { top: margen, left: margen, right: margen, bottom: 16 },
@@ -84,7 +86,7 @@ export function generarComprobantePdfBuffer(
     const centro = { width: contenido, align: "center" as const };
     doc.roundedRect(margen, 130, contenido, 108, 14).fill("#FFF0F4");
     doc.font(negrita).fontSize(13).fillColor(rojo)
-      .text("Total a pagar", margen, 144, centro)
+      .text(input.registroPago.pagadoEn ? "Total pagado" : "Total a pagar", margen, 144, centro)
       .fontSize(34).text(formatCLP(input.montoTotal), margen, 165, centro);
     doc.font(normal).fontSize(14).fillColor(tinta)
       .text(kg(input.kilos) + " × " + formatCLP(input.precioKilo) + "/kg", margen, 211, centro);
@@ -108,6 +110,12 @@ export function generarComprobantePdfBuffer(
     fila(inicio + 76, "Descuento por bandejas", kg(input.tara));
     doc.moveTo(margen, inicio + 100).lineTo(ancho - margen, inicio + 100).stroke("#DDDDE4");
     fila(inicio + 113, "Peso neto", kg(input.kilos), true);
+
+    const pago = input.registroPago;
+    const estado = pago.modalidadPago === "INMEDIATO"
+      ? "Pago inmediato · " + medios[pago.metodoPago]
+      : "Transferencia bancaria pendiente al emitir\nSábado " + fechaPago(pago.fechaProgramada);
+    doc.font(negrita).fontSize(13).fillColor(rojo).text(estado, margen, doc.y + 18, texto);
 
     if (notas) {
       doc.font(negrita).fontSize(12).fillColor(rojo).text("OBSERVACIONES", margen, doc.y + 20);

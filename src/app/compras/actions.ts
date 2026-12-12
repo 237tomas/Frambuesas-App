@@ -8,6 +8,8 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { crearComprobanteParaCliente } from "@/lib/comprobante-service";
 
 const crearCompraSchema = z.object({
+  sabado: z.string(),
+  opcionPago: z.enum(["SABADO", "EFECTIVO", "TRANSFERENCIA"]),
   clienteId: z.string().trim().min(1),
   kilos: z.string().transform(leerKilos).pipe(z.number().positive()),
   precioKilo: z.coerce.number().int().positive().max(2147483647),
@@ -40,6 +42,8 @@ export async function crearCompra(formData: FormData) {
 
   const rawClienteId = String(formData.get("clienteId") ?? "");
   const parsed = crearCompraSchema.safeParse({
+    sabado: formData.get("sabado"),
+    opcionPago: formData.get("opcionPago"),
     clienteId: rawClienteId,
     kilos: formData.get("kilos"),
     bandejas: formData.get("bandejas"),
