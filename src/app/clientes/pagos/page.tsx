@@ -6,16 +6,16 @@ import { formatCLP } from "@/lib/comprobante-ui";
 import { formatFechaChile } from "@/lib/timezone";
 import { isoDia, sumarDias } from "@/lib/semana-pagos";
 import { kg } from "@/lib/pago";
-import { ConfirmarPago } from "./confirmar-pago";
 import { Transferencias } from "./transferencias";
 import { pagosSemana } from "./datos";
 
 export const metadata = { title: "Pagos a clientes" };
 
+const inmediatos = { clave: "inmediatos", titulo: "Pagos inmediatos", icono: Banknote, color: "bg-sky-50 text-sky-800" } as const;
 const secciones = [
   { clave: "pendientes", titulo: "Pendientes para el sábado", icono: CalendarClock, color: "bg-amber-50 text-amber-900" },
   { clave: "transferencias", titulo: "Pagos del sábado realizados", icono: CheckCheck, color: "bg-emerald-50 text-emerald-800" },
-  { clave: "inmediatos", titulo: "Pagos inmediatos", icono: Banknote, color: "bg-sky-50 text-sky-800" },
+  inmediatos,
 ] as const;
 
 function total(filas: { montoTotal: number }[] = []) {
@@ -48,6 +48,11 @@ export default async function PagosPage({ searchParams }: {
     ...s, titulo: s.clave === "pendientes" && vencida ? "Pendientes vencidos" : s.titulo,
     lista: grupos[s.clave],
   }));
+  const destinos = {
+    pendientes: enlace(isoDia(sabado), true) + "#pendientes",
+    transferencias: undefined,
+    inmediatos: "#inmediatos",
+  };
   const flecha = "rounded-xl border border-zinc-200 p-2 hover:bg-rose-50 text-rose-700";
   return (
     <main>
@@ -71,7 +76,7 @@ export default async function PagosPage({ searchParams }: {
             <span className="mt-1 block text-sm underline sm:ml-2 sm:inline">Ver todas las semanas</span>
           </summary>
           {[...atrasos].map(([dia, monto]) => (
-            <Link key={dia} href={enlace(dia, panel, "") + "#pendientes"}
+            <Link key={dia} href={enlace(dia, true, "") + "#pendientes"}
               className="mt-3 block text-sm font-medium underline">
               Sábado {fechaPago(new Date(dia))} · {formatCLP(monto)} →
             </Link>
@@ -100,7 +105,7 @@ export default async function PagosPage({ searchParams }: {
         <>
           <div className="mb-5 grid gap-3 sm:grid-cols-3">
             {seccionesSemana.map(({ clave, titulo, lista, icono: Icono, color }) => (
-              <a key={clave} href={`#${clave}`} className="surface flex items-center justify-between gap-2 p-4 sm:block">
+              <a key={clave} href={destinos[clave]} className="surface flex items-center justify-between gap-2 p-4 sm:block">
                 <div className="flex items-center gap-2 text-sm font-medium">
                   <Icono size={32} className={`shrink-0 rounded-lg p-1.5 ${color}`} />{titulo}
                 </div>
@@ -112,47 +117,39 @@ export default async function PagosPage({ searchParams }: {
             ))}
           </div>
 
-          {seccionesSemana.map(({ clave, titulo, lista, color }) => (
-            <section key={clave} id={clave} className="surface mb-5 scroll-mt-24 p-4 sm:p-6">
-              <h2 className="text-lg font-semibold">{titulo}</h2>
-              {!lista.size && <p className="mt-3 text-sm text-zinc-500">Sin registros para esta selección.</p>}
-              {[...lista].map(([clienteId, filas]) => {
-                const { cliente } = filas[0];
-                const suma = total(filas);
-                const pagado = total(grupos.transferencias.get(clienteId)) + total(grupos.inmediatos.get(clienteId));
-                const pendiente = clave === "pendientes";
-                return (
-                  <article key={clienteId} className="mt-4 flex flex-wrap items-start gap-4 border-t border-zinc-100 pt-4">
-                    <div className="min-w-0 flex-1 basis-60 break-words">
-                      <strong>{cliente.nombre}</strong> · {cliente.rut}
-                      <details className="mt-1 text-sm text-zinc-600">
-                        <summary className="cursor-pointer">{filas.length === 1 ? "1 entrega" : filas.length + " entregas"} · {kg(filas.reduce((s, f) => s + f.kilos, 0))} · Ver detalle</summary>
-                        <p className="mt-3">Teléfono · {cliente.telefonoWhatsapp}</p>
-                        {filas.map(f => (
-                          <div key={f.id} className="mt-2 rounded-xl bg-zinc-50 p-3">
-                            <p><strong>{f.folio}</strong> · {formatFechaChile(f.createdAt)}</p>
-                            <p>{kg(f.kilos)} × {formatCLP(f.precioKilo)}/kg · <strong>{formatCLP(f.montoTotal)}</strong></p>
-                            {f.pagadoEn && f.metodoPago && <p>{medios[f.metodoPago]} · {formatFechaChile(f.pagadoEn)}</p>}
-                          </div>
-                        ))}
-                      </details>
-                      {pendiente && pagado > 0 && <p className="mt-2 text-sm font-medium text-amber-800">Ya recibió {formatCLP(pagado)} por otras entregas de esta semana.</p>}
-                      {!pendiente && [...new Set(filas.map(f => f.metodoPago && f.pagadoEn && `${medios[f.metodoPago]} · ${formatFechaChile(f.pagadoEn)}`))].map(pago => (
-                        <p key={pago} className="mt-2 text-sm text-zinc-600">{pago}</p>
+          <section id={inmediatos.clave} className="surface mb-5 scroll-mt-24 p-4 sm:p-6">
+            <h2 className="text-lg font-semibold">{inmediatos.titulo}</h2>
+            {!grupos.inmediatos.size && <p className="mt-3 text-sm text-zinc-500">Sin registros para esta selección.</p>}
+            {[...grupos.inmediatos].map(([clienteId, filas]) => {
+              const { cliente } = filas[0];
+              const suma = total(filas);
+              return (
+                <article key={clienteId} className="mt-4 flex flex-wrap items-start gap-4 border-t border-zinc-100 pt-4">
+                  <div className="min-w-0 flex-1 basis-60 break-words">
+                    <strong>{cliente.nombre}</strong> · {cliente.rut}
+                    <details className="mt-1 text-sm text-zinc-600">
+                      <summary className="cursor-pointer">{filas.length === 1 ? "1 entrega" : filas.length + " entregas"} · {kg(filas.reduce((s, f) => s + f.kilos, 0))} · Ver detalle</summary>
+                      <p className="mt-3">Teléfono · {cliente.telefonoWhatsapp}</p>
+                      {filas.map(f => (
+                        <div key={f.id} className="mt-2 rounded-xl bg-zinc-50 p-3">
+                          <p><strong>{f.folio}</strong> · {formatFechaChile(f.createdAt)}</p>
+                          <p>{kg(f.kilos)} × {formatCLP(f.precioKilo)}/kg · <strong>{formatCLP(f.montoTotal)}</strong></p>
+                          {f.pagadoEn && f.metodoPago && <p>{medios[f.metodoPago]} · {formatFechaChile(f.pagadoEn)}</p>}
+                        </div>
                       ))}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3">
-                      <strong className="text-lg">{formatCLP(suma)}</strong>
-                      {pendiente ? (
-                        <ConfirmarPago cliente={cliente} pagado={pagado} folios={filas.map(f => f.folio)}
-                          grupo={{ clienteId, fecha: sabado, total: suma, ids: filas.map(f => f.id) }} />
-                      ) : <span className={`rounded-lg px-3 py-1 text-sm font-semibold ${color}`}>Pagado</span>}
-                    </div>
-                  </article>
-                );
-              })}
-            </section>
-          ))}
+                    </details>
+                    {[...new Set(filas.map(f => f.metodoPago && f.pagadoEn && `${medios[f.metodoPago]} · ${formatFechaChile(f.pagadoEn)}`))].map(pago => (
+                      <p key={pago} className="mt-2 text-sm text-zinc-600">{pago}</p>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <strong className="text-lg">{formatCLP(suma)}</strong>
+                    <span className={`rounded-lg px-3 py-1 text-sm font-semibold ${inmediatos.color}`}>Pagado</span>
+                  </div>
+                </article>
+              );
+            })}
+          </section>
           {grupos.antiguos.size > 0 && (
             <details className="surface p-4 text-sm text-zinc-600">
               <summary className="cursor-pointer font-semibold">Sin información de pago · Excluidos de los totales</summary>
