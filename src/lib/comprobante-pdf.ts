@@ -1,3 +1,5 @@
+import { kg } from "./pago";
+import { formatCLP } from "./comprobante-ui";
 import PDFDocument from "pdfkit";
 
 type ComprobantePdfInput = {
@@ -7,6 +9,10 @@ type ComprobantePdfInput = {
   clienteRut: string;
   clienteWhatsapp: string;
   kilos: number;
+  bruto: number;
+  tara: number;
+  bandejas: number;
+  gramosBandeja: number;
   precioKilo: number;
   montoTotal: number;
   observaciones: string | null;
@@ -53,9 +59,11 @@ export function generarComprobantePdfBuffer(
       .text("Detalle")
       .fontSize(11)
       .fillColor("#374151")
-      .text(`Kilos: ${input.kilos}`)
-      .text(`Precio por kilo: $${input.precioKilo}`)
-      .text(`Monto total: $${input.montoTotal}`);
+      .text(`Peso bruto: ${kg(input.bruto)}`)
+      .text(`Bandejas: ${input.bandejas} x ${input.gramosBandeja} g = ${kg(input.tara)} de descuento`)
+      .text(`Peso neto: ${kg(input.kilos)}`)
+      .text(`Precio por kilo: ${formatCLP(input.precioKilo)}`)
+      .text(`Total a pagar: ${formatCLP(input.montoTotal)}`);
 
     doc
       .moveDown()

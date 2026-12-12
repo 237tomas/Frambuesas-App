@@ -40,6 +40,8 @@ model Comprobante {
   folio         String   @unique
   shortCode     String?  @unique
   kilos         Float
+  bandejas      Int      @default(0)
+  gramosBandeja Int      @default(0)
   precioKilo    Int
   montoTotal    Int
   observaciones String?
@@ -50,4 +52,15 @@ model Comprobante {
   cliente Cliente @relation(fields: [clienteId], references: [id], onDelete: Cascade)
 
   @@index([clienteId, createdAt])
+}
+
+model PrecioDia {
+  id         Int      @id @default(1)
+  precioKilo Int
+  updatedAt  DateTime @updatedAt
+}
+
+model PesoBandeja {
+  id     Int @id @default(1)
+  gramos Int
 }

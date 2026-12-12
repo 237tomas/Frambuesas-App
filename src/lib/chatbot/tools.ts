@@ -72,7 +72,7 @@ function crearHerramienta<S extends z.ZodType>(opts: {
 }
 
 function formatKilos(valor: number): string {
-  return `${new Intl.NumberFormat("es-CL", { maximumFractionDigits: 2 }).format(
+  return `${new Intl.NumberFormat("es-CL", { maximumFractionDigits: 3 }).format(
     valor,
   )} kg`;
 }

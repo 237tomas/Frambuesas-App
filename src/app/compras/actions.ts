@@ -9,7 +9,10 @@ import { crearComprobanteParaCliente } from "@/lib/comprobante-service";
 const crearCompraSchema = z.object({
   clienteId: z.string().trim().min(1),
   kilos: z.coerce.number().positive(),
-  precioKilo: z.coerce.number().int().positive(),
+  precioKilo: z.coerce.number().int().positive().max(2147483647),
+  bandejas: z.coerce.number().int().min(0).max(2147483647),
+  gramosBandeja: z.coerce.number().int().min(0).max(2147483647),
+  modoPrecio: z.enum(["dia", "personalizado"]),
   observaciones: z
     .string()
     .trim()
@@ -38,6 +41,9 @@ export async function crearCompra(formData: FormData) {
   const parsed = crearCompraSchema.safeParse({
     clienteId: rawClienteId,
     kilos: formData.get("kilos"),
+    bandejas: formData.get("bandejas"),
+    gramosBandeja: formData.get("gramosBandeja"),
+    modoPrecio: formData.get("modoPrecio"),
     precioKilo: formData.get("precioKilo"),
     observaciones: formData.get("observaciones") ?? "",
   });
@@ -53,6 +59,10 @@ export async function crearCompra(formData: FormData) {
 
   const result = await crearComprobanteParaCliente(parsed.data);
 
+  if (!result.ok && result.reason === "bandeja") return { gramos: result.gramos };
+  if (!result.ok && result.reason === "precio") {
+    return { precio: result.precio };
+  }
   if (!result.ok) {
     redirect(
       buildRedirectUrl({
@@ -68,10 +78,7 @@ export async function crearCompra(formData: FormData) {
   revalidatePath("/flujo-caja");
   revalidatePath("/clientes");
   revalidatePath(`/clientes/${result.cliente.id}/comprobantes`);
-  redirect(
-    buildRedirectUrl({
-      clienteId: result.cliente.id,
-      ok: "creado",
-    }),
-  );
+  return {
+    destino: buildRedirectUrl({ clienteId: result.cliente.id, ok: "creado" }),
+  };
 }

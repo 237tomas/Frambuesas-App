@@ -386,7 +386,9 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   Cliente: 'Cliente',
   MensajeChat: 'MensajeChat',
-  Comprobante: 'Comprobante'
+  Comprobante: 'Comprobante',
+  PrecioDia: 'PrecioDia',
+  PesoBandeja: 'PesoBandeja'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -402,7 +404,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "cliente" | "mensajeChat" | "comprobante"
+    modelProps: "cliente" | "mensajeChat" | "comprobante" | "precioDia" | "pesoBandeja"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -628,6 +630,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PrecioDia: {
+      payload: Prisma.$PrecioDiaPayload<ExtArgs>
+      fields: Prisma.PrecioDiaFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PrecioDiaFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrecioDiaPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PrecioDiaFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrecioDiaPayload>
+        }
+        findFirst: {
+          args: Prisma.PrecioDiaFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrecioDiaPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PrecioDiaFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrecioDiaPayload>
+        }
+        findMany: {
+          args: Prisma.PrecioDiaFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrecioDiaPayload>[]
+        }
+        create: {
+          args: Prisma.PrecioDiaCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrecioDiaPayload>
+        }
+        createMany: {
+          args: Prisma.PrecioDiaCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PrecioDiaCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrecioDiaPayload>[]
+        }
+        delete: {
+          args: Prisma.PrecioDiaDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrecioDiaPayload>
+        }
+        update: {
+          args: Prisma.PrecioDiaUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrecioDiaPayload>
+        }
+        deleteMany: {
+          args: Prisma.PrecioDiaDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PrecioDiaUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PrecioDiaUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrecioDiaPayload>[]
+        }
+        upsert: {
+          args: Prisma.PrecioDiaUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrecioDiaPayload>
+        }
+        aggregate: {
+          args: Prisma.PrecioDiaAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePrecioDia>
+        }
+        groupBy: {
+          args: Prisma.PrecioDiaGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PrecioDiaGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PrecioDiaCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PrecioDiaCountAggregateOutputType> | number
+        }
+      }
+    }
+    PesoBandeja: {
+      payload: Prisma.$PesoBandejaPayload<ExtArgs>
+      fields: Prisma.PesoBandejaFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PesoBandejaFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PesoBandejaPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PesoBandejaFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PesoBandejaPayload>
+        }
+        findFirst: {
+          args: Prisma.PesoBandejaFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PesoBandejaPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PesoBandejaFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PesoBandejaPayload>
+        }
+        findMany: {
+          args: Prisma.PesoBandejaFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PesoBandejaPayload>[]
+        }
+        create: {
+          args: Prisma.PesoBandejaCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PesoBandejaPayload>
+        }
+        createMany: {
+          args: Prisma.PesoBandejaCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PesoBandejaCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PesoBandejaPayload>[]
+        }
+        delete: {
+          args: Prisma.PesoBandejaDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PesoBandejaPayload>
+        }
+        update: {
+          args: Prisma.PesoBandejaUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PesoBandejaPayload>
+        }
+        deleteMany: {
+          args: Prisma.PesoBandejaDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PesoBandejaUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PesoBandejaUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PesoBandejaPayload>[]
+        }
+        upsert: {
+          args: Prisma.PesoBandejaUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PesoBandejaPayload>
+        }
+        aggregate: {
+          args: Prisma.PesoBandejaAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePesoBandeja>
+        }
+        groupBy: {
+          args: Prisma.PesoBandejaGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PesoBandejaGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PesoBandejaCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PesoBandejaCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -698,6 +848,8 @@ export const ComprobanteScalarFieldEnum = {
   folio: 'folio',
   shortCode: 'shortCode',
   kilos: 'kilos',
+  bandejas: 'bandejas',
+  gramosBandeja: 'gramosBandeja',
   precioKilo: 'precioKilo',
   montoTotal: 'montoTotal',
   observaciones: 'observaciones',
@@ -707,6 +859,23 @@ export const ComprobanteScalarFieldEnum = {
 } as const
 
 export type ComprobanteScalarFieldEnum = (typeof ComprobanteScalarFieldEnum)[keyof typeof ComprobanteScalarFieldEnum]
+
+
+export const PrecioDiaScalarFieldEnum = {
+  id: 'id',
+  precioKilo: 'precioKilo',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PrecioDiaScalarFieldEnum = (typeof PrecioDiaScalarFieldEnum)[keyof typeof PrecioDiaScalarFieldEnum]
+
+
+export const PesoBandejaScalarFieldEnum = {
+  id: 'id',
+  gramos: 'gramos'
+} as const
+
+export type PesoBandejaScalarFieldEnum = (typeof PesoBandejaScalarFieldEnum)[keyof typeof PesoBandejaScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -899,6 +1068,8 @@ export type GlobalOmitConfig = {
   cliente?: Prisma.ClienteOmit
   mensajeChat?: Prisma.MensajeChatOmit
   comprobante?: Prisma.ComprobanteOmit
+  precioDia?: Prisma.PrecioDiaOmit
+  pesoBandeja?: Prisma.PesoBandejaOmit
 }
 
 /* Types for Logging */

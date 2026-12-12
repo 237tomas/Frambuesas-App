@@ -53,7 +53,9 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   Cliente: 'Cliente',
   MensajeChat: 'MensajeChat',
-  Comprobante: 'Comprobante'
+  Comprobante: 'Comprobante',
+  PrecioDia: 'PrecioDia',
+  PesoBandeja: 'PesoBandeja'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -103,6 +105,8 @@ export const ComprobanteScalarFieldEnum = {
   folio: 'folio',
   shortCode: 'shortCode',
   kilos: 'kilos',
+  bandejas: 'bandejas',
+  gramosBandeja: 'gramosBandeja',
   precioKilo: 'precioKilo',
   montoTotal: 'montoTotal',
   observaciones: 'observaciones',
@@ -112,6 +116,23 @@ export const ComprobanteScalarFieldEnum = {
 } as const
 
 export type ComprobanteScalarFieldEnum = (typeof ComprobanteScalarFieldEnum)[keyof typeof ComprobanteScalarFieldEnum]
+
+
+export const PrecioDiaScalarFieldEnum = {
+  id: 'id',
+  precioKilo: 'precioKilo',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PrecioDiaScalarFieldEnum = (typeof PrecioDiaScalarFieldEnum)[keyof typeof PrecioDiaScalarFieldEnum]
+
+
+export const PesoBandejaScalarFieldEnum = {
+  id: 'id',
+  gramos: 'gramos'
+} as const
+
+export type PesoBandejaScalarFieldEnum = (typeof PesoBandejaScalarFieldEnum)[keyof typeof PesoBandejaScalarFieldEnum]
 
 
 export const SortOrder = {

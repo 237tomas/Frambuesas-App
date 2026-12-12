@@ -28,12 +28,16 @@ export type AggregateComprobante = {
 
 export type ComprobanteAvgAggregateOutputType = {
   kilos: number | null
+  bandejas: number | null
+  gramosBandeja: number | null
   precioKilo: number | null
   montoTotal: number | null
 }
 
 export type ComprobanteSumAggregateOutputType = {
   kilos: number | null
+  bandejas: number | null
+  gramosBandeja: number | null
   precioKilo: number | null
   montoTotal: number | null
 }
@@ -44,6 +48,8 @@ export type ComprobanteMinAggregateOutputType = {
   folio: string | null
   shortCode: string | null
   kilos: number | null
+  bandejas: number | null
+  gramosBandeja: number | null
   precioKilo: number | null
   montoTotal: number | null
   observaciones: string | null
@@ -58,6 +64,8 @@ export type ComprobanteMaxAggregateOutputType = {
   folio: string | null
   shortCode: string | null
   kilos: number | null
+  bandejas: number | null
+  gramosBandeja: number | null
   precioKilo: number | null
   montoTotal: number | null
   observaciones: string | null
@@ -72,6 +80,8 @@ export type ComprobanteCountAggregateOutputType = {
   folio: number
   shortCode: number
   kilos: number
+  bandejas: number
+  gramosBandeja: number
   precioKilo: number
   montoTotal: number
   observaciones: number
@@ -84,12 +94,16 @@ export type ComprobanteCountAggregateOutputType = {
 
 export type ComprobanteAvgAggregateInputType = {
   kilos?: true
+  bandejas?: true
+  gramosBandeja?: true
   precioKilo?: true
   montoTotal?: true
 }
 
 export type ComprobanteSumAggregateInputType = {
   kilos?: true
+  bandejas?: true
+  gramosBandeja?: true
   precioKilo?: true
   montoTotal?: true
 }
@@ -100,6 +114,8 @@ export type ComprobanteMinAggregateInputType = {
   folio?: true
   shortCode?: true
   kilos?: true
+  bandejas?: true
+  gramosBandeja?: true
   precioKilo?: true
   montoTotal?: true
   observaciones?: true
@@ -114,6 +130,8 @@ export type ComprobanteMaxAggregateInputType = {
   folio?: true
   shortCode?: true
   kilos?: true
+  bandejas?: true
+  gramosBandeja?: true
   precioKilo?: true
   montoTotal?: true
   observaciones?: true
@@ -128,6 +146,8 @@ export type ComprobanteCountAggregateInputType = {
   folio?: true
   shortCode?: true
   kilos?: true
+  bandejas?: true
+  gramosBandeja?: true
   precioKilo?: true
   montoTotal?: true
   observaciones?: true
@@ -229,6 +249,8 @@ export type ComprobanteGroupByOutputType = {
   folio: string
   shortCode: string | null
   kilos: number
+  bandejas: number
+  gramosBandeja: number
   precioKilo: number
   montoTotal: number
   observaciones: string | null
@@ -266,6 +288,8 @@ export type ComprobanteWhereInput = {
   folio?: Prisma.StringFilter<"Comprobante"> | string
   shortCode?: Prisma.StringNullableFilter<"Comprobante"> | string | null
   kilos?: Prisma.FloatFilter<"Comprobante"> | number
+  bandejas?: Prisma.IntFilter<"Comprobante"> | number
+  gramosBandeja?: Prisma.IntFilter<"Comprobante"> | number
   precioKilo?: Prisma.IntFilter<"Comprobante"> | number
   montoTotal?: Prisma.IntFilter<"Comprobante"> | number
   observaciones?: Prisma.StringNullableFilter<"Comprobante"> | string | null
@@ -281,6 +305,8 @@ export type ComprobanteOrderByWithRelationInput = {
   folio?: Prisma.SortOrder
   shortCode?: Prisma.SortOrderInput | Prisma.SortOrder
   kilos?: Prisma.SortOrder
+  bandejas?: Prisma.SortOrder
+  gramosBandeja?: Prisma.SortOrder
   precioKilo?: Prisma.SortOrder
   montoTotal?: Prisma.SortOrder
   observaciones?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -300,6 +326,8 @@ export type ComprobanteWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ComprobanteWhereInput | Prisma.ComprobanteWhereInput[]
   clienteId?: Prisma.StringFilter<"Comprobante"> | string
   kilos?: Prisma.FloatFilter<"Comprobante"> | number
+  bandejas?: Prisma.IntFilter<"Comprobante"> | number
+  gramosBandeja?: Prisma.IntFilter<"Comprobante"> | number
   precioKilo?: Prisma.IntFilter<"Comprobante"> | number
   montoTotal?: Prisma.IntFilter<"Comprobante"> | number
   observaciones?: Prisma.StringNullableFilter<"Comprobante"> | string | null
@@ -314,6 +342,8 @@ export type ComprobanteOrderByWithAggregationInput = {
   folio?: Prisma.SortOrder
   shortCode?: Prisma.SortOrderInput | Prisma.SortOrder
   kilos?: Prisma.SortOrder
+  bandejas?: Prisma.SortOrder
+  gramosBandeja?: Prisma.SortOrder
   precioKilo?: Prisma.SortOrder
   montoTotal?: Prisma.SortOrder
   observaciones?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -336,6 +366,8 @@ export type ComprobanteScalarWhereWithAggregatesInput = {
   folio?: Prisma.StringWithAggregatesFilter<"Comprobante"> | string
   shortCode?: Prisma.StringNullableWithAggregatesFilter<"Comprobante"> | string | null
   kilos?: Prisma.FloatWithAggregatesFilter<"Comprobante"> | number
+  bandejas?: Prisma.IntWithAggregatesFilter<"Comprobante"> | number
+  gramosBandeja?: Prisma.IntWithAggregatesFilter<"Comprobante"> | number
   precioKilo?: Prisma.IntWithAggregatesFilter<"Comprobante"> | number
   montoTotal?: Prisma.IntWithAggregatesFilter<"Comprobante"> | number
   observaciones?: Prisma.StringNullableWithAggregatesFilter<"Comprobante"> | string | null
@@ -349,6 +381,8 @@ export type ComprobanteCreateInput = {
   folio: string
   shortCode?: string | null
   kilos: number
+  bandejas?: number
+  gramosBandeja?: number
   precioKilo: number
   montoTotal: number
   observaciones?: string | null
@@ -364,6 +398,8 @@ export type ComprobanteUncheckedCreateInput = {
   folio: string
   shortCode?: string | null
   kilos: number
+  bandejas?: number
+  gramosBandeja?: number
   precioKilo: number
   montoTotal: number
   observaciones?: string | null
@@ -377,6 +413,8 @@ export type ComprobanteUpdateInput = {
   folio?: Prisma.StringFieldUpdateOperationsInput | string
   shortCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kilos?: Prisma.FloatFieldUpdateOperationsInput | number
+  bandejas?: Prisma.IntFieldUpdateOperationsInput | number
+  gramosBandeja?: Prisma.IntFieldUpdateOperationsInput | number
   precioKilo?: Prisma.IntFieldUpdateOperationsInput | number
   montoTotal?: Prisma.IntFieldUpdateOperationsInput | number
   observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -392,6 +430,8 @@ export type ComprobanteUncheckedUpdateInput = {
   folio?: Prisma.StringFieldUpdateOperationsInput | string
   shortCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kilos?: Prisma.FloatFieldUpdateOperationsInput | number
+  bandejas?: Prisma.IntFieldUpdateOperationsInput | number
+  gramosBandeja?: Prisma.IntFieldUpdateOperationsInput | number
   precioKilo?: Prisma.IntFieldUpdateOperationsInput | number
   montoTotal?: Prisma.IntFieldUpdateOperationsInput | number
   observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -406,6 +446,8 @@ export type ComprobanteCreateManyInput = {
   folio: string
   shortCode?: string | null
   kilos: number
+  bandejas?: number
+  gramosBandeja?: number
   precioKilo: number
   montoTotal: number
   observaciones?: string | null
@@ -419,6 +461,8 @@ export type ComprobanteUpdateManyMutationInput = {
   folio?: Prisma.StringFieldUpdateOperationsInput | string
   shortCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kilos?: Prisma.FloatFieldUpdateOperationsInput | number
+  bandejas?: Prisma.IntFieldUpdateOperationsInput | number
+  gramosBandeja?: Prisma.IntFieldUpdateOperationsInput | number
   precioKilo?: Prisma.IntFieldUpdateOperationsInput | number
   montoTotal?: Prisma.IntFieldUpdateOperationsInput | number
   observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -433,6 +477,8 @@ export type ComprobanteUncheckedUpdateManyInput = {
   folio?: Prisma.StringFieldUpdateOperationsInput | string
   shortCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kilos?: Prisma.FloatFieldUpdateOperationsInput | number
+  bandejas?: Prisma.IntFieldUpdateOperationsInput | number
+  gramosBandeja?: Prisma.IntFieldUpdateOperationsInput | number
   precioKilo?: Prisma.IntFieldUpdateOperationsInput | number
   montoTotal?: Prisma.IntFieldUpdateOperationsInput | number
   observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -457,6 +503,8 @@ export type ComprobanteCountOrderByAggregateInput = {
   folio?: Prisma.SortOrder
   shortCode?: Prisma.SortOrder
   kilos?: Prisma.SortOrder
+  bandejas?: Prisma.SortOrder
+  gramosBandeja?: Prisma.SortOrder
   precioKilo?: Prisma.SortOrder
   montoTotal?: Prisma.SortOrder
   observaciones?: Prisma.SortOrder
@@ -467,6 +515,8 @@ export type ComprobanteCountOrderByAggregateInput = {
 
 export type ComprobanteAvgOrderByAggregateInput = {
   kilos?: Prisma.SortOrder
+  bandejas?: Prisma.SortOrder
+  gramosBandeja?: Prisma.SortOrder
   precioKilo?: Prisma.SortOrder
   montoTotal?: Prisma.SortOrder
 }
@@ -477,6 +527,8 @@ export type ComprobanteMaxOrderByAggregateInput = {
   folio?: Prisma.SortOrder
   shortCode?: Prisma.SortOrder
   kilos?: Prisma.SortOrder
+  bandejas?: Prisma.SortOrder
+  gramosBandeja?: Prisma.SortOrder
   precioKilo?: Prisma.SortOrder
   montoTotal?: Prisma.SortOrder
   observaciones?: Prisma.SortOrder
@@ -491,6 +543,8 @@ export type ComprobanteMinOrderByAggregateInput = {
   folio?: Prisma.SortOrder
   shortCode?: Prisma.SortOrder
   kilos?: Prisma.SortOrder
+  bandejas?: Prisma.SortOrder
+  gramosBandeja?: Prisma.SortOrder
   precioKilo?: Prisma.SortOrder
   montoTotal?: Prisma.SortOrder
   observaciones?: Prisma.SortOrder
@@ -501,6 +555,8 @@ export type ComprobanteMinOrderByAggregateInput = {
 
 export type ComprobanteSumOrderByAggregateInput = {
   kilos?: Prisma.SortOrder
+  bandejas?: Prisma.SortOrder
+  gramosBandeja?: Prisma.SortOrder
   precioKilo?: Prisma.SortOrder
   montoTotal?: Prisma.SortOrder
 }
@@ -560,6 +616,8 @@ export type ComprobanteCreateWithoutClienteInput = {
   folio: string
   shortCode?: string | null
   kilos: number
+  bandejas?: number
+  gramosBandeja?: number
   precioKilo: number
   montoTotal: number
   observaciones?: string | null
@@ -573,6 +631,8 @@ export type ComprobanteUncheckedCreateWithoutClienteInput = {
   folio: string
   shortCode?: string | null
   kilos: number
+  bandejas?: number
+  gramosBandeja?: number
   precioKilo: number
   montoTotal: number
   observaciones?: string | null
@@ -616,6 +676,8 @@ export type ComprobanteScalarWhereInput = {
   folio?: Prisma.StringFilter<"Comprobante"> | string
   shortCode?: Prisma.StringNullableFilter<"Comprobante"> | string | null
   kilos?: Prisma.FloatFilter<"Comprobante"> | number
+  bandejas?: Prisma.IntFilter<"Comprobante"> | number
+  gramosBandeja?: Prisma.IntFilter<"Comprobante"> | number
   precioKilo?: Prisma.IntFilter<"Comprobante"> | number
   montoTotal?: Prisma.IntFilter<"Comprobante"> | number
   observaciones?: Prisma.StringNullableFilter<"Comprobante"> | string | null
@@ -629,6 +691,8 @@ export type ComprobanteCreateManyClienteInput = {
   folio: string
   shortCode?: string | null
   kilos: number
+  bandejas?: number
+  gramosBandeja?: number
   precioKilo: number
   montoTotal: number
   observaciones?: string | null
@@ -642,6 +706,8 @@ export type ComprobanteUpdateWithoutClienteInput = {
   folio?: Prisma.StringFieldUpdateOperationsInput | string
   shortCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kilos?: Prisma.FloatFieldUpdateOperationsInput | number
+  bandejas?: Prisma.IntFieldUpdateOperationsInput | number
+  gramosBandeja?: Prisma.IntFieldUpdateOperationsInput | number
   precioKilo?: Prisma.IntFieldUpdateOperationsInput | number
   montoTotal?: Prisma.IntFieldUpdateOperationsInput | number
   observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -655,6 +721,8 @@ export type ComprobanteUncheckedUpdateWithoutClienteInput = {
   folio?: Prisma.StringFieldUpdateOperationsInput | string
   shortCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kilos?: Prisma.FloatFieldUpdateOperationsInput | number
+  bandejas?: Prisma.IntFieldUpdateOperationsInput | number
+  gramosBandeja?: Prisma.IntFieldUpdateOperationsInput | number
   precioKilo?: Prisma.IntFieldUpdateOperationsInput | number
   montoTotal?: Prisma.IntFieldUpdateOperationsInput | number
   observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -668,6 +736,8 @@ export type ComprobanteUncheckedUpdateManyWithoutClienteInput = {
   folio?: Prisma.StringFieldUpdateOperationsInput | string
   shortCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kilos?: Prisma.FloatFieldUpdateOperationsInput | number
+  bandejas?: Prisma.IntFieldUpdateOperationsInput | number
+  gramosBandeja?: Prisma.IntFieldUpdateOperationsInput | number
   precioKilo?: Prisma.IntFieldUpdateOperationsInput | number
   montoTotal?: Prisma.IntFieldUpdateOperationsInput | number
   observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -684,6 +754,8 @@ export type ComprobanteSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   folio?: boolean
   shortCode?: boolean
   kilos?: boolean
+  bandejas?: boolean
+  gramosBandeja?: boolean
   precioKilo?: boolean
   montoTotal?: boolean
   observaciones?: boolean
@@ -699,6 +771,8 @@ export type ComprobanteSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   folio?: boolean
   shortCode?: boolean
   kilos?: boolean
+  bandejas?: boolean
+  gramosBandeja?: boolean
   precioKilo?: boolean
   montoTotal?: boolean
   observaciones?: boolean
@@ -714,6 +788,8 @@ export type ComprobanteSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   folio?: boolean
   shortCode?: boolean
   kilos?: boolean
+  bandejas?: boolean
+  gramosBandeja?: boolean
   precioKilo?: boolean
   montoTotal?: boolean
   observaciones?: boolean
@@ -729,6 +805,8 @@ export type ComprobanteSelectScalar = {
   folio?: boolean
   shortCode?: boolean
   kilos?: boolean
+  bandejas?: boolean
+  gramosBandeja?: boolean
   precioKilo?: boolean
   montoTotal?: boolean
   observaciones?: boolean
@@ -737,7 +815,7 @@ export type ComprobanteSelectScalar = {
   createdAt?: boolean
 }
 
-export type ComprobanteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clienteId" | "folio" | "shortCode" | "kilos" | "precioKilo" | "montoTotal" | "observaciones" | "nombreArchivo" | "storagePath" | "createdAt", ExtArgs["result"]["comprobante"]>
+export type ComprobanteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clienteId" | "folio" | "shortCode" | "kilos" | "bandejas" | "gramosBandeja" | "precioKilo" | "montoTotal" | "observaciones" | "nombreArchivo" | "storagePath" | "createdAt", ExtArgs["result"]["comprobante"]>
 export type ComprobanteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   cliente?: boolean | Prisma.ClienteDefaultArgs<ExtArgs>
 }
@@ -759,6 +837,8 @@ export type $ComprobantePayload<ExtArgs extends runtime.Types.Extensions.Interna
     folio: string
     shortCode: string | null
     kilos: number
+    bandejas: number
+    gramosBandeja: number
     precioKilo: number
     montoTotal: number
     observaciones: string | null
@@ -1194,6 +1274,8 @@ export interface ComprobanteFieldRefs {
   readonly folio: Prisma.FieldRef<"Comprobante", 'String'>
   readonly shortCode: Prisma.FieldRef<"Comprobante", 'String'>
   readonly kilos: Prisma.FieldRef<"Comprobante", 'Float'>
+  readonly bandejas: Prisma.FieldRef<"Comprobante", 'Int'>
+  readonly gramosBandeja: Prisma.FieldRef<"Comprobante", 'Int'>
   readonly precioKilo: Prisma.FieldRef<"Comprobante", 'Int'>
   readonly montoTotal: Prisma.FieldRef<"Comprobante", 'Int'>
   readonly observaciones: Prisma.FieldRef<"Comprobante", 'String'>

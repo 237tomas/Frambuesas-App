@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-auth";
-import { ClienteSearchField } from "@/app/comprobantes/cliente-search-field";
+import { FormCompra } from "./form-compra";
 import { prisma } from "@/lib/prisma";
 import { hasSupabaseAdminEnv } from "@/lib/supabase-admin";
 import { comprobanteLinks } from "@/lib/comprobante-links";
 import { formatCLP } from "@/lib/comprobante-ui";
 import { formatFechaChile } from "@/lib/timezone";
-import { crearCompra } from "./actions";
+
 
 export const metadata: Metadata = {
   title: "Compras",
@@ -51,7 +51,9 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
   await requireAdmin();
 
   const { ok, error, clienteId } = await searchParams;
-  const [clientes, ultimosComprobantes] = await Promise.all([
+  const [peso, precio, clientes, ultimosComprobantes] = await Promise.all([
+    prisma.pesoBandeja.findUnique({ where: { id: 1 } }),
+    prisma.precioDia.findUnique({ where: { id: 1 } }),
     prisma.cliente.findMany({
       where: { activo: true },
       orderBy: { nombre: "asc" },
@@ -59,7 +61,11 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
         id: true,
         nombre: true,
         rut: true,
-        precioKiloActual: true,
+        comprobantes: {
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          take: 1,
+          select: { precioKilo: true, createdAt: true },
+        },
       },
     }),
     prisma.comprobante.findMany({
@@ -85,7 +91,6 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
         <header className="page-heading">
           <div>
             <h1>Nueva compra</h1>
-            <p>Registra una nueva compra y genera el comprobante en PDF.</p>
           </div>
         </header>
 
@@ -101,94 +106,16 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
           </p>
         ) : null}
 
-        <section className="surface p-5 sm:p-7">
-          <h2 className="text-xl font-bold tracking-tight text-zinc-900">
-            Nuevo comprobante
-          </h2>
-
-          <form action={crearCompra} className="mt-6 grid gap-5">
-            <div className="grid gap-2">
-              <label htmlFor="clienteId" className="text-sm font-semibold text-zinc-800">
-                Cliente
-              </label>
-              <ClienteSearchField
-                compact
-                key={clienteId ?? "sin-cliente"}
-                inputId="clienteId"
-                selectedClienteId={clienteId}
-                clientes={clientes.map((cliente) => ({
-                  id: cliente.id,
-                  nombre: cliente.nombre,
-                  rut: cliente.rut,
-                }))}
-              />
-              {clientes.length === 0 ? (
-                <p className="text-sm text-rose-700">
-                  Aun no hay clientes activos para asociar esta compra.
-                </p>
-              ) : null}
-            </div>
-
-            <div className="grid gap-5 lg:grid-cols-2">
-              <div className="grid gap-2">
-                <label htmlFor="kilos" className="text-sm font-semibold text-zinc-800">
-                  Kilos
-                </label>
-                <input
-                  id="kilos"
-                  name="kilos"
-                  type="number"
-                  min="0.1"
-                  step="0.1"
-                  placeholder="10.5"
-                  className="h-12 rounded-2xl border border-zinc-300 bg-white px-4 text-sm text-zinc-900 outline-none transition focus:border-zinc-500 focus:ring-4 focus:ring-zinc-100"
-                  required
-                />
-              </div>
-
-              <div className="grid gap-2">
-                <label
-                  htmlFor="precioKilo"
-                  className="text-sm font-semibold text-zinc-800"
-                >
-                  Precio por kilo
-                </label>
-                <input
-                  id="precioKilo"
-                  name="precioKilo"
-                  type="number"
-                  min="1"
-                  step="1"
-                  defaultValue={selectedCliente?.precioKiloActual ?? ""}
-                  placeholder="3700"
-                  className="h-12 rounded-2xl border border-zinc-300 bg-white px-4 text-sm text-zinc-900 outline-none transition focus:border-zinc-500 focus:ring-4 focus:ring-zinc-100"
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="grid gap-2">
-              <label htmlFor="observaciones" className="text-sm font-semibold text-zinc-800">
-                Observaciones
-              </label>
-              <textarea
-                id="observaciones"
-                name="observaciones"
-                rows={4}
-                className="rounded-2xl border border-zinc-300 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition focus:border-zinc-500 focus:ring-4 focus:ring-zinc-100"
-              />
-            </div>
-
-            <div>
-              <button
-                type="submit"
-                disabled={clientes.length === 0}
-                className="inline-flex h-12 items-center justify-center rounded-full bg-rose-600 px-7 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:bg-zinc-300"
-              >
-                Generar y subir PDF
-              </button>
-            </div>
-          </form>
+        <section className="surface p-3 sm:p-5">
+          <FormCompra
+            key={JSON.stringify([clienteId, ultimosComprobantes[0]?.id, precio?.precioKilo])}
+            gramosBandeja={peso?.gramos ?? null}
+            precioDia={precio?.precioKilo ?? null}
+            clienteId={selectedCliente?.id}
+            clientes={clientes.map(({ id, nombre, rut, comprobantes }) => ({
+              id, nombre, rut, ultima: comprobantes[0],
+            }))}
+          />
         </section>
 
         <section className="mt-6 surface p-5 sm:p-7">

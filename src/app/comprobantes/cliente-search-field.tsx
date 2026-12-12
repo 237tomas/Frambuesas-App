@@ -13,6 +13,7 @@ type ClienteSearchFieldProps = {
   inputId: string;
   compact?: boolean;
   selectedClienteId?: string;
+  onSelectCliente?: (id: string) => void;
 };
 
 function formatClienteLabel(cliente: ClienteOption): string {
@@ -35,29 +36,40 @@ export function ClienteSearchField({
   compact = false,
   inputId,
   selectedClienteId,
+  onSelectCliente,
 }: ClienteSearchFieldProps) {
   const selectedCliente =
     clientes.find((cliente) => cliente.id === selectedClienteId) ?? null;
 
-  const [query, setQuery] = useState(selectedCliente ? formatClienteLabel(selectedCliente) : "");
+  const [query, setQuery] = useState(
+    selectedCliente ? formatClienteLabel(selectedCliente) : "",
+  );
   const [selectedId, setSelectedId] = useState(selectedClienteId ?? "");
   const [isOpen, setIsOpen] = useState(false);
   const deferredQuery = useDeferredValue(query);
 
+  function selectCliente(id: string) {
+    setSelectedId(id);
+    if (id !== selectedId) onSelectCliente?.(id);
+  }
+
   const normalizedQuery = normalizeSearchValue(deferredQuery);
-  const selectedLabel = selectedCliente ? formatClienteLabel(selectedCliente) : "";
-  const isAllClientesQuery = normalizedQuery === normalizeSearchValue(ALL_CLIENTES_LABEL);
+  const selectedLabel = clientes.find((cliente) => cliente.id === selectedId);
+  const isAllClientesQuery =
+    normalizedQuery === normalizeSearchValue(ALL_CLIENTES_LABEL);
   const canSearchClientes = normalizedQuery.length >= MIN_SEARCH_LENGTH;
   const filteredClientes =
     normalizedQuery.length === 0 || isAllClientesQuery || !canSearchClientes
       ? []
       : clientes
           .filter((cliente) =>
-            normalizeSearchValue(`${cliente.nombre} ${cliente.rut}`).includes(normalizedQuery),
+            normalizeSearchValue(`${cliente.nombre} ${cliente.rut}`).includes(
+              normalizedQuery,
+            ),
           )
           .slice(0, 8);
 
-  const showResults = isOpen;
+  const showResults = isOpen && (!compact || normalizedQuery.length > 0);
 
   return (
     <div className="relative">
@@ -74,13 +86,13 @@ export function ClienteSearchField({
         onKeyDown={(event) => {
           if (
             selectedId &&
-            query === selectedLabel &&
-            selectedLabel.includes(")") &&
+            selectedLabel &&
+            query === formatClienteLabel(selectedLabel) &&
             (event.key === "Backspace" || event.key === "Delete")
           ) {
             event.preventDefault();
             setQuery("");
-            setSelectedId("");
+            selectCliente("");
             setIsOpen(true);
           }
         }}
@@ -98,12 +110,16 @@ export function ClienteSearchField({
             ) ?? null;
 
           if (exactMatch) {
-            setSelectedId(exactMatch.id);
+            selectCliente(exactMatch.id);
             return;
           }
 
-          if (nextValue.trim().length === 0 || nextValue !== selectedLabel) {
-            setSelectedId("");
+          if (
+            nextValue.trim().length === 0 ||
+            !selectedLabel ||
+            nextValue !== formatClienteLabel(selectedLabel)
+          ) {
+            selectCliente("");
           }
         }}
       />
@@ -112,21 +128,25 @@ export function ClienteSearchField({
 
       {showResults ? (
         <div className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-10 overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-xl shadow-zinc-200/70">
-          <button
-            type="button"
-            className={`flex w-full items-center justify-between px-4 text-left text-zinc-700 transition hover:bg-zinc-50 ${
-              compact ? "py-2.5 text-sm" : "py-3 text-base"
-            }`}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => {
-              setQuery(ALL_CLIENTES_LABEL);
-              setSelectedId("");
-              setIsOpen(false);
-            }}
-          >
-            <span>Todos los clientes</span>
-            {!selectedId ? <span className="text-xs text-zinc-400">Actual</span> : null}
-          </button>
+          {!compact && (
+            <button
+              type="button"
+              className={`flex w-full items-center justify-between px-4 text-left text-zinc-700 transition hover:bg-zinc-50 ${
+                compact ? "py-2.5 text-sm" : "py-3 text-base"
+              }`}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                setQuery(ALL_CLIENTES_LABEL);
+                selectCliente("");
+                setIsOpen(false);
+              }}
+            >
+              <span>Todos los clientes</span>
+              {!selectedId ? (
+                <span className="text-xs text-zinc-400">Actual</span>
+              ) : null}
+            </button>
+          )}
 
           {filteredClientes.length > 0 ? (
             <div className="max-h-64 overflow-y-auto border-t border-zinc-100">
@@ -143,19 +163,23 @@ export function ClienteSearchField({
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => {
                       setQuery(label);
-                      setSelectedId(cliente.id);
+                      selectCliente(cliente.id);
                       setIsOpen(false);
                     }}
                   >
                     <span>{label}</span>
                     {selectedId === cliente.id ? (
-                      <span className="text-xs text-rose-600">Seleccionado</span>
+                      <span className="text-xs text-rose-600">
+                        Seleccionado
+                      </span>
                     ) : null}
                   </button>
                 );
               })}
             </div>
-          ) : normalizedQuery.length > 0 && !isAllClientesQuery && !canSearchClientes ? (
+          ) : normalizedQuery.length > 0 &&
+            !isAllClientesQuery &&
+            !canSearchClientes ? (
             <div className="border-t border-zinc-100 px-4 py-3 text-sm text-zinc-500">
               Escribe al menos 3 letras para buscar clientes.
             </div>

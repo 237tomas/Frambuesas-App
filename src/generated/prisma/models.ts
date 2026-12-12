@@ -11,4 +11,6 @@
 export type * from './models/Cliente'
 export type * from './models/MensajeChat'
 export type * from './models/Comprobante'
+export type * from './models/PrecioDia'
+export type * from './models/PesoBandeja'
 export type * from './commonInputTypes'

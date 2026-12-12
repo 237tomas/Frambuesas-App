@@ -1,3 +1,4 @@
+import { calcularPago } from "./pago";
 import { randomInt } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
@@ -12,6 +13,9 @@ type CrearComprobanteInput = {
   clienteId: string;
   kilos: number;
   precioKilo: number;
+  bandejas?: number;
+  gramosBandeja?: number;
+  modoPrecio?: "dia" | "personalizado";
   observaciones: string | null;
 };
 
@@ -48,31 +52,66 @@ async function createUniqueShortCode(): Promise<string> {
   throw new Error("No se pudo generar shortCode unico.");
 }
 
-export async function crearComprobanteParaCliente(input: CrearComprobanteInput) {
+export async function crearComprobanteParaCliente(
+  input: CrearComprobanteInput,
+) {
   await requireAdmin();
 
-  const cliente = await prisma.cliente.findUnique({
-    where: { id: input.clienteId },
-  });
-
+  const diario = input.modoPrecio === "dia";
+  const bandejas = input.bandejas ?? 0;
+  const gramosBandeja = bandejas ? (input.gramosBandeja ?? 0) : 0;
+  const [cliente, vigente, peso] = await Promise.all([
+    prisma.cliente.findUnique({ where: { id: input.clienteId } }),
+    diario ? prisma.precioDia.findUnique({ where: { id: 1 } }) : null,
+    bandejas ? prisma.pesoBandeja.findUnique({ where: { id: 1 } }) : null,
+  ]);
   if (!cliente) {
     return { ok: false as const, reason: "cliente-no-encontrado" as const };
   }
 
+  if (diario && vigente?.precioKilo !== input.precioKilo) {
+    return {
+      ok: false as const,
+      cliente,
+      reason: "precio" as const,
+      precio: vigente?.precioKilo ?? null,
+    };
+  }
+
+  if (bandejas && peso?.gramos !== gramosBandeja) {
+    return {
+      ok: false as const,
+      cliente,
+      reason: "bandeja" as const,
+      gramos: peso?.gramos ?? null,
+    };
+  }
+  const pago = calcularPago(
+    input.kilos,
+    bandejas,
+    gramosBandeja,
+    input.precioKilo,
+  );
+  if (!pago)
+    return { ok: false as const, cliente, reason: "validacion" as const };
   const now = new Date();
   const folio = buildFolio(now);
-  const montoTotal = Math.round(input.kilos * input.precioKilo);
+  const { kilos, montoTotal } = pago;
   const nombreArchivo = `${folio}.pdf`;
   const storagePath = `clientes/${cliente.id}/${nombreArchivo}`;
   const shortCode = await createUniqueShortCode();
 
   const pdfBuffer = await generarComprobantePdfBuffer({
     folio,
+    bruto: input.kilos,
+    tara: pago.tara,
     fechaIso: now.toISOString(),
     clienteNombre: cliente.nombre,
     clienteRut: cliente.rut,
     clienteWhatsapp: cliente.telefonoWhatsapp,
-    kilos: input.kilos,
+    kilos,
+    bandejas,
+    gramosBandeja,
     precioKilo: input.precioKilo,
     montoTotal,
     observaciones: input.observaciones,
@@ -92,30 +131,66 @@ export async function crearComprobanteParaCliente(input: CrearComprobanteInput) 
     return { ok: false as const, reason: "storage" as const, cliente };
   }
 
-  try {
-    const comprobante = await prisma.comprobante.create({
-      data: {
-        clienteId: cliente.id,
-        folio,
-        shortCode,
-        kilos: input.kilos,
-        precioKilo: input.precioKilo,
-        montoTotal,
-        observaciones: input.observaciones,
-        nombreArchivo,
-        storagePath,
-      },
-    });
-
-    return { ok: true as const, cliente, comprobante };
-  } catch {
-    // El registro no se pudo persistir: eliminamos el PDF ya subido para no
-    // dejar archivos huerfanos en Storage.
-    await supabaseAdmin.storage
+  const data = {
+    clienteId: cliente.id,
+    folio,
+    shortCode,
+    kilos,
+    bandejas,
+    gramosBandeja,
+    precioKilo: input.precioKilo,
+    montoTotal,
+    observaciones: input.observaciones,
+    nombreArchivo,
+    storagePath,
+  };
+  const discardPdf = () =>
+    supabaseAdmin.storage
       .from(bucket)
       .remove([storagePath])
       .catch(() => undefined);
-
+  try {
+    // El precio puede cambiar durante la subida. Bloquear solo al guardar en Postgres.
+    const result =
+      diario || bandejas > 0
+        ? await prisma.$transaction(async (tx) => {
+            if (diario) {
+              const [row] = await tx.$queryRaw<
+                { precioKilo: number }[]
+              >`SELECT "precioKilo" FROM "PrecioDia" WHERE id = 1 FOR SHARE`;
+              if (row?.precioKilo !== input.precioKilo) {
+                return {
+                  ok: false as const,
+                  reason: "precio" as const,
+                  precio: row?.precioKilo ?? null,
+                };
+              }
+            }
+            if (bandejas) {
+              const [peso] = await tx.$queryRaw<
+                { gramos: number }[]
+              >`SELECT gramos FROM "PesoBandeja" WHERE id=1 FOR SHARE`;
+              if (peso?.gramos !== gramosBandeja) {
+                return {
+                  ok: false as const,
+                  reason: "bandeja" as const,
+                  gramos: peso?.gramos ?? null,
+                };
+              }
+            }
+            return {
+              ok: true as const,
+              comprobante: await tx.comprobante.create({ data }),
+            };
+          })
+        : {
+            ok: true as const,
+            comprobante: await prisma.comprobante.create({ data }),
+          };
+    if (!result.ok) await discardPdf();
+    return { ...result, cliente };
+  } catch {
+    await discardPdf();
     return { ok: false as const, reason: "db" as const, cliente };
   }
 }

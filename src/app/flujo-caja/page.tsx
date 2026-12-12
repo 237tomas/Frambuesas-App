@@ -45,7 +45,7 @@ function parseMonth(value: string | undefined): Month {
 
 function formatKilos(value: number): string {
   return `${new Intl.NumberFormat("es-CL", {
-    maximumFractionDigits: 2,
+    maximumFractionDigits: 3,
   }).format(value)} kg`;
 }
 

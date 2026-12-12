@@ -32,3 +32,13 @@ export type MensajeChat = Prisma.MensajeChatModel
  * 
  */
 export type Comprobante = Prisma.ComprobanteModel
+/**
+ * Model PrecioDia
+ *
+ */
+export type PrecioDia = Prisma.PrecioDiaModel
+/**
+ * Model PesoBandeja
+ *
+ */
+export type PesoBandeja = Prisma.PesoBandejaModel

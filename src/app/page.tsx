@@ -1,3 +1,4 @@
+import { AjusteCompra } from "./precio-dia";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -13,7 +14,7 @@ import { hasDatabaseUrl, prisma } from "@/lib/prisma";
 import { comprobanteLinks } from "@/lib/comprobante-links";
 import { CHILE_TIME_ZONE, getChileDateParts } from "@/lib/timezone";
 
-const kilos = new Intl.NumberFormat("es-CL", { maximumFractionDigits: 2 });
+const kilos = new Intl.NumberFormat("es-CL", { maximumFractionDigits: 3 });
 const dateLabel = new Intl.DateTimeFormat("es-CL", {
   timeZone: CHILE_TIME_ZONE,
   day: "numeric",
@@ -104,7 +105,11 @@ export default async function Home() {
         <p>Configura DATABASE_URL para consultar las compras.</p>
       </main>
     );
-  const { week, latest } = await loadPanel(now);
+  const [{ week, latest }, bandeja, precio] = await Promise.all([
+    loadPanel(now),
+    prisma.pesoBandeja.findUnique({ where: { id: 1 } }),
+    prisma.precioDia.findUnique({ where: { id: 1 } }),
+  ]);
   const today = week[6];
   const peak = Math.max(...week.map((d) => d.kg)) || 1;
   const metrics = [
@@ -134,6 +139,10 @@ export default async function Home() {
           })}
         </div>
       </header>
+      <div className="mb-5 grid gap-4 xl:grid-cols-2">
+        <AjusteCompra tipo="precio" valor={precio?.precioKilo ?? null} fecha={precio ? dateLabel.format(precio.updatedAt) : undefined} />
+        <AjusteCompra tipo="gramos" valor={bandeja?.gramos ?? null} />
+      </div>
       <section className="metrics" aria-label="Totales de hoy">
         {metrics.map(({ label, value, key, Icon }) => (
           <article key={key} className="surface">
