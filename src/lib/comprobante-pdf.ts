@@ -66,14 +66,28 @@ export function generarComprobantePdfBuffer(
     const contacto = negocio && telefono ? [negocio, telefono].join("\n") : "";
     const notas = input.observaciones?.trim();
     const texto = { width: contenido, lineGap: 2 };
-    const altoNombre = doc.font(negrita).fontSize(16).heightOfString(input.clienteNombre, texto);
-    doc.font(normal).fontSize(14);
-    const altoNotas = notas ? 38 + doc.heightOfString(notas, texto) : 0;
-    const altoContacto = contacto ? 30 + doc.heightOfString(contacto, texto) : 0;
-    const alto = 500 + altoNombre + altoNotas + altoContacto;
+    const pago = input.registroPago;
+    const estado = pago.modalidadPago === "INMEDIATO"
+      ? "Pago inmediato · " + medios[pago.metodoPago]
+      : "Transferencia bancaria pendiente al emitir\nSábado " + fechaPago(pago.fechaProgramada);
+    const rut = "RUT " + input.clienteRut;
+    const altoTexto = (valor: string, fuente: string, tamano: number, opciones = texto) =>
+      doc.font(fuente).fontSize(tamano).heightOfString(valor, opciones);
+
+    const margenInferior = 16;
+    const inicio = 279 + altoTexto(input.clienteNombre, negrita, 16)
+      + altoTexto(rut, normal, 13, { width: contenido, lineGap: 0 }) + 22;
+    const yEstado = inicio + 113 + altoTexto("Peso neto", negrita, 14, { width: contenido, lineGap: 0 }) + 18;
+    let fin = yEstado + altoTexto(estado, negrita, 13);
+    const yTituloNotas = fin + 20;
+    const yNotas = yTituloNotas + altoTexto("OBSERVACIONES", negrita, 12, { width: contenido, lineGap: 0 }) + 6;
+    if (notas) fin = yNotas + altoTexto(notas, normal, 14);
+    const yContacto = fin + 20;
+    if (contacto) fin = yContacto + altoTexto(contacto, normal, 14);
+
     doc.addPage({
-      size: [ancho, Math.min(alto, 1200)],
-      margins: { top: margen, left: margen, right: margen, bottom: 16 },
+      size: [ancho, Math.ceil(fin + margenInferior)],
+      margins: { top: margen, left: margen, right: margen, bottom: margenInferior },
     });
 
     dibujarMarca(doc);
@@ -93,8 +107,7 @@ export function generarComprobantePdfBuffer(
 
     doc.font(negrita).fontSize(12).fillColor(rojo).text("PRODUCTOR", margen, 259);
     doc.fontSize(16).fillColor(tinta).text(input.clienteNombre, margen, 279, texto);
-    doc.font(normal).fontSize(13).fillColor(gris).text("RUT " + input.clienteRut);
-    const inicio = doc.y + 22;
+    doc.font(normal).fontSize(13).fillColor(gris).text(rut, margen);
     doc.font(negrita).fontSize(12).fillColor(rojo).text("PESAJE", margen, inicio);
 
     function fila(y: number, etiqueta: string, valor: string, destacar = false) {
@@ -111,20 +124,15 @@ export function generarComprobantePdfBuffer(
     doc.moveTo(margen, inicio + 100).lineTo(ancho - margen, inicio + 100).stroke("#DDDDE4");
     fila(inicio + 113, "Peso neto", kg(input.kilos), true);
 
-    const pago = input.registroPago;
-    const estado = pago.modalidadPago === "INMEDIATO"
-      ? "Pago inmediato · " + medios[pago.metodoPago]
-      : "Transferencia bancaria pendiente al emitir\nSábado " + fechaPago(pago.fechaProgramada);
-    doc.font(negrita).fontSize(13).fillColor(rojo).text(estado, margen, doc.y + 18, texto);
+    doc.font(negrita).fontSize(13).fillColor(rojo).text(estado, margen, yEstado, texto);
 
     if (notas) {
-      doc.font(negrita).fontSize(12).fillColor(rojo).text("OBSERVACIONES", margen, doc.y + 20);
-      doc.font(normal).fontSize(14).fillColor(tinta).text(notas, margen, doc.y + 6, texto);
+      doc.font(negrita).fontSize(12).fillColor(rojo).text("OBSERVACIONES", margen, yTituloNotas);
+      doc.font(normal).fontSize(14).fillColor(tinta).text(notas, margen, yNotas, texto);
     }
     if (contacto) {
-      doc.font(normal).fontSize(14).fillColor(gris);
-      if (doc.y + 20 + altoContacto > doc.page.height) doc.addPage();
-      doc.text(contacto, margen, doc.y + 20, { ...texto, align: "center" });
+      doc.font(normal).fontSize(14).fillColor(gris)
+        .text(contacto, margen, yContacto, { ...texto, align: "center" });
     }
     doc.end();
   });
