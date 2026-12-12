@@ -4,6 +4,7 @@ import Link, { useLinkStatus } from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
+  Banknote,
   LayoutDashboard,
   LogOut,
   PanelLeftClose,
@@ -22,6 +23,7 @@ const links = {
   receipts: ["/comprobantes", "Comprobantes", ReceiptText],
   clients: ["/clientes", "Clientes", Users],
   add: ["/clientes/nuevo", "Nuevo cliente", UserPlus],
+  payments: ["/clientes/pagos", "Pagos a clientes", Banknote],
   cash: ["/flujo-caja", "Flujo de caja", Wallet],
 } as const;
 
@@ -81,7 +83,7 @@ export function Navigation({ children }: { children: ReactNode }) {
       path === href ||
       (key === "clients" &&
         path.startsWith("/clientes/") &&
-        (mobile || path !== links.add[0]));
+        (mobile || (path !== links.add[0] && path !== links.payments[0])));
     const preload = () => {
       if (path !== href) router.prefetch(href);
     };
@@ -120,6 +122,7 @@ export function Navigation({ children }: { children: ReactNode }) {
           <p>Clientes</p>
           {item("clients")}
           {item("add")}
+          {item("payments")}
           <p>Finanzas</p>
           {item("cash")}
         </nav>

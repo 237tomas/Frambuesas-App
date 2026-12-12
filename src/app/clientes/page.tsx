@@ -51,6 +51,9 @@ export default async function ClientesPage({ searchParams }: ClientesPageProps) 
             <h1>Clientes</h1>
             <p>Revisa y gestiona tus clientes registrados.</p>
           </div>
+          <Link href="/clientes/pagos" className="font-semibold text-rose-700 lg:hidden">
+            Pagos a clientes
+          </Link>
           <Link
               href="/clientes/nuevo"
               className="inline-flex h-10 items-center rounded-full bg-rose-600 px-4 text-sm font-semibold text-white transition hover:bg-rose-700"

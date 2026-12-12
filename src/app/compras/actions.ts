@@ -79,6 +79,7 @@ export async function crearCompra(formData: FormData) {
 
   revalidatePath("/compras");
   revalidatePath("/comprobantes");
+  revalidatePath("/clientes/pagos");
   revalidatePath("/");
   revalidatePath("/flujo-caja");
   revalidatePath("/clientes");

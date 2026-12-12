@@ -24,7 +24,7 @@ export async function registrarPago(grupo: GrupoPago) {
     }
     return "No pudimos confirmar el registro. Actualiza la página y revisa el estado antes de reintentar.";
   }
-  for (const ruta of ["/", "/compras", "/comprobantes", `/clientes/${datos.data.clienteId}/comprobantes`]) {
+  for (const ruta of ["/", "/compras", "/clientes/pagos", "/comprobantes", `/clientes/${datos.data.clienteId}/comprobantes`]) {
     revalidatePath(ruta);
   }
   return null;

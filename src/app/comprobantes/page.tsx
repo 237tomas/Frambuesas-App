@@ -1,4 +1,3 @@
-import { PagosPendientes } from "./pagos-pendientes";
 import { EstadoPago } from "@/app/estado-pago";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -86,9 +85,14 @@ export default async function ComprobantesGlobalPage({
             <h1>Comprobantes</h1>
             <p>Filtra por cliente y rango de fechas.</p>
           </div>
+          <Link
+            href={{ pathname: "/clientes/pagos", query: { q: clienteId ? clienteMap.get(clienteId)?.rut : undefined } }}
+            className="font-semibold text-rose-700"
+          >
+            Pagos a clientes →
+          </Link>
         </header>
 
-        <PagosPendientes clienteId={clienteId} />
         <form className="mb-6 grid gap-5 surface p-5 sm:grid-cols-4 sm:items-end sm:p-6">
           <input type="hidden" name="page" value="1" />
           <div className="grid gap-2 sm:col-span-2">
