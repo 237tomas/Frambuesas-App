@@ -36,11 +36,22 @@ function getSslConfig(connectionString: string) {
 }
 
 function createPrismaClient(): PrismaClient {
-  const connectionString = getDatabaseUrl();
+  const url = new URL(getDatabaseUrl());
+  const useSupavisor =
+    process.env.NODE_ENV === "production" &&
+    url.hostname.endsWith(".pooler.supabase.com");
+
+  // La app comparte conexiones por transacción. Prisma Migrate lee
+  // DATABASE_URL por separado y conserva la conexión en modo sesión.
+  if (useSupavisor && (!url.port || url.port === "5432")) {
+    url.port = "6543";
+  }
+  const connectionString = url.href;
 
   return new PrismaClient({
     adapter: new PrismaPg({
       connectionString,
+      ...(useSupavisor ? { max: 3 } : {}),
       ...getSslConfig(connectionString),
     }),
   });
