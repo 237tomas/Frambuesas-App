@@ -41,6 +41,7 @@ async function loadPanel(now: Date) {
   const [rows, latest] = await Promise.all([
     prisma.comprobante.findMany({
       where: {
+        anuladoEn: null,
         createdAt: {
           gte: new Date(Date.UTC(year, month - 1, day - 6)),
           lte: now,
@@ -49,6 +50,7 @@ async function loadPanel(now: Date) {
       select: { createdAt: true, kilos: true, montoTotal: true },
     }),
     prisma.comprobante.findMany({
+      where: { anuladoEn: null },
       orderBy: { createdAt: "desc" },
       take: 5,
       select: {

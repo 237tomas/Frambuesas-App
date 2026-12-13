@@ -47,6 +47,7 @@ export type ComprobanteMinAggregateOutputType = {
   metodoPago: $Enums.MetodoPago | null
   fechaProgramada: Date | null
   pagadoEn: Date | null
+  anuladoEn: Date | null
   id: string | null
   clienteId: string | null
   folio: string | null
@@ -67,6 +68,7 @@ export type ComprobanteMaxAggregateOutputType = {
   metodoPago: $Enums.MetodoPago | null
   fechaProgramada: Date | null
   pagadoEn: Date | null
+  anuladoEn: Date | null
   id: string | null
   clienteId: string | null
   folio: string | null
@@ -87,6 +89,7 @@ export type ComprobanteCountAggregateOutputType = {
   metodoPago: number
   fechaProgramada: number
   pagadoEn: number
+  anuladoEn: number
   id: number
   clienteId: number
   folio: number
@@ -125,6 +128,7 @@ export type ComprobanteMinAggregateInputType = {
   metodoPago?: true
   fechaProgramada?: true
   pagadoEn?: true
+  anuladoEn?: true
   id?: true
   clienteId?: true
   folio?: true
@@ -145,6 +149,7 @@ export type ComprobanteMaxAggregateInputType = {
   metodoPago?: true
   fechaProgramada?: true
   pagadoEn?: true
+  anuladoEn?: true
   id?: true
   clienteId?: true
   folio?: true
@@ -165,6 +170,7 @@ export type ComprobanteCountAggregateInputType = {
   metodoPago?: true
   fechaProgramada?: true
   pagadoEn?: true
+  anuladoEn?: true
   id?: true
   clienteId?: true
   folio?: true
@@ -272,6 +278,7 @@ export type ComprobanteGroupByOutputType = {
   metodoPago: $Enums.MetodoPago | null
   fechaProgramada: Date | null
   pagadoEn: Date | null
+  anuladoEn: Date | null
   id: string
   clienteId: string
   folio: string
@@ -315,6 +322,7 @@ export type ComprobanteWhereInput = {
   metodoPago?: Prisma.EnumMetodoPagoNullableFilter<"Comprobante"> | $Enums.MetodoPago | null
   fechaProgramada?: Prisma.DateTimeNullableFilter<"Comprobante"> | Date | string | null
   pagadoEn?: Prisma.DateTimeNullableFilter<"Comprobante"> | Date | string | null
+  anuladoEn?: Prisma.DateTimeNullableFilter<"Comprobante"> | Date | string | null
   id?: Prisma.StringFilter<"Comprobante"> | string
   clienteId?: Prisma.StringFilter<"Comprobante"> | string
   folio?: Prisma.StringFilter<"Comprobante"> | string
@@ -336,6 +344,7 @@ export type ComprobanteOrderByWithRelationInput = {
   metodoPago?: Prisma.SortOrderInput | Prisma.SortOrder
   fechaProgramada?: Prisma.SortOrderInput | Prisma.SortOrder
   pagadoEn?: Prisma.SortOrderInput | Prisma.SortOrder
+  anuladoEn?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   clienteId?: Prisma.SortOrder
   folio?: Prisma.SortOrder
@@ -364,6 +373,7 @@ export type ComprobanteWhereUniqueInput = Prisma.AtLeast<{
   metodoPago?: Prisma.EnumMetodoPagoNullableFilter<"Comprobante"> | $Enums.MetodoPago | null
   fechaProgramada?: Prisma.DateTimeNullableFilter<"Comprobante"> | Date | string | null
   pagadoEn?: Prisma.DateTimeNullableFilter<"Comprobante"> | Date | string | null
+  anuladoEn?: Prisma.DateTimeNullableFilter<"Comprobante"> | Date | string | null
   clienteId?: Prisma.StringFilter<"Comprobante"> | string
   kilos?: Prisma.FloatFilter<"Comprobante"> | number
   bandejas?: Prisma.IntFilter<"Comprobante"> | number
@@ -381,6 +391,7 @@ export type ComprobanteOrderByWithAggregationInput = {
   metodoPago?: Prisma.SortOrderInput | Prisma.SortOrder
   fechaProgramada?: Prisma.SortOrderInput | Prisma.SortOrder
   pagadoEn?: Prisma.SortOrderInput | Prisma.SortOrder
+  anuladoEn?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   clienteId?: Prisma.SortOrder
   folio?: Prisma.SortOrder
@@ -409,6 +420,7 @@ export type ComprobanteScalarWhereWithAggregatesInput = {
   metodoPago?: Prisma.EnumMetodoPagoNullableWithAggregatesFilter<"Comprobante"> | $Enums.MetodoPago | null
   fechaProgramada?: Prisma.DateTimeNullableWithAggregatesFilter<"Comprobante"> | Date | string | null
   pagadoEn?: Prisma.DateTimeNullableWithAggregatesFilter<"Comprobante"> | Date | string | null
+  anuladoEn?: Prisma.DateTimeNullableWithAggregatesFilter<"Comprobante"> | Date | string | null
   id?: Prisma.StringWithAggregatesFilter<"Comprobante"> | string
   clienteId?: Prisma.StringWithAggregatesFilter<"Comprobante"> | string
   folio?: Prisma.StringWithAggregatesFilter<"Comprobante"> | string
@@ -429,6 +441,7 @@ export type ComprobanteCreateInput = {
   metodoPago?: $Enums.MetodoPago | null
   fechaProgramada?: Date | string | null
   pagadoEn?: Date | string | null
+  anuladoEn?: Date | string | null
   id?: string
   folio: string
   shortCode?: string | null
@@ -449,6 +462,7 @@ export type ComprobanteUncheckedCreateInput = {
   metodoPago?: $Enums.MetodoPago | null
   fechaProgramada?: Date | string | null
   pagadoEn?: Date | string | null
+  anuladoEn?: Date | string | null
   id?: string
   clienteId: string
   folio: string
@@ -469,6 +483,7 @@ export type ComprobanteUpdateInput = {
   metodoPago?: Prisma.NullableEnumMetodoPagoFieldUpdateOperationsInput | $Enums.MetodoPago | null
   fechaProgramada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pagadoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anuladoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   folio?: Prisma.StringFieldUpdateOperationsInput | string
   shortCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -489,6 +504,7 @@ export type ComprobanteUncheckedUpdateInput = {
   metodoPago?: Prisma.NullableEnumMetodoPagoFieldUpdateOperationsInput | $Enums.MetodoPago | null
   fechaProgramada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pagadoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anuladoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clienteId?: Prisma.StringFieldUpdateOperationsInput | string
   folio?: Prisma.StringFieldUpdateOperationsInput | string
@@ -509,6 +525,7 @@ export type ComprobanteCreateManyInput = {
   metodoPago?: $Enums.MetodoPago | null
   fechaProgramada?: Date | string | null
   pagadoEn?: Date | string | null
+  anuladoEn?: Date | string | null
   id?: string
   clienteId: string
   folio: string
@@ -529,6 +546,7 @@ export type ComprobanteUpdateManyMutationInput = {
   metodoPago?: Prisma.NullableEnumMetodoPagoFieldUpdateOperationsInput | $Enums.MetodoPago | null
   fechaProgramada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pagadoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anuladoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   folio?: Prisma.StringFieldUpdateOperationsInput | string
   shortCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -548,6 +566,7 @@ export type ComprobanteUncheckedUpdateManyInput = {
   metodoPago?: Prisma.NullableEnumMetodoPagoFieldUpdateOperationsInput | $Enums.MetodoPago | null
   fechaProgramada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pagadoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anuladoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clienteId?: Prisma.StringFieldUpdateOperationsInput | string
   folio?: Prisma.StringFieldUpdateOperationsInput | string
@@ -578,6 +597,7 @@ export type ComprobanteCountOrderByAggregateInput = {
   metodoPago?: Prisma.SortOrder
   fechaProgramada?: Prisma.SortOrder
   pagadoEn?: Prisma.SortOrder
+  anuladoEn?: Prisma.SortOrder
   id?: Prisma.SortOrder
   clienteId?: Prisma.SortOrder
   folio?: Prisma.SortOrder
@@ -606,6 +626,7 @@ export type ComprobanteMaxOrderByAggregateInput = {
   metodoPago?: Prisma.SortOrder
   fechaProgramada?: Prisma.SortOrder
   pagadoEn?: Prisma.SortOrder
+  anuladoEn?: Prisma.SortOrder
   id?: Prisma.SortOrder
   clienteId?: Prisma.SortOrder
   folio?: Prisma.SortOrder
@@ -626,6 +647,7 @@ export type ComprobanteMinOrderByAggregateInput = {
   metodoPago?: Prisma.SortOrder
   fechaProgramada?: Prisma.SortOrder
   pagadoEn?: Prisma.SortOrder
+  anuladoEn?: Prisma.SortOrder
   id?: Prisma.SortOrder
   clienteId?: Prisma.SortOrder
   folio?: Prisma.SortOrder
@@ -716,6 +738,7 @@ export type ComprobanteCreateWithoutClienteInput = {
   metodoPago?: $Enums.MetodoPago | null
   fechaProgramada?: Date | string | null
   pagadoEn?: Date | string | null
+  anuladoEn?: Date | string | null
   id?: string
   folio: string
   shortCode?: string | null
@@ -735,6 +758,7 @@ export type ComprobanteUncheckedCreateWithoutClienteInput = {
   metodoPago?: $Enums.MetodoPago | null
   fechaProgramada?: Date | string | null
   pagadoEn?: Date | string | null
+  anuladoEn?: Date | string | null
   id?: string
   folio: string
   shortCode?: string | null
@@ -783,6 +807,7 @@ export type ComprobanteScalarWhereInput = {
   metodoPago?: Prisma.EnumMetodoPagoNullableFilter<"Comprobante"> | $Enums.MetodoPago | null
   fechaProgramada?: Prisma.DateTimeNullableFilter<"Comprobante"> | Date | string | null
   pagadoEn?: Prisma.DateTimeNullableFilter<"Comprobante"> | Date | string | null
+  anuladoEn?: Prisma.DateTimeNullableFilter<"Comprobante"> | Date | string | null
   id?: Prisma.StringFilter<"Comprobante"> | string
   clienteId?: Prisma.StringFilter<"Comprobante"> | string
   folio?: Prisma.StringFilter<"Comprobante"> | string
@@ -803,6 +828,7 @@ export type ComprobanteCreateManyClienteInput = {
   metodoPago?: $Enums.MetodoPago | null
   fechaProgramada?: Date | string | null
   pagadoEn?: Date | string | null
+  anuladoEn?: Date | string | null
   id?: string
   folio: string
   shortCode?: string | null
@@ -822,6 +848,7 @@ export type ComprobanteUpdateWithoutClienteInput = {
   metodoPago?: Prisma.NullableEnumMetodoPagoFieldUpdateOperationsInput | $Enums.MetodoPago | null
   fechaProgramada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pagadoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anuladoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   folio?: Prisma.StringFieldUpdateOperationsInput | string
   shortCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -841,6 +868,7 @@ export type ComprobanteUncheckedUpdateWithoutClienteInput = {
   metodoPago?: Prisma.NullableEnumMetodoPagoFieldUpdateOperationsInput | $Enums.MetodoPago | null
   fechaProgramada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pagadoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anuladoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   folio?: Prisma.StringFieldUpdateOperationsInput | string
   shortCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -860,6 +888,7 @@ export type ComprobanteUncheckedUpdateManyWithoutClienteInput = {
   metodoPago?: Prisma.NullableEnumMetodoPagoFieldUpdateOperationsInput | $Enums.MetodoPago | null
   fechaProgramada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pagadoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anuladoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   folio?: Prisma.StringFieldUpdateOperationsInput | string
   shortCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -881,6 +910,7 @@ export type ComprobanteSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   metodoPago?: boolean
   fechaProgramada?: boolean
   pagadoEn?: boolean
+  anuladoEn?: boolean
   id?: boolean
   clienteId?: boolean
   folio?: boolean
@@ -902,6 +932,7 @@ export type ComprobanteSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   metodoPago?: boolean
   fechaProgramada?: boolean
   pagadoEn?: boolean
+  anuladoEn?: boolean
   id?: boolean
   clienteId?: boolean
   folio?: boolean
@@ -923,6 +954,7 @@ export type ComprobanteSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   metodoPago?: boolean
   fechaProgramada?: boolean
   pagadoEn?: boolean
+  anuladoEn?: boolean
   id?: boolean
   clienteId?: boolean
   folio?: boolean
@@ -944,6 +976,7 @@ export type ComprobanteSelectScalar = {
   metodoPago?: boolean
   fechaProgramada?: boolean
   pagadoEn?: boolean
+  anuladoEn?: boolean
   id?: boolean
   clienteId?: boolean
   folio?: boolean
@@ -959,7 +992,7 @@ export type ComprobanteSelectScalar = {
   createdAt?: boolean
 }
 
-export type ComprobanteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"modalidadPago" | "metodoPago" | "fechaProgramada" | "pagadoEn" | "id" | "clienteId" | "folio" | "shortCode" | "kilos" | "bandejas" | "gramosBandeja" | "precioKilo" | "montoTotal" | "observaciones" | "nombreArchivo" | "storagePath" | "createdAt", ExtArgs["result"]["comprobante"]>
+export type ComprobanteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"modalidadPago" | "metodoPago" | "fechaProgramada" | "pagadoEn" | "anuladoEn" | "id" | "clienteId" | "folio" | "shortCode" | "kilos" | "bandejas" | "gramosBandeja" | "precioKilo" | "montoTotal" | "observaciones" | "nombreArchivo" | "storagePath" | "createdAt", ExtArgs["result"]["comprobante"]>
 export type ComprobanteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   cliente?: boolean | Prisma.ClienteDefaultArgs<ExtArgs>
 }
@@ -980,6 +1013,7 @@ export type $ComprobantePayload<ExtArgs extends runtime.Types.Extensions.Interna
     metodoPago: $Enums.MetodoPago | null
     fechaProgramada: Date | null
     pagadoEn: Date | null
+    anuladoEn: Date | null
     id: string
     clienteId: string
     folio: string
@@ -1421,6 +1455,7 @@ export interface ComprobanteFieldRefs {
   readonly metodoPago: Prisma.FieldRef<"Comprobante", 'MetodoPago'>
   readonly fechaProgramada: Prisma.FieldRef<"Comprobante", 'DateTime'>
   readonly pagadoEn: Prisma.FieldRef<"Comprobante", 'DateTime'>
+  readonly anuladoEn: Prisma.FieldRef<"Comprobante", 'DateTime'>
   readonly id: Prisma.FieldRef<"Comprobante", 'String'>
   readonly clienteId: Prisma.FieldRef<"Comprobante", 'String'>
   readonly folio: Prisma.FieldRef<"Comprobante", 'String'>

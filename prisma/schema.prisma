@@ -50,6 +50,7 @@ model Comprobante {
   metodoPago    MetodoPago?
   fechaProgramada DateTime? @db.Date
   pagadoEn      DateTime?
+  anuladoEn     DateTime?
   id            String   @id @default(cuid())
   clienteId     String
   folio         String   @unique

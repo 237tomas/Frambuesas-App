@@ -15,6 +15,7 @@ export async function pagarGrupo(grupo: GrupoPago) {
     // Si cambió el grupo revisado, lanzar revierte toda la operación.
     const filas = await tx.comprobante.updateManyAndReturn({
       where: {
+        anuladoEn: null,
         clienteId: grupo.clienteId,
         modalidadPago: "SABADO",
         fechaProgramada: grupo.fecha,

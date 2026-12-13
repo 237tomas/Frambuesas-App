@@ -10,7 +10,7 @@ export async function GET(_: Request, { params }: RouteProps) {
   const { code } = await params;
 
   const comprobante = await prisma.comprobante.findUnique({
-    where: { shortCode: code },
+    where: { shortCode: code, anuladoEn: null },
     select: { storagePath: true },
   });
 

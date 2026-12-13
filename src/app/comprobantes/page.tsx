@@ -14,6 +14,7 @@ import {
 import { formatFechaChile } from "@/lib/timezone";
 import { getComprobantePage, PAGE_SIZE } from "@/lib/comprobante-page";
 import { comprobanteLinks } from "@/lib/comprobante-links";
+import { BorrarComprobante } from "./borrar-comprobante";
 import { ClienteSearchField } from "./cliente-search-field";
 
 export const metadata: Metadata = {
@@ -243,6 +244,15 @@ export default async function ComprobantesGlobalPage({
                                 Sin enlaces
                               </span>
                             ) : null}
+                            <BorrarComprobante
+                              cliente={cliente?.nombre ?? "Cliente no disponible"}
+                              id={item.id}
+                              folio={item.folio}
+                              kilos={item.kilos}
+                              montoTotal={item.montoTotal}
+                              pagadoEn={item.pagadoEn}
+                              fechaProgramada={item.fechaProgramada}
+                            />
                           </div>
                         </td>
                       </tr>

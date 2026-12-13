@@ -218,7 +218,7 @@ const ultimaCompra = crearHerramienta({
   schema: z.object({ productorId: z.string().min(1) }),
   async ejecutar({ productorId }) {
     const compra = await prisma.comprobante.findFirst({
-      where: { clienteId: productorId },
+      where: { anuladoEn: null, clienteId: productorId },
       orderBy: { createdAt: "desc" },
       select: {
         folio: true,
@@ -270,7 +270,7 @@ const kilosPorPeriodo = crearHerramienta({
   async ejecutar({ productorId, periodo }) {
     const { desde, hasta, etiqueta } = resolverPeriodo(periodo);
     const agg = await prisma.comprobante.aggregate({
-      where: { clienteId: productorId, createdAt: { gte: desde, lt: hasta } },
+      where: { anuladoEn: null, clienteId: productorId, createdAt: { gte: desde, lt: hasta } },
       _sum: { kilos: true, montoTotal: true },
       _count: { _all: true },
     });
@@ -315,7 +315,7 @@ const topProductoresPorKilos = crearHerramienta({
     const rangoFechas = formatearRangoChile(desde, hasta);
     const grupos = await prisma.comprobante.groupBy({
       by: ["clienteId"],
-      where: { createdAt: { gte: desde, lt: hasta } },
+      where: { anuladoEn: null, createdAt: { gte: desde, lt: hasta } },
       _sum: { kilos: true, montoTotal: true },
       _count: { _all: true },
       orderBy: { _sum: { kilos: "desc" } },
@@ -380,7 +380,7 @@ const productoresInactivos = crearHerramienta({
     });
 
     const conCompraReciente = await prisma.comprobante.findMany({
-      where: { createdAt: { gte: corte } },
+      where: { anuladoEn: null, createdAt: { gte: corte } },
       distinct: ["clienteId"],
       select: { clienteId: true },
     });

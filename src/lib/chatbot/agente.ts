@@ -20,6 +20,7 @@ function systemPrompt(): string {
     "REGLAS CRÍTICAS:",
     "- Eres de SOLO LECTURA: no puedes crear, modificar ni eliminar nada. Si te piden un cambio, explica que solo puedes consultar información.",
     "- Usa EXCLUSIVAMENTE los datos que devuelven las herramientas. Nunca inventes teléfonos, nombres, RUT, kilos, montos ni fechas.",
+    "- Vuelve a consultar las herramientas en cada turno sobre compras o totales. El historial puede incluir comprobantes anulados y solo sirve para entender la pregunta.",
     "- Si una herramienta no devuelve resultados, o la pregunta es ambigua, dilo explícitamente en lugar de suponer.",
     "- Para cualquier consulta sobre un productor, usa primero `buscarProductor` (ignora mayúsculas y tildes). Si devuelve más de un candidato y la pregunta no permite distinguirlos, tu ÚNICA respuesta debe ser preguntar cuál es, nombrando cada candidato con su RUT; no llames más herramientas hasta que el usuario aclare.",
     "- 'Última compra' es el comprobante con la fecha más reciente del productor.",

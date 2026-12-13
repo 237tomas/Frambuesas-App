@@ -12,7 +12,7 @@ export async function pagosSemana(fecha: string | undefined, consulta: string) {
   const { sabado, domingo, intervalo } = semanaPagos(fecha, ahora);
   const [filas, vencidos] = await prisma.$transaction([
     prisma.comprobante.findMany({
-      where: { OR: [
+      where: { anuladoEn: null, OR: [
         { modalidadPago: "SABADO", fechaProgramada: sabado },
         { modalidadPago: "INMEDIATO", pagadoEn: intervalo },
         { modalidadPago: null, createdAt: intervalo },
@@ -27,7 +27,7 @@ export async function pagosSemana(fecha: string | undefined, consulta: string) {
     }),
     prisma.comprobante.groupBy({
       by: ["fechaProgramada", "clienteId"],
-      where: { modalidadPago: "SABADO", pagadoEn: null, fechaProgramada: { lt: hoy } },
+      where: { anuladoEn: null, modalidadPago: "SABADO", pagadoEn: null, fechaProgramada: { lt: hoy } },
       _sum: { montoTotal: true },
       orderBy: { fechaProgramada: "asc" },
     }),

@@ -75,6 +75,7 @@ export default async function FlujoCajaPage({ searchParams }: FlujoCajaPageProps
   const queryEnd = new Date(Date.UTC(year, month, 1) + 18 * 60 * 60 * 1000);
   const comprobantes = await prisma.comprobante.findMany({
     where: {
+      anuladoEn: null,
       createdAt: {
         gte: queryStart,
         lt: queryEnd,

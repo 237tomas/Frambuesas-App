@@ -23,7 +23,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const share = action === "whatsapp";
   const item = await prisma.comprobante.findUnique({
-    where: { id },
+    where: { id, anuladoEn: null },
     select: {
       storagePath: true, folio: true, shortCode: true, montoTotal: true, createdAt: true,
       cliente: share && { select: { nombre: true, telefonoWhatsapp: true } },

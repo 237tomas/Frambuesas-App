@@ -848,6 +848,7 @@ export const ComprobanteScalarFieldEnum = {
   metodoPago: 'metodoPago',
   fechaProgramada: 'fechaProgramada',
   pagadoEn: 'pagadoEn',
+  anuladoEn: 'anuladoEn',
   id: 'id',
   clienteId: 'clienteId',
   folio: 'folio',

@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma";
 
 export const PAGE_SIZE = 10;
 
-export async function getComprobantePage(where: Prisma.ComprobanteWhereInput, page: number) {
+export async function getComprobantePage(filtros: Prisma.ComprobanteWhereInput, page: number) {
+  const where = { ...filtros, anuladoEn: null };
   const readPage = (number: number) => prisma.comprobante.findMany({
     where,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],

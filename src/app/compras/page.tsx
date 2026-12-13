@@ -76,6 +76,7 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
         nombre: true,
         rut: true,
         comprobantes: {
+          where: { anuladoEn: null },
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],
           take: 1,
           select: { precioKilo: true, createdAt: true },
@@ -83,6 +84,7 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
       },
     }),
     prisma.comprobante.findMany({
+      where: { anuladoEn: null },
       orderBy: { createdAt: "desc" },
       take: 10,
       include: {
