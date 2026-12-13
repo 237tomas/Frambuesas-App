@@ -14,7 +14,7 @@ import {
 import { formatFechaChile } from "@/lib/timezone";
 import { getComprobantePage, PAGE_SIZE } from "@/lib/comprobante-page";
 import { comprobanteLinks } from "@/lib/comprobante-links";
-import { BorrarComprobante } from "./borrar-comprobante";
+import { AccionComprobante } from "./accion-comprobante";
 import { ClienteSearchField } from "./cliente-search-field";
 
 export const metadata: Metadata = {
@@ -30,6 +30,7 @@ type ComprobantesGlobalPageProps = {
     from?: string;
     to?: string;
     page?: string;
+    vista?: string;
   }>;
 };
 
@@ -39,7 +40,8 @@ export default async function ComprobantesGlobalPage({
 }: ComprobantesGlobalPageProps) {
   await requireAdmin();
 
-  const { clienteId, from, to, page } = await searchParams;
+  const { clienteId, from, to, page, vista } = await searchParams;
+  const papelera = vista === "papelera";
   const fromDate = parseDateStart(from);
   const toDate = parseDateEnd(to);
   const currentPage = Math.max(1, Number.parseInt(page ?? "1", 10) || 1);
@@ -61,7 +63,7 @@ export default async function ComprobantesGlobalPage({
       orderBy: { nombre: "asc" },
       select: { id: true, nombre: true, rut: true, telefonoWhatsapp: true },
     }),
-    getComprobantePage(whereClause, currentPage),
+    getComprobantePage(whereClause, currentPage, papelera),
   ]);
   const clienteMap = new Map(clientes.map((c) => [c.id, c]));
   const appUrl = getPublicAppUrl();
@@ -69,8 +71,9 @@ export default async function ComprobantesGlobalPage({
   const hasStorageConfig = hasSupabaseAdminEnv();
 
 
-  const makePageHref = (targetPage: number): string => {
+  const makePageHref = (targetPage: number, verPapelera = papelera): string => {
     const params = new URLSearchParams();
+    if (verPapelera) params.set("vista", "papelera");
     if (clienteId) params.set("clienteId", clienteId);
     if (from) params.set("from", from);
     if (to) params.set("to", to);
@@ -84,7 +87,7 @@ export default async function ComprobantesGlobalPage({
         <header className="page-heading">
           <div>
             <h1>Comprobantes</h1>
-            <p>Filtra por cliente y rango de fechas.</p>
+            <p>Filtra por cliente y fecha de emisión.</p>
           </div>
           <Link
             href={{ pathname: "/clientes/pagos", query: { q: clienteId ? clienteMap.get(clienteId)?.rut : undefined } }}
@@ -94,7 +97,20 @@ export default async function ComprobantesGlobalPage({
           </Link>
         </header>
 
+        <nav aria-label="Vistas de comprobantes" className="mb-5 flex gap-2 text-sm font-semibold">
+          {["Comprobantes", "Papelera"].map((nombre, index) => {
+            const esPapelera = index === 1;
+            return (
+              <Link key={nombre} href={makePageHref(1, esPapelera)}
+                aria-current={papelera === esPapelera ? "page" : undefined}
+                className="rounded-full border border-zinc-200 px-4 py-3 text-zinc-700 aria-[current=page]:bg-rose-700 aria-[current=page]:text-white">
+                {nombre}
+              </Link>
+            );
+          })}
+        </nav>
         <form className="mb-6 grid gap-5 surface p-5 sm:grid-cols-4 sm:items-end sm:p-6">
+          {papelera && <input type="hidden" name="vista" value="papelera" />}
           <input type="hidden" name="page" value="1" />
           <div className="grid gap-2 sm:col-span-2">
             <label htmlFor="clienteId" className="text-base font-medium text-zinc-800">
@@ -143,7 +159,7 @@ export default async function ComprobantesGlobalPage({
               Buscar
             </button>
             <Link
-              href="/comprobantes"
+              href={papelera ? "/comprobantes?vista=papelera" : "/comprobantes"}
               className="inline-flex h-12 items-center rounded-full border border-zinc-300 px-7 text-base font-medium text-zinc-700 transition hover:bg-zinc-50"
             >
               Limpiar
@@ -151,7 +167,7 @@ export default async function ComprobantesGlobalPage({
           </div>
         </form>
 
-        {!hasStorageConfig ? (
+        {!papelera && !hasStorageConfig ? (
           <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
             Faltan variables de Supabase para generar enlaces de descarga y WhatsApp.
             Configura <code>NEXT_PUBLIC_SUPABASE_URL</code> y{" "}
@@ -179,8 +195,13 @@ export default async function ComprobantesGlobalPage({
                       Total
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                      Fecha
+                      Emisión
                     </th>
+                    {papelera && (
+                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                        Eliminación
+                      </th>
+                    )}
                     <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-zinc-500">
                       Acciones
                     </th>
@@ -189,7 +210,7 @@ export default async function ComprobantesGlobalPage({
                 <tbody className="divide-y divide-zinc-100 bg-white">
                   {comprobantes.map((item) => {
                     const cliente = clienteMap.get(item.clienteId);
-                    const { viewUrl, downloadUrl, whatsappUrl } = comprobanteLinks(
+                    const { viewUrl, downloadUrl, whatsappUrl } = papelera ? {} : comprobanteLinks(
                       item.id, canUseShortLinks && Boolean(item.shortCode),
                     );
                     const waHref = normalizePhoneForWa(cliente?.telefonoWhatsapp ?? "") ? whatsappUrl : undefined;
@@ -201,11 +222,18 @@ export default async function ComprobantesGlobalPage({
                             ? `${cliente.nombre} (${cliente.rut})`
                             : "Cliente no disponible"}
                         </td>
-                        <td data-label="Folio" className="px-4 py-3 text-sm font-medium text-zinc-900">{item.folio}</td>
+                        <td data-label="Folio" className="px-4 py-3 text-sm font-medium text-zinc-900">{item.folio}
+                          {papelera && <small className="block">{item.kilos.toLocaleString("es-CL")} kg</small>}
+                        </td>
                         <td data-label="Total" className="px-4 py-3 text-sm text-zinc-700">{formatCLP(item.montoTotal)}<EstadoPago item={item} /></td>
-                        <td data-label="Fecha" className="px-4 py-3 text-sm text-zinc-700">
+                        <td data-label="Emisión" className="px-4 py-3 text-sm text-zinc-700">
                           {formatFechaChile(item.createdAt)}
                         </td>
+                        {item.anuladoEn && (
+                          <td data-label="Eliminación" className="px-4 py-3 text-sm text-zinc-700">
+                            {formatFechaChile(item.anuladoEn)}
+                          </td>
+                        )}
                         <td data-label="Acciones" className="px-4 py-3 text-right">
                           <div className="flex justify-end gap-2">
                             {viewUrl ? (
@@ -239,14 +267,15 @@ export default async function ComprobantesGlobalPage({
                                 WhatsApp
                               </a>
                             ) : null}
-                            {!viewUrl && !downloadUrl && !waHref ? (
+                            {!papelera && !viewUrl && !downloadUrl && !waHref ? (
                               <span className="inline-flex h-9 items-center rounded-full border border-zinc-200 px-4 text-xs font-medium text-zinc-400">
                                 Sin enlaces
                               </span>
                             ) : null}
-                            <BorrarComprobante
+                            <AccionComprobante
                               cliente={cliente?.nombre ?? "Cliente no disponible"}
                               id={item.id}
+                              anuladoEn={item.anuladoEn}
                               folio={item.folio}
                               kilos={item.kilos}
                               montoTotal={item.montoTotal}

@@ -1,17 +1,8 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import {
-  createAdminSession,
-  isAdminAuthConfigured,
-  matchesAdminPassword,
-} from "@/lib/admin-auth";
-import {
-  clearLoginRateLimit,
-  isLoginBlocked,
-  registerFailedLogin,
-} from "@/lib/login-rate-limit";
+import { createAdminSession } from "@/lib/admin-auth";
+import { verificarClaveAdmin } from "@/lib/verificar-clave-admin";
 
 function getSafeNextPath(value: FormDataEntryValue | null): string {
   const nextPath = typeof value === "string" ? value : "/";
@@ -23,39 +14,17 @@ function getSafeNextPath(value: FormDataEntryValue | null): string {
     : "/";
 }
 
-async function getClientKey(): Promise<string> {
-  const headerStore = await headers();
-  const forwarded = headerStore.get("x-forwarded-for");
-
-  return forwarded?.split(",")[0]?.trim() || "unknown";
-}
-
 export async function iniciarSesion(formData: FormData) {
   const nextPath = getSafeNextPath(formData.get("next"));
   const loginUrl = new URL("/login", "http://localhost");
   loginUrl.searchParams.set("next", nextPath);
 
-  if (!isAdminAuthConfigured()) {
-    loginUrl.searchParams.set("error", "configuracion");
-    redirect(`${loginUrl.pathname}${loginUrl.search}`);
+  const error = await verificarClaveAdmin(formData.get("password"));
+  if (error) {
+    loginUrl.searchParams.set("error", error);
+    redirect(loginUrl.pathname + loginUrl.search);
   }
 
-  const clientKey = await getClientKey();
-
-  if (isLoginBlocked(clientKey)) {
-    loginUrl.searchParams.set("error", "bloqueo");
-    redirect(`${loginUrl.pathname}${loginUrl.search}`);
-  }
-
-  const password = String(formData.get("password") ?? "");
-
-  if (!matchesAdminPassword(password)) {
-    registerFailedLogin(clientKey);
-    loginUrl.searchParams.set("error", "credenciales");
-    redirect(`${loginUrl.pathname}${loginUrl.search}`);
-  }
-
-  clearLoginRateLimit(clientKey);
   await createAdminSession();
   redirect(nextPath);
 }

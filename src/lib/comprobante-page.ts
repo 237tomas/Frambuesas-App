@@ -3,15 +3,15 @@ import { prisma } from "@/lib/prisma";
 
 export const PAGE_SIZE = 10;
 
-export async function getComprobantePage(filtros: Prisma.ComprobanteWhereInput, page: number) {
-  const where = { ...filtros, anuladoEn: null };
+export async function getComprobantePage(filtros: Prisma.ComprobanteWhereInput, page: number, papelera = false) {
+  const where = { ...filtros, anuladoEn: papelera ? { not: null } : null };
   const readPage = (number: number) => prisma.comprobante.findMany({
     where,
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    orderBy: [papelera ? { anuladoEn: "desc" } : { createdAt: "desc" }, { id: "desc" }],
     take: PAGE_SIZE,
     skip: (number - 1) * PAGE_SIZE,
     select: {
-      id: true, clienteId: true, createdAt: true, kilos: true,
+      id: true, anuladoEn: true, clienteId: true, createdAt: true, kilos: true,
       montoTotal: true, folio: true, pagadoEn: true, metodoPago: true, fechaProgramada: true, shortCode: true,
     },
   });
