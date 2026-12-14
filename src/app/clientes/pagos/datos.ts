@@ -20,7 +20,7 @@ export async function pagosSemana(fecha: string | undefined, consulta: string) {
       select: {
         id: true, folio: true, clienteId: true, modalidadPago: true,
         pagadoEn: true, metodoPago: true, createdAt: true,
-        kilos: true, precioKilo: true, montoTotal: true,
+        producto: true, kilos: true, precioKilo: true, montoTotal: true,
         cliente: { select: { nombre: true, rut: true, telefonoWhatsapp: true } },
       },
       orderBy: [{ cliente: { nombre: "asc" } }, { createdAt: "asc" }],

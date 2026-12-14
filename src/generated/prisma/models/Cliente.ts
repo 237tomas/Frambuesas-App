@@ -214,7 +214,7 @@ export type ClienteGroupByOutputType = {
   rut: string
   nombre: string
   telefonoWhatsapp: string
-  precioKiloActual: number
+  precioKiloActual: number | null
   activo: boolean
   notas: string | null
   datosTransferencia: string | null
@@ -250,7 +250,7 @@ export type ClienteWhereInput = {
   rut?: Prisma.StringFilter<"Cliente"> | string
   nombre?: Prisma.StringFilter<"Cliente"> | string
   telefonoWhatsapp?: Prisma.StringFilter<"Cliente"> | string
-  precioKiloActual?: Prisma.IntFilter<"Cliente"> | number
+  precioKiloActual?: Prisma.IntNullableFilter<"Cliente"> | number | null
   activo?: Prisma.BoolFilter<"Cliente"> | boolean
   notas?: Prisma.StringNullableFilter<"Cliente"> | string | null
   datosTransferencia?: Prisma.StringNullableFilter<"Cliente"> | string | null
@@ -264,7 +264,7 @@ export type ClienteOrderByWithRelationInput = {
   rut?: Prisma.SortOrder
   nombre?: Prisma.SortOrder
   telefonoWhatsapp?: Prisma.SortOrder
-  precioKiloActual?: Prisma.SortOrder
+  precioKiloActual?: Prisma.SortOrderInput | Prisma.SortOrder
   activo?: Prisma.SortOrder
   notas?: Prisma.SortOrderInput | Prisma.SortOrder
   datosTransferencia?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -281,7 +281,7 @@ export type ClienteWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ClienteWhereInput | Prisma.ClienteWhereInput[]
   nombre?: Prisma.StringFilter<"Cliente"> | string
   telefonoWhatsapp?: Prisma.StringFilter<"Cliente"> | string
-  precioKiloActual?: Prisma.IntFilter<"Cliente"> | number
+  precioKiloActual?: Prisma.IntNullableFilter<"Cliente"> | number | null
   activo?: Prisma.BoolFilter<"Cliente"> | boolean
   notas?: Prisma.StringNullableFilter<"Cliente"> | string | null
   datosTransferencia?: Prisma.StringNullableFilter<"Cliente"> | string | null
@@ -295,7 +295,7 @@ export type ClienteOrderByWithAggregationInput = {
   rut?: Prisma.SortOrder
   nombre?: Prisma.SortOrder
   telefonoWhatsapp?: Prisma.SortOrder
-  precioKiloActual?: Prisma.SortOrder
+  precioKiloActual?: Prisma.SortOrderInput | Prisma.SortOrder
   activo?: Prisma.SortOrder
   notas?: Prisma.SortOrderInput | Prisma.SortOrder
   datosTransferencia?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -316,7 +316,7 @@ export type ClienteScalarWhereWithAggregatesInput = {
   rut?: Prisma.StringWithAggregatesFilter<"Cliente"> | string
   nombre?: Prisma.StringWithAggregatesFilter<"Cliente"> | string
   telefonoWhatsapp?: Prisma.StringWithAggregatesFilter<"Cliente"> | string
-  precioKiloActual?: Prisma.IntWithAggregatesFilter<"Cliente"> | number
+  precioKiloActual?: Prisma.IntNullableWithAggregatesFilter<"Cliente"> | number | null
   activo?: Prisma.BoolWithAggregatesFilter<"Cliente"> | boolean
   notas?: Prisma.StringNullableWithAggregatesFilter<"Cliente"> | string | null
   datosTransferencia?: Prisma.StringNullableWithAggregatesFilter<"Cliente"> | string | null
@@ -329,7 +329,7 @@ export type ClienteCreateInput = {
   rut: string
   nombre: string
   telefonoWhatsapp: string
-  precioKiloActual: number
+  precioKiloActual?: number | null
   activo?: boolean
   notas?: string | null
   datosTransferencia?: string | null
@@ -343,7 +343,7 @@ export type ClienteUncheckedCreateInput = {
   rut: string
   nombre: string
   telefonoWhatsapp: string
-  precioKiloActual: number
+  precioKiloActual?: number | null
   activo?: boolean
   notas?: string | null
   datosTransferencia?: string | null
@@ -357,7 +357,7 @@ export type ClienteUpdateInput = {
   rut?: Prisma.StringFieldUpdateOperationsInput | string
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   telefonoWhatsapp?: Prisma.StringFieldUpdateOperationsInput | string
-  precioKiloActual?: Prisma.IntFieldUpdateOperationsInput | number
+  precioKiloActual?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   datosTransferencia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -371,7 +371,7 @@ export type ClienteUncheckedUpdateInput = {
   rut?: Prisma.StringFieldUpdateOperationsInput | string
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   telefonoWhatsapp?: Prisma.StringFieldUpdateOperationsInput | string
-  precioKiloActual?: Prisma.IntFieldUpdateOperationsInput | number
+  precioKiloActual?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   datosTransferencia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -385,7 +385,7 @@ export type ClienteCreateManyInput = {
   rut: string
   nombre: string
   telefonoWhatsapp: string
-  precioKiloActual: number
+  precioKiloActual?: number | null
   activo?: boolean
   notas?: string | null
   datosTransferencia?: string | null
@@ -398,7 +398,7 @@ export type ClienteUpdateManyMutationInput = {
   rut?: Prisma.StringFieldUpdateOperationsInput | string
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   telefonoWhatsapp?: Prisma.StringFieldUpdateOperationsInput | string
-  precioKiloActual?: Prisma.IntFieldUpdateOperationsInput | number
+  precioKiloActual?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   datosTransferencia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -411,7 +411,7 @@ export type ClienteUncheckedUpdateManyInput = {
   rut?: Prisma.StringFieldUpdateOperationsInput | string
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   telefonoWhatsapp?: Prisma.StringFieldUpdateOperationsInput | string
-  precioKiloActual?: Prisma.IntFieldUpdateOperationsInput | number
+  precioKiloActual?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   datosTransferencia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -475,8 +475,8 @@ export type StringFieldUpdateOperationsInput = {
   set?: string
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
   increment?: number
   decrement?: number
   multiply?: number
@@ -514,7 +514,7 @@ export type ClienteCreateWithoutComprobantesInput = {
   rut: string
   nombre: string
   telefonoWhatsapp: string
-  precioKiloActual: number
+  precioKiloActual?: number | null
   activo?: boolean
   notas?: string | null
   datosTransferencia?: string | null
@@ -527,7 +527,7 @@ export type ClienteUncheckedCreateWithoutComprobantesInput = {
   rut: string
   nombre: string
   telefonoWhatsapp: string
-  precioKiloActual: number
+  precioKiloActual?: number | null
   activo?: boolean
   notas?: string | null
   datosTransferencia?: string | null
@@ -556,7 +556,7 @@ export type ClienteUpdateWithoutComprobantesInput = {
   rut?: Prisma.StringFieldUpdateOperationsInput | string
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   telefonoWhatsapp?: Prisma.StringFieldUpdateOperationsInput | string
-  precioKiloActual?: Prisma.IntFieldUpdateOperationsInput | number
+  precioKiloActual?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   datosTransferencia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -569,7 +569,7 @@ export type ClienteUncheckedUpdateWithoutComprobantesInput = {
   rut?: Prisma.StringFieldUpdateOperationsInput | string
   nombre?: Prisma.StringFieldUpdateOperationsInput | string
   telefonoWhatsapp?: Prisma.StringFieldUpdateOperationsInput | string
-  precioKiloActual?: Prisma.IntFieldUpdateOperationsInput | number
+  precioKiloActual?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   activo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   datosTransferencia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -680,7 +680,7 @@ export type $ClientePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     rut: string
     nombre: string
     telefonoWhatsapp: string
-    precioKiloActual: number
+    precioKiloActual: number | null
     activo: boolean
     notas: string | null
     datosTransferencia: string | null

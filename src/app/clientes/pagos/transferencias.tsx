@@ -1,3 +1,4 @@
+import { nombreProducto } from "@/lib/productos";
 import { ChevronDown, CircleCheck, Wallet } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { formatCLP } from "@/lib/comprobante-ui";
@@ -68,7 +69,7 @@ export async function Transferencias({ semana }: { semana: Semana }) {
                       {filas.length === 1 ? "1 entrega" : filas.length + " entregas"} · {kg(kilos)} · Ver detalle
                     </summary>
                     {filas.map(f => (
-                      <p key={f.id} className="mt-2 break-words">{f.folio} · {formatFechaChile(f.createdAt)} · {kg(f.kilos)} × {formatCLP(f.precioKilo)}/kg · {formatCLP(f.montoTotal)}</p>
+                      <p key={f.id} className="mt-2 break-words">{f.folio} · {formatFechaChile(f.createdAt)} · {nombreProducto[f.producto]} · {kg(f.kilos)} × {formatCLP(f.precioKilo)}/kg · {formatCLP(f.montoTotal)}</p>
                     ))}
                   </details>
                   {pagado > 0 && <p className="mb-4 text-sm text-amber-900">Ya recibió {formatCLP(pagado)} por otras entregas de esta semana.</p>}

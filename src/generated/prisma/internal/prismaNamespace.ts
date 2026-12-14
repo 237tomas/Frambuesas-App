@@ -844,6 +844,7 @@ export type MensajeChatScalarFieldEnum = (typeof MensajeChatScalarFieldEnum)[key
 
 
 export const ComprobanteScalarFieldEnum = {
+  producto: 'producto',
   modalidadPago: 'modalidadPago',
   metodoPago: 'metodoPago',
   fechaProgramada: 'fechaProgramada',
@@ -869,6 +870,7 @@ export type ComprobanteScalarFieldEnum = (typeof ComprobanteScalarFieldEnum)[key
 
 export const PrecioDiaScalarFieldEnum = {
   id: 'id',
+  producto: 'producto',
   precioKilo: 'precioKilo',
   updatedAt: 'updatedAt'
 } as const
@@ -960,6 +962,20 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
  * Reference to a field of type 'DateTime[]'
  */
 export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
+
+
+
+/**
+ * Reference to a field of type 'Producto'
+ */
+export type EnumProductoFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Producto'>
+
+
+
+/**
+ * Reference to a field of type 'Producto[]'
+ */
+export type ListEnumProductoFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Producto[]'>
 
 
 

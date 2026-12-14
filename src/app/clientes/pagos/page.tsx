@@ -1,3 +1,4 @@
+import { nombreProducto } from "@/lib/productos";
 import Link from "next/link";
 import { Banknote, CalendarClock, CheckCheck, ChevronLeft, ChevronRight } from "lucide-react";
 import { requireAdmin } from "@/lib/admin-auth";
@@ -133,7 +134,7 @@ export default async function PagosPage({ searchParams }: {
                       {filas.map(f => (
                         <div key={f.id} className="mt-2 rounded-xl bg-zinc-50 p-3">
                           <p><strong>{f.folio}</strong> · {formatFechaChile(f.createdAt)}</p>
-                          <p>{kg(f.kilos)} × {formatCLP(f.precioKilo)}/kg · <strong>{formatCLP(f.montoTotal)}</strong></p>
+                          <p>{nombreProducto[f.producto]} · {kg(f.kilos)} × {formatCLP(f.precioKilo)}/kg · <strong>{formatCLP(f.montoTotal)}</strong></p>
                           {f.pagadoEn && f.metodoPago && <p>{medios[f.metodoPago]} · {formatFechaChile(f.pagadoEn)}</p>}
                         </div>
                       ))}
@@ -154,7 +155,7 @@ export default async function PagosPage({ searchParams }: {
             <details className="surface p-4 text-sm text-zinc-600">
               <summary className="cursor-pointer font-semibold">Sin información de pago · Excluidos de los totales</summary>
               {[...grupos.antiguos.values()].flat().map(f => (
-                <p key={f.id} className="mt-3 break-words">{f.cliente.nombre} · {f.cliente.rut} · {f.folio} · {formatFechaChile(f.createdAt)} · {formatCLP(f.montoTotal)}</p>
+                <p key={f.id} className="mt-3 break-words">{f.cliente.nombre} · {f.cliente.rut} · {nombreProducto[f.producto]} · {f.folio} · {formatFechaChile(f.createdAt)} · {formatCLP(f.montoTotal)}</p>
               ))}
             </details>
           )}

@@ -1,10 +1,12 @@
 # Frambuesas App Nube
 
-Aplicación web para gestionar clientes y generar comprobantes PDF de ventas/entregas de frambuesas.
+Aplicación web para gestionar clientes y generar comprobantes PDF de compras de frambuesa, mora, arándano y frutilla.
 
 La app permite:
 
-- Registrar clientes con RUT, nombre, WhatsApp, precio por kilo y notas.
+- Registrar clientes con RUT, nombre, WhatsApp y datos de transferencia.
+- Fijar los precios por kilo en Inicio. Cada fruta mantiene el último precio guardado hasta que se cambie.
+- Elegir una fruta por compra y usar su precio vigente o un precio personalizado para esa entrega. Los cambios de precio conservan los comprobantes emitidos y los montos pendientes.
 - Editar y activar/desactivar clientes.
 - Generar comprobantes PDF por cliente.
 - Subir los PDFs a Supabase Storage.

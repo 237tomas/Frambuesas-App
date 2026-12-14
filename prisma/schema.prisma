@@ -17,7 +17,7 @@ model Cliente {
   rut                String   @unique
   nombre             String
   telefonoWhatsapp   String
-  precioKiloActual   Int
+  precioKiloActual   Int?
   activo             Boolean  @default(true)
   notas              String?
   datosTransferencia String?
@@ -45,7 +45,15 @@ enum MetodoPago {
   TRANSFERENCIA
 }
 
+enum Producto {
+  FRAMBUESA
+  MORA
+  ARANDANO
+  FRUTILLA
+}
+
 model Comprobante {
+  producto      Producto @default(FRAMBUESA)
   modalidadPago ModalidadPago?
   metodoPago    MetodoPago?
   fechaProgramada DateTime? @db.Date
@@ -72,7 +80,8 @@ model Comprobante {
 }
 
 model PrecioDia {
-  id         Int      @id @default(1)
+  id         Int      @id @default(autoincrement())
+  producto   Producto @unique @default(FRAMBUESA)
   precioKilo Int
   updatedAt  DateTime @updatedAt
 }

@@ -1,3 +1,5 @@
+import type { Producto } from "@/generated/prisma/enums";
+import { nombreProducto } from "./productos";
 import { CHILE_TIME_ZONE } from "./timezone";
 import { kg } from "./pago";
 import { formatCLP } from "./comprobante-ui";
@@ -6,6 +8,7 @@ import PDFDocument from "pdfkit";
 
 type ComprobantePdfInput = {
   registroPago: ReturnType<typeof datosPago>;
+  producto: Producto;
   folio: string;
   fechaIso: string;
   clienteNombre: string;
@@ -92,7 +95,7 @@ export function generarComprobantePdfBuffer(
 
     dibujarMarca(doc);
     doc.font(negrita).fontSize(15).fillColor(tinta)
-      .text("Comprobante de entrega de frambuesas", margen, 61);
+      .text("Comprobante de entrega · " + nombreProducto[input.producto], margen, 61);
     doc.font(normal).fontSize(12).fillColor(gris)
       .text("Folio " + input.folio, margen, 85)
       .text(fecha, margen, 102);

@@ -2,22 +2,19 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { formatRut, rutPattern } from "@/lib/rut";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 
 const nuevoClienteSchema = z.object({
-  rut: z.string().trim().min(1, "El RUT es obligatorio."),
+  rut: z.string().regex(rutPattern).transform(formatRut),
   nombre: z.string().trim().min(1, "El nombre es obligatorio."),
   telefonoWhatsapp: z
     .string()
     .trim()
     .min(1, "El teléfono WhatsApp es obligatorio."),
-  precioKiloActual: z.coerce
-    .number()
-    .int("El precio por kilo debe ser un número entero.")
-    .nonnegative("El precio por kilo no puede ser negativo."),
   activo: z.boolean(),
   datosTransferencia: z
     .string()
@@ -32,7 +29,6 @@ export async function crearCliente(formData: FormData) {
     rut: formData.get("rut"),
     nombre: formData.get("nombre"),
     telefonoWhatsapp: formData.get("telefonoWhatsapp"),
-    precioKiloActual: formData.get("precioKiloActual"),
     activo: formData.get("activo") === "on",
     datosTransferencia: formData.get("datosTransferencia") ?? "",
   };

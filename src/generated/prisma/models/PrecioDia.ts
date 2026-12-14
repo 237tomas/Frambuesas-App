@@ -38,18 +38,21 @@ export type PrecioDiaSumAggregateOutputType = {
 
 export type PrecioDiaMinAggregateOutputType = {
   id: number | null
+  producto: $Enums.Producto | null
   precioKilo: number | null
   updatedAt: Date | null
 }
 
 export type PrecioDiaMaxAggregateOutputType = {
   id: number | null
+  producto: $Enums.Producto | null
   precioKilo: number | null
   updatedAt: Date | null
 }
 
 export type PrecioDiaCountAggregateOutputType = {
   id: number
+  producto: number
   precioKilo: number
   updatedAt: number
   _all: number
@@ -68,18 +71,21 @@ export type PrecioDiaSumAggregateInputType = {
 
 export type PrecioDiaMinAggregateInputType = {
   id?: true
+  producto?: true
   precioKilo?: true
   updatedAt?: true
 }
 
 export type PrecioDiaMaxAggregateInputType = {
   id?: true
+  producto?: true
   precioKilo?: true
   updatedAt?: true
 }
 
 export type PrecioDiaCountAggregateInputType = {
   id?: true
+  producto?: true
   precioKilo?: true
   updatedAt?: true
   _all?: true
@@ -173,6 +179,7 @@ export type PrecioDiaGroupByArgs<ExtArgs extends runtime.Types.Extensions.Intern
 
 export type PrecioDiaGroupByOutputType = {
   id: number
+  producto: $Enums.Producto
   precioKilo: number
   updatedAt: Date
   _count: PrecioDiaCountAggregateOutputType | null
@@ -202,27 +209,31 @@ export type PrecioDiaWhereInput = {
   OR?: Prisma.PrecioDiaWhereInput[]
   NOT?: Prisma.PrecioDiaWhereInput | Prisma.PrecioDiaWhereInput[]
   id?: Prisma.IntFilter<"PrecioDia"> | number
+  producto?: Prisma.EnumProductoFilter<"PrecioDia"> | $Enums.Producto
   precioKilo?: Prisma.IntFilter<"PrecioDia"> | number
   updatedAt?: Prisma.DateTimeFilter<"PrecioDia"> | Date | string
 }
 
 export type PrecioDiaOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  producto?: Prisma.SortOrder
   precioKilo?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type PrecioDiaWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  producto?: $Enums.Producto
   AND?: Prisma.PrecioDiaWhereInput | Prisma.PrecioDiaWhereInput[]
   OR?: Prisma.PrecioDiaWhereInput[]
   NOT?: Prisma.PrecioDiaWhereInput | Prisma.PrecioDiaWhereInput[]
   precioKilo?: Prisma.IntFilter<"PrecioDia"> | number
   updatedAt?: Prisma.DateTimeFilter<"PrecioDia"> | Date | string
-}, "id">
+}, "id" | "producto">
 
 export type PrecioDiaOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  producto?: Prisma.SortOrder
   precioKilo?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.PrecioDiaCountOrderByAggregateInput
@@ -237,54 +248,60 @@ export type PrecioDiaScalarWhereWithAggregatesInput = {
   OR?: Prisma.PrecioDiaScalarWhereWithAggregatesInput[]
   NOT?: Prisma.PrecioDiaScalarWhereWithAggregatesInput | Prisma.PrecioDiaScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"PrecioDia"> | number
+  producto?: Prisma.EnumProductoWithAggregatesFilter<"PrecioDia"> | $Enums.Producto
   precioKilo?: Prisma.IntWithAggregatesFilter<"PrecioDia"> | number
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"PrecioDia"> | Date | string
 }
 
 export type PrecioDiaCreateInput = {
-  id?: number
+  producto?: $Enums.Producto
   precioKilo: number
   updatedAt?: Date | string
 }
 
 export type PrecioDiaUncheckedCreateInput = {
   id?: number
+  producto?: $Enums.Producto
   precioKilo: number
   updatedAt?: Date | string
 }
 
 export type PrecioDiaUpdateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  producto?: Prisma.EnumProductoFieldUpdateOperationsInput | $Enums.Producto
   precioKilo?: Prisma.IntFieldUpdateOperationsInput | number
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type PrecioDiaUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  producto?: Prisma.EnumProductoFieldUpdateOperationsInput | $Enums.Producto
   precioKilo?: Prisma.IntFieldUpdateOperationsInput | number
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type PrecioDiaCreateManyInput = {
   id?: number
+  producto?: $Enums.Producto
   precioKilo: number
   updatedAt?: Date | string
 }
 
 export type PrecioDiaUpdateManyMutationInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  producto?: Prisma.EnumProductoFieldUpdateOperationsInput | $Enums.Producto
   precioKilo?: Prisma.IntFieldUpdateOperationsInput | number
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type PrecioDiaUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  producto?: Prisma.EnumProductoFieldUpdateOperationsInput | $Enums.Producto
   precioKilo?: Prisma.IntFieldUpdateOperationsInput | number
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type PrecioDiaCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  producto?: Prisma.SortOrder
   precioKilo?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -296,12 +313,14 @@ export type PrecioDiaAvgOrderByAggregateInput = {
 
 export type PrecioDiaMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  producto?: Prisma.SortOrder
   precioKilo?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type PrecioDiaMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  producto?: Prisma.SortOrder
   precioKilo?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -315,35 +334,40 @@ export type PrecioDiaSumOrderByAggregateInput = {
 
 export type PrecioDiaSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  producto?: boolean
   precioKilo?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["precioDia"]>
 
 export type PrecioDiaSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  producto?: boolean
   precioKilo?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["precioDia"]>
 
 export type PrecioDiaSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  producto?: boolean
   precioKilo?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["precioDia"]>
 
 export type PrecioDiaSelectScalar = {
   id?: boolean
+  producto?: boolean
   precioKilo?: boolean
   updatedAt?: boolean
 }
 
-export type PrecioDiaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "precioKilo" | "updatedAt", ExtArgs["result"]["precioDia"]>
+export type PrecioDiaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "producto" | "precioKilo" | "updatedAt", ExtArgs["result"]["precioDia"]>
 
 export type $PrecioDiaPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PrecioDia"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    producto: $Enums.Producto
     precioKilo: number
     updatedAt: Date
   }, ExtArgs["result"]["precioDia"]>
@@ -770,6 +794,7 @@ export interface Prisma__PrecioDiaClient<T, Null = never, ExtArgs extends runtim
  */
 export interface PrecioDiaFieldRefs {
   readonly id: Prisma.FieldRef<"PrecioDia", 'Int'>
+  readonly producto: Prisma.FieldRef<"PrecioDia", 'Producto'>
   readonly precioKilo: Prisma.FieldRef<"PrecioDia", 'Int'>
   readonly updatedAt: Prisma.FieldRef<"PrecioDia", 'DateTime'>
 }

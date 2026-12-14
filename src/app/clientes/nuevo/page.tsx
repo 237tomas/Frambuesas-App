@@ -71,7 +71,7 @@ export default async function NuevoClientePage({
             <RutInput
               id="rut"
               name="rut"
-              placeholder="12.345.678-9"
+              placeholder="12.345.678-K"
               className="h-11 rounded-xl border border-zinc-300 px-3 text-sm text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-rose-400 focus:ring-4 focus:ring-rose-100"
               required
             />
@@ -91,42 +91,21 @@ export default async function NuevoClientePage({
             />
           </div>
 
-          <div className="grid gap-2 sm:grid-cols-2 sm:gap-4">
-            <div className="grid gap-2">
-              <label
-                htmlFor="telefonoWhatsapp"
-                className="text-sm font-medium text-zinc-800"
-              >
-                Teléfono WhatsApp
-              </label>
-              <input
-                id="telefonoWhatsapp"
-                name="telefonoWhatsapp"
-                type="tel"
-                placeholder="+56 9 1234 5678"
-                className="h-11 rounded-xl border border-zinc-300 px-3 text-sm text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-rose-400 focus:ring-4 focus:ring-rose-100"
-                required
-              />
-            </div>
-
-            <div className="grid gap-2">
-              <label
-                htmlFor="precioKiloActual"
-                className="text-sm font-medium text-zinc-800"
-              >
-                Precio por kilo actual
-              </label>
-              <input
-                id="precioKiloActual"
-                name="precioKiloActual"
-                type="number"
-                min="0"
-                step="1"
-                placeholder="12000"
-                className="h-11 rounded-xl border border-zinc-300 px-3 text-sm text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-rose-400 focus:ring-4 focus:ring-rose-100"
-                required
-              />
-            </div>
+          <div className="grid gap-2">
+            <label
+              htmlFor="telefonoWhatsapp"
+              className="text-sm font-medium text-zinc-800"
+            >
+              Teléfono WhatsApp
+            </label>
+            <input
+              id="telefonoWhatsapp"
+              name="telefonoWhatsapp"
+              type="tel"
+              placeholder="+56 9 1234 5678"
+              className="h-11 rounded-xl border border-zinc-300 px-3 text-sm text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-rose-400 focus:ring-4 focus:ring-rose-100"
+              required
+            />
           </div>
 
           <div className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3">

@@ -1,3 +1,4 @@
+import { nombreProducto } from "@/lib/productos";
 import { sabadoPago } from "@/lib/estado-pago";
 import { EstadoPago } from "@/app/estado-pago";
 import type { Metadata } from "next";
@@ -65,9 +66,9 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
   await requireAdmin();
 
   const { ok, error, clienteId } = await searchParams;
-  const [peso, precio, clientes, ultimosComprobantes] = await Promise.all([
+  const [peso, precios, clientes, ultimosComprobantes] = await Promise.all([
     prisma.pesoBandeja.findUnique({ where: { id: 1 } }),
-    prisma.precioDia.findUnique({ where: { id: 1 } }),
+    prisma.precioDia.findMany({ select: { producto: true, precioKilo: true } }),
     prisma.cliente.findMany({
       where: { activo: true },
       orderBy: { nombre: "asc" },
@@ -79,7 +80,7 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
           where: { anuladoEn: null },
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],
           take: 1,
-          select: { precioKilo: true, createdAt: true },
+          select: { producto: true, precioKilo: true, createdAt: true },
         },
       },
     }),
@@ -126,9 +127,9 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
         <section className="surface p-3 sm:p-5">
           <FormCompra
             sabado={sabadoPago(new Date())}
-            key={JSON.stringify([clienteId, ultimosComprobantes[0]?.id, precio?.precioKilo])}
+            key={JSON.stringify([clienteId, ultimosComprobantes[0]?.id])}
             gramosBandeja={peso?.gramos ?? null}
-            precioDia={precio?.precioKilo ?? null}
+            preciosDia={Object.fromEntries(precios.map((p) => [p.producto, p.precioKilo]))}
             clienteId={selectedCliente?.id}
             clientes={clientes.map(({ id, nombre, rut, comprobantes }) => ({
               id, nombre, rut, ultima: comprobantes[0],
@@ -186,7 +187,7 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
                         </div>
                       </td>
                       <td data-label="Fecha">{dateLabel.format(item.createdAt)}</td>
-                      <td data-label="Kilos">{kilos.format(item.kilos)} kg</td>
+                      <td data-label="Kilos">{nombreProducto[item.producto]} · {kilos.format(item.kilos)} kg</td>
                       <td data-label="Total"><b>{formatCLP(item.montoTotal)}</b></td>
                       <td data-label="Acciones">
                         {viewUrl || downloadUrl || waHref ? (

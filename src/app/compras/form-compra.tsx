@@ -1,5 +1,7 @@
 "use client";
 
+import { nombreProducto, productos } from "@/lib/productos";
+import type { Producto } from "@/generated/prisma/enums";
 import { calcularPago, calcularPeso, kg, leerKilos } from "@/lib/pago";
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
@@ -15,7 +17,7 @@ type Cliente = {
   id: string;
   nombre: string;
   rut: string;
-  ultima?: { precioKilo: number; createdAt: Date };
+  ultima?: { producto: Producto; precioKilo: number; createdAt: Date };
 };
 const field = "h-11 w-full border border-zinc-300 px-4 text-sm";
 const date = new Intl.DateTimeFormat("es-CL", {
@@ -29,21 +31,23 @@ export function FormCompra({
   sabado,
   clientes,
   clienteId,
-  precioDia,
+  preciosDia,
   gramosBandeja,
 }: {
   sabado: Date;
   clientes: Cliente[];
   clienteId?: string;
   gramosBandeja: number | null;
-  precioDia: number | null;
+  preciosDia: Partial<Record<Producto, number>>;
 }) {
   const [inmediato, setInmediato] = useState(false);
   const [metodo, setMetodo] = useState<MetodoPago | null>(null);
   const opcion = inmediato ? metodo : "SABADO";
   const programado = "Transferencia bancaria programada para el sábado " + fechaPago(sabado);
   const [cliente, setCliente] = useState(clienteId ?? "");
-  const [diario, setDiario] = useState(precioDia);
+  const [producto, setProducto] = useState<Producto>("FRAMBUESA");
+  const [precios, setPrecios] = useState(preciosDia);
+  const diario = precios[producto] ?? null;
   const [personalizado, setPersonalizado] = useState(false);
   const [valor, setValor] = useState("");
   const [kilos, setKilos] = useState("");
@@ -92,7 +96,7 @@ export function FormCompra({
         setPesoCambio(true);
         return;
       }
-      setDiario(result.precio ?? null);
+      setPrecios({ ...precios, [producto]: result.precio ?? undefined });
       setCambio(true);
     });
   }
@@ -126,6 +130,20 @@ export function FormCompra({
               }}
             />
             {!clientes.length && <p>No hay clientes activos.</p>}
+          </div>
+          <div className="grid gap-1">
+            <label htmlFor="producto" className="font-semibold">Producto</label>
+            <select id="producto" name="producto" className={field} value={producto}
+              onChange={(event) => {
+                setProducto(event.target.value as Producto);
+                setPersonalizado(false);
+                setValor("");
+                setCambio(false);
+              }}>
+              {productos.map((fruta) => (
+                <option key={fruta} value={fruta}>{nombreProducto[fruta]}</option>
+              ))}
+            </select>
           </div>
           <div className="grid grid-cols-2 items-start gap-3">
             <div className="grid gap-1">
@@ -216,7 +234,7 @@ export function FormCompra({
                   value={valor}
                   onChange={(e) => setValor(e.target.value)}
                 />
-                {ultima && (
+                {ultima?.producto === producto && (
                   <p className="text-sm text-zinc-600">
                     Última compra · {date.format(ultima.createdAt)} ·{" "}
                     {formatCLP(ultima.precioKilo)}/kg
@@ -237,7 +255,7 @@ export function FormCompra({
                 {!diario && (
                   <p>
                     <Link
-                      href="/#precio-dia"
+                      href={"/#precio-" + producto}
                       className="font-semibold text-rose-700 underline"
                     >
                       Fijar precio en Inicio
@@ -289,6 +307,7 @@ export function FormCompra({
               <dd className="font-semibold">
                 {pesos ? kg(pesos.neto / 1000) : "—"}
               </dd>
+              <dt>Producto</dt><dd>{nombreProducto[producto]}</dd>
               <dt>Precio por kilo</dt>
               <dd>{precioValido ? formatCLP(precio) : "—"}</dd>
             </dl>
@@ -374,7 +393,7 @@ export function FormCompra({
         {pago && precio && (
           <div className="my-4 rounded-xl bg-rose-50 p-4 text-rose-950">
             <p>
-              {kg(pago.kilos)} netos × {formatCLP(precio)}/kg
+              {nombreProducto[producto]} · {kg(pago.kilos)} netos × {formatCLP(precio)}/kg
             </p>
             <p className="mt-2 flex flex-wrap justify-between gap-2 font-bold">
               {inmediato ? "Total pagado" : "Total a pagar"} <span>{formatCLP(pago.montoTotal)}</span>

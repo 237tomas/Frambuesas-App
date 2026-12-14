@@ -1,4 +1,5 @@
 import { EstadoPago } from "@/app/estado-pago";
+import { nombreProducto, productos } from "@/lib/productos";
 import { AjusteCompra } from "./precio-dia";
 import Link from "next/link";
 import {
@@ -56,7 +57,7 @@ async function loadPanel(now: Date) {
       select: {
         id: true,
         createdAt: true,
-        kilos: true,
+        producto: true, kilos: true,
         montoTotal: true,
         folio: true, pagadoEn: true, metodoPago: true, fechaProgramada: true,
         cliente: { select: { nombre: true } },
@@ -108,10 +109,10 @@ export default async function Home() {
         <p>Configura DATABASE_URL para consultar las compras.</p>
       </main>
     );
-  const [{ week, latest }, bandeja, precio] = await Promise.all([
+  const [{ week, latest }, bandeja, precios] = await Promise.all([
     loadPanel(now),
     prisma.pesoBandeja.findUnique({ where: { id: 1 } }),
-    prisma.precioDia.findUnique({ where: { id: 1 } }),
+    prisma.precioDia.findMany(),
   ]);
   const today = week[6];
   const peak = Math.max(...week.map((d) => d.kg)) || 1;
@@ -142,8 +143,20 @@ export default async function Home() {
           })}
         </div>
       </header>
-      <div className="mb-5 grid gap-4 xl:grid-cols-2">
-        <AjusteCompra tipo="precio" valor={precio?.precioKilo ?? null} fecha={precio ? dateLabel.format(precio.updatedAt) : undefined} />
+      <section id="precio-dia" className="mb-4">
+        <h2 className="mb-3 text-lg font-bold">Precios del día</h2>
+        <div className="grid gap-3 lg:grid-cols-2">
+          {productos.map((producto) => {
+            const precio = precios.find((p) => p.producto === producto);
+            return (
+              <AjusteCompra key={producto} tipo="precio" producto={producto}
+                valor={precio?.precioKilo ?? null}
+                fecha={precio ? dateLabel.format(precio.updatedAt) : undefined} />
+            );
+          })}
+        </div>
+      </section>
+      <div className="mb-5">
         <AjusteCompra tipo="gramos" valor={bandeja?.gramos ?? null} />
       </div>
       <section className="metrics" aria-label="Totales de hoy">
@@ -208,7 +221,7 @@ export default async function Home() {
                     <td data-label="Fecha">
                       {dateLabel.format(item.createdAt)}
                     </td>
-                    <td data-label="Kilos">{kilos.format(item.kilos)} kg</td>
+                    <td data-label="Kilos">{nombreProducto[item.producto]} · {kilos.format(item.kilos)} kg</td>
                     <td data-label="Total">
                       <b>{formatCLP(item.montoTotal)}</b>
                     </td>

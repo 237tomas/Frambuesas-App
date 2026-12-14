@@ -1,3 +1,4 @@
+import { nombreProducto } from "@/lib/productos";
 import { EstadoPago } from "@/app/estado-pago";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -225,7 +226,7 @@ export default async function ComprobantesPage({
 
                     return (
                       <tr key={item.id}>
-                        <td data-label="Folio" className="px-4 py-3 text-sm font-medium text-zinc-900">{item.folio}</td>
+                        <td data-label="Folio" className="px-4 py-3 text-sm font-medium text-zinc-900">{item.folio}<small className="block">{nombreProducto[item.producto]}</small></td>
                         <td data-label="Kilos" className="px-4 py-3 text-sm text-zinc-700">{item.kilos}</td>
                         <td data-label="Total" className="px-4 py-3 text-sm text-zinc-700">
                           {formatCLP(item.montoTotal)}<EstadoPago item={item} />

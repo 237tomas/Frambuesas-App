@@ -1,5 +1,5 @@
 import { datosPago } from "./estado-pago";
-import type { MetodoPago } from "@/generated/prisma/enums";
+import type { MetodoPago, Producto } from "@/generated/prisma/enums";
 import { calcularPago } from "./pago";
 import { randomInt } from "node:crypto";
 import { prisma } from "@/lib/prisma";
@@ -12,6 +12,7 @@ import {
 import { getChileDateParts } from "@/lib/timezone";
 
 type CrearComprobanteInput = {
+  producto: Producto;
   sabado?: string;
   opcionPago: MetodoPago | "SABADO";
   clienteId: string;
@@ -19,7 +20,7 @@ type CrearComprobanteInput = {
   precioKilo: number;
   bandejas?: number;
   gramosBandeja?: number;
-  modoPrecio?: "dia" | "personalizado";
+  modoPrecio: "dia" | "personalizado";
   observaciones: string | null;
 };
 
@@ -66,7 +67,7 @@ export async function crearComprobanteParaCliente(
   const gramosBandeja = bandejas ? (input.gramosBandeja ?? 0) : 0;
   const [cliente, vigente, peso] = await Promise.all([
     prisma.cliente.findUnique({ where: { id: input.clienteId } }),
-    diario ? prisma.precioDia.findUnique({ where: { id: 1 } }) : null,
+    diario ? prisma.precioDia.findUnique({ where: { producto: input.producto } }) : null,
     bandejas ? prisma.pesoBandeja.findUnique({ where: { id: 1 } }) : null,
   ]);
   if (!cliente) {
@@ -121,6 +122,7 @@ export async function crearComprobanteParaCliente(
     kilos,
     bandejas,
     gramosBandeja,
+    producto: input.producto,
     precioKilo: input.precioKilo,
     montoTotal,
     observaciones: input.observaciones,
@@ -149,6 +151,7 @@ export async function crearComprobanteParaCliente(
     kilos,
     bandejas,
     gramosBandeja,
+    producto: input.producto,
     precioKilo: input.precioKilo,
     montoTotal,
     observaciones: input.observaciones,
@@ -168,7 +171,7 @@ export async function crearComprobanteParaCliente(
             if (diario) {
               const [row] = await tx.$queryRaw<
                 { precioKilo: number }[]
-              >`SELECT "precioKilo" FROM "PrecioDia" WHERE id = 1 FOR SHARE`;
+              >`SELECT "precioKilo" FROM "PrecioDia" WHERE producto = ${input.producto}::"Producto" FOR SHARE`;
               if (row?.precioKilo !== input.precioKilo) {
                 return {
                   ok: false as const,

@@ -3,10 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
+import { Producto } from "@/generated/prisma/enums";
 import { z } from "zod";
 
 export async function guardarPrecio(form: FormData) {
   await requireAdmin();
+  const fruta = z.enum(Producto).safeParse(form.get("producto"));
+  if (!fruta.success) return "Selecciona un producto válido.";
+  const producto = fruta.data;
   const parsed = z.coerce
     .number()
     .int()
@@ -18,11 +22,11 @@ export async function guardarPrecio(form: FormData) {
   try {
     const result = anterior
       ? await prisma.precioDia.updateMany({
-          where: { id: 1, precioKilo: anterior },
+          where: { producto, precioKilo: anterior },
           data: { precioKilo: parsed.data },
         })
       : await prisma.precioDia.createMany({
-          data: [{ id: 1, precioKilo: parsed.data }],
+          data: [{ producto, precioKilo: parsed.data }],
           skipDuplicates: true,
         });
     if (!result.count) {

@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s · Frambuesas App",
   },
   description:
-    "Gestión de clientes y comprobantes de venta de frambuesas.",
+    "Gestión de clientes y comprobantes de compra de frutas.",
 };
 
 export default function RootLayout({

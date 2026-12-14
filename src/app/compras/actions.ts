@@ -1,5 +1,6 @@
 "use server";
 
+import { Producto } from "@/generated/prisma/enums";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -8,6 +9,7 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { crearComprobanteParaCliente } from "@/lib/comprobante-service";
 
 const crearCompraSchema = z.object({
+  producto: z.enum(Producto),
   sabado: z.string(),
   opcionPago: z.enum(["SABADO", "EFECTIVO", "TRANSFERENCIA"]),
   clienteId: z.string().trim().min(1),
@@ -42,6 +44,7 @@ export async function crearCompra(formData: FormData) {
 
   const rawClienteId = String(formData.get("clienteId") ?? "");
   const parsed = crearCompraSchema.safeParse({
+    producto: formData.get("producto"),
     sabado: formData.get("sabado"),
     opcionPago: formData.get("opcionPago"),
     clienteId: rawClienteId,

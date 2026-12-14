@@ -23,3 +23,13 @@ export const MetodoPago = {
 } as const
 
 export type MetodoPago = (typeof MetodoPago)[keyof typeof MetodoPago]
+
+
+export const Producto = {
+  FRAMBUESA: 'FRAMBUESA',
+  MORA: 'MORA',
+  ARANDANO: 'ARANDANO',
+  FRUTILLA: 'FRUTILLA'
+} as const
+
+export type Producto = (typeof Producto)[keyof typeof Producto]

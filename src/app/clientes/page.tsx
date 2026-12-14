@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-auth";
 import { hasDatabaseUrl, prisma } from "@/lib/prisma";
-import { formatCLP } from "@/lib/comprobante-ui";
 import { toggleClienteActivo } from "./actions";
 
 export const metadata: Metadata = {
@@ -109,9 +108,6 @@ export default async function ClientesPage({ searchParams }: ClientesPageProps) 
                     WhatsApp
                   </th>
                   <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                    Precio/kg
-                  </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500">
                     Estado
                   </th>
                   <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-zinc-500">
@@ -128,9 +124,6 @@ export default async function ClientesPage({ searchParams }: ClientesPageProps) 
                     </td>
                     <td data-label="WhatsApp" className="px-4 py-3 text-sm text-zinc-700">
                       {cliente.telefonoWhatsapp}
-                    </td>
-                    <td data-label="Precio/kg" className="px-4 py-3 text-sm text-zinc-700">
-                      {formatCLP(cliente.precioKiloActual)}
                     </td>
                     <td data-label="Estado" className="px-4 py-3 text-sm">
                       <span
