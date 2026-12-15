@@ -1,6 +1,6 @@
 import { datosPago } from "./estado-pago";
 import type { MetodoPago, Producto } from "@/generated/prisma/enums";
-import { calcularPago } from "./pago";
+import { calcularPago, type Pesaje } from "./pago";
 import { randomInt } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
@@ -18,6 +18,7 @@ type CrearComprobanteInput = {
   clienteId: string;
   kilos: number;
   precioKilo: number;
+  pesajes: Pesaje[];
   bandejas?: number;
   gramosBandeja?: number;
   modoPrecio: "dia" | "personalizado";
@@ -115,6 +116,7 @@ export async function crearComprobanteParaCliente(
     folio,
     registroPago,
     bruto: input.kilos,
+    pesajes: input.pesajes,
     tara: pago.tara,
     fechaIso: now.toISOString(),
     clienteNombre: cliente.nombre,

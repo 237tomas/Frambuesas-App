@@ -1,7 +1,7 @@
 import type { Producto } from "@/generated/prisma/enums";
 import { nombreProducto } from "./productos";
 import { CHILE_TIME_ZONE } from "./timezone";
-import { kg, kgPagables } from "./pago";
+import { kg, kgPagables, type Pesaje } from "./pago";
 import { formatCLP } from "./comprobante-ui";
 import { type datosPago, fechaPago, medios } from "./estado-pago";
 import PDFDocument from "pdfkit";
@@ -15,6 +15,7 @@ type ComprobantePdfInput = {
   clienteRut: string;
   kilos: number;
   bruto: number;
+  pesajes: Pesaje[];
   tara: number;
   bandejas: number;
   gramosBandeja: number;
@@ -80,7 +81,14 @@ export function generarComprobantePdfBuffer(
     const margenInferior = 16;
     const inicio = 279 + altoTexto(input.clienteNombre, negrita, 16)
       + altoTexto(rut, normal, 13, { width: contenido, lineGap: 0 }) + 22;
-    const yEstado = inicio + 113 + altoTexto("Peso neto truncado", negrita, 14, { width: contenido, lineGap: 0 }) + 18;
+    const detalle = input.pesajes.length > 1
+      ? input.pesajes.map(({ kilos, bandejas }, i) =>
+          `Pesaje ${i + 1} · ${kg(kilos)} brutos · ${bandejas} ${bandejas === 1 ? "bandeja" : "bandejas"}`
+        ).join("\n")
+      : "";
+    const yDetalle = inicio + 22;
+    const resumen = detalle ? yDetalle + altoTexto(detalle, normal, 12) - 10 : inicio;
+    const yEstado = resumen + 113 + altoTexto("Peso neto truncado", negrita, 14, { width: contenido, lineGap: 0 }) + 18;
     let fin = yEstado + altoTexto(estado, negrita, 13);
     const yTituloNotas = fin + 20;
     const yNotas = yTituloNotas + altoTexto("OBSERVACIONES", negrita, 12, { width: contenido, lineGap: 0 }) + 6;
@@ -119,13 +127,14 @@ export function generarComprobantePdfBuffer(
       doc.font(negrita).fillColor(tinta).text(valor, margen, y, { width: contenido, align: "right" });
     }
 
-    fila(inicio + 24, "Peso bruto", kg(input.bruto));
-    fila(inicio + 50, "Bandejas entregadas", input.bandejas
+    if (detalle) doc.font(normal).fontSize(12).fillColor(gris).text(detalle, margen, yDetalle, texto);
+    fila(resumen + 24, "Peso bruto", kg(input.bruto));
+    fila(resumen + 50, "Bandejas entregadas", input.bandejas
       ? input.bandejas + " × " + input.gramosBandeja + " g"
       : "0 bandejas");
-    fila(inicio + 76, "Descuento por bandejas", kg(input.tara));
-    doc.moveTo(margen, inicio + 100).lineTo(ancho - margen, inicio + 100).stroke("#DDDDE4");
-    fila(inicio + 113, "Peso neto truncado", kgPagables(input.kilos), true);
+    fila(resumen + 76, "Descuento por bandejas", kg(input.tara));
+    doc.moveTo(margen, resumen + 100).lineTo(ancho - margen, resumen + 100).stroke("#DDDDE4");
+    fila(resumen + 113, "Peso neto truncado", kgPagables(input.kilos), true);
 
     doc.font(negrita).fontSize(13).fillColor(rojo).text(estado, margen, yEstado, texto);
 

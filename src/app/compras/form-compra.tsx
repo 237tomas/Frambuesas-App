@@ -2,7 +2,8 @@
 
 import { nombreProducto, productos } from "@/lib/productos";
 import type { Producto } from "@/generated/prisma/enums";
-import { calcularPago, calcularPeso, kg, kgPagables, leerKilos } from "@/lib/pago";
+import { calcularPago, calcularPeso, kg, kgPagables, leerKilos, sumarPesajes } from "@/lib/pago";
+import { Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { ClienteSearchField } from "@/app/comprobantes/cliente-search-field";
@@ -50,22 +51,27 @@ export function FormCompra({
   const diario = precios[producto] ?? null;
   const [personalizado, setPersonalizado] = useState(false);
   const [valor, setValor] = useState("");
-  const [kilos, setKilos] = useState("");
-  const precio = personalizado ? Number(valor) : diario;
-  const peso = leerKilos(kilos);
-  const [editandoKilos, setEditandoKilos] = useState(false);
-  const kilosInvalidos =
-    kilos !== "" && !(peso > 0) && !(editandoKilos && /^\d*[.,]$/.test(kilos));
-  const [cantidad, setCantidad] = useState("");
+  const [pesajes, setPesajes] = useState([{ id: 0, kilos: "", bandejas: "" }]);
+  const siguienteId = useRef(1);
+  const [editando, setEditando] = useState<number | null>(null);
   const [tara, setTara] = useState(gramosBandeja);
   const [pesoCambio, setPesoCambio] = useState(false);
-  const bandejas = Number(cantidad);
+  const precio = personalizado ? Number(valor) : diario;
+  const totales = sumarPesajes(
+    pesajes.map((fila) => ({ kilos: leerKilos(fila.kilos), bandejas: Number(fila.bandejas) })),
+    tara ?? 0,
+  );
+  const peso = totales.kilos ?? 0;
+  const bandejas = totales.bandejas ?? 0;
   const gramos = bandejas ? (tara ?? 0) : 0;
   const pago = calcularPago(peso, bandejas, gramos, precio ?? 0);
   const pesos = calcularPeso(peso, bandejas, gramos);
-  const cantidadValida =
-    Number.isInteger(bandejas) && bandejas >= 0 && bandejas <= 2147483647;
-  const faltaPeso = cantidadValida && bandejas > 0 && !tara;
+  const faltaPeso = bandejas > 0 && !tara;
+
+  function actualizarPesaje(id: number, campo: "kilos" | "bandejas", valor: string) {
+    setPesajes((filas) => filas.map((fila) => fila.id === id ? { ...fila, [campo]: valor } : fila));
+  }
+
   const precioValido =
     precio !== null &&
     Number.isInteger(precio) &&
@@ -145,51 +151,68 @@ export function FormCompra({
               ))}
             </select>
           </div>
-          <div className="grid grid-cols-2 items-start gap-3">
-            <div className="grid gap-1">
-              <label htmlFor="kilos" className="font-semibold">
-                Kilos brutos
-              </label>
-              <input
-                className={field}
-                name="kilos"
-                id="kilos"
-                value={kilos}
-                onChange={(event) => setKilos(event.target.value)}
-                onFocus={() => setEditandoKilos(true)}
-                onBlur={() => setEditandoKilos(false)}
-                type="text"
-                inputMode="decimal"
-                aria-invalid={kilosInvalidos}
-                aria-describedby={kilosInvalidos ? "error-kilos" : undefined}
-                required
-                placeholder="10,5"
-              />
-              {kilosInvalidos && (
-                <p id="error-kilos" className="text-xs text-rose-700">
-                  Usa un peso positivo con hasta 3 decimales, por ejemplo 10,525.
-                </p>
-              )}
-            </div>
-            <div className="grid gap-1">
-              <label className="text-[13px] font-semibold" htmlFor="bandejas">
-                Bandejas entregadas
-              </label>
-              <input
-                id="bandejas"
-                name="bandejas"
-                className={field}
-                type="number"
-                min="0"
-                step="1"
-                max="2147483647"
-                inputMode="numeric"
-                placeholder="0"
-                value={cantidad}
-                onChange={(e) => setCantidad(e.target.value)}
-              />
-              <input type="hidden" name="gramosBandeja" value={gramos} />
-            </div>
+          <div className="grid min-w-0 gap-2">
+            {pesajes.map((fila, indice) => (
+              <fieldset key={fila.id} className="min-w-0 rounded-xl border border-zinc-200 px-3 pb-3">
+                <legend className="px-1 text-sm font-semibold">Pesaje {indice + 1}</legend>
+                <div className="flex items-end gap-2">
+                  <label className="grid min-w-0 flex-1 gap-1 text-sm font-medium">
+                    Kilos brutos
+                    <input
+                      className={field}
+                      name="kilos"
+                      value={fila.kilos}
+                      onChange={(event) => actualizarPesaje(fila.id, "kilos", event.target.value)}
+                      onFocus={() => setEditando(fila.id)}
+                      onBlur={() => setEditando(null)}
+                      autoFocus={fila.id > 0}
+                      inputMode="decimal"
+                      required
+                      placeholder="10,5"
+                    />
+                  </label>
+                  <label className="grid min-w-0 flex-1 gap-1 text-sm font-medium">
+                    Bandejas
+                    <input
+                      name="bandejas"
+                      className={field}
+                      type="number"
+                      min="0"
+                      step="1"
+                      max="2147483647"
+                      inputMode="numeric"
+                      placeholder="0"
+                      value={fila.bandejas}
+                      onChange={(event) => actualizarPesaje(fila.id, "bandejas", event.target.value)}
+                    />
+                  </label>
+                  {pesajes.length > 1 && (
+                    <button
+                      type="button"
+                      aria-label={`Quitar pesaje ${indice + 1}`}
+                      className="grid size-11 shrink-0 place-items-center rounded-lg text-rose-700 hover:bg-rose-50"
+                      onClick={() => setPesajes((filas) => filas.filter((item) => item.id !== fila.id))}
+                    >
+                      <Trash2 size={18} />
+                    </button>
+                  )}
+                </div>
+              </fieldset>
+            ))}
+            {totales.error && pesajes.some((fila) => fila.kilos || fila.bandejas) && editando === null && (
+              <p role="alert" className="text-sm text-rose-800">{totales.error}</p>
+            )}
+            <input type="hidden" name="gramosBandeja" value={gramos} />
+            <button
+              type="button"
+              className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-dashed border-rose-300 bg-rose-50 text-sm font-semibold text-rose-800 hover:bg-rose-100"
+              onClick={() => {
+                const id = siguienteId.current++;
+                setPesajes((filas) => [...filas, { id, kilos: "", bandejas: "" }]);
+              }}
+            >
+              <Plus size={18} /> Agregar pesaje
+            </button>
           </div>
           <div className="grid gap-1">
             <label className="font-semibold" htmlFor="precioKilo">
@@ -286,18 +309,18 @@ export function FormCompra({
               Resumen del pago
             </h2>
             <dl className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1 text-sm tabular-nums [&_dd]:text-right">
-              <dt>Peso bruto</dt>
+              <dt>Peso bruto total</dt>
               <dd>{peso > 0 ? kg(peso) : "—"}</dd>
               <dt>Bandejas entregadas</dt>
-              <dd>{cantidadValida ? bandejas : "—"}</dd>
+              <dd>{!totales.error ? bandejas : "—"}</dd>
               <dt>
                 Descuento
-                {bandejas > 0 && tara && cantidadValida
+                {bandejas > 0 && tara
                   ? ` (${bandejas} × ${tara} g)`
                   : ""}
               </dt>
               <dd>
-                {!cantidadValida || faltaPeso
+                {totales.error || faltaPeso
                   ? "—"
                   : bandejas
                     ? "−" + kg((bandejas * gramos) / 1000)
@@ -322,14 +345,6 @@ export function FormCompra({
                 <Link className="font-semibold underline" href="/#peso-bandeja">
                   Fijar en Inicio
                 </Link>
-              </p>
-            ) : !cantidadValida ? (
-              <p className="mt-2 text-sm text-rose-800">
-                Ingresa una cantidad entera de bandejas desde cero.
-              </p>
-            ) : peso > 0 && gramos * bandejas >= Math.round(peso * 1000) ? (
-              <p role="alert" className="mt-2 text-sm text-rose-800">
-                El peso de las bandejas debe ser menor que el peso bruto.
               </p>
             ) : pesos?.neto === 0 ? (
               <p role="alert" className="mt-2 text-sm text-rose-800">
@@ -404,6 +419,9 @@ export function FormCompra({
             <p>
               {nombreProducto[producto]} · {kgPagables(pago.kilos)} netos × {formatCLP(precio)}/kg
             </p>
+            {pesajes.length > 1 && (
+              <p className="mt-1 text-sm">{pesajes.length} pesajes · {kg(peso)} brutos · {bandejas} bandejas</p>
+            )}
             <p className="mt-2 flex flex-wrap justify-between gap-2 font-bold">
               {inmediato ? "Total pagado" : "Total a pagar"} <span>{formatCLP(pago.montoTotal)}</span>
             </p>

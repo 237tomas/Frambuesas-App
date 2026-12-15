@@ -4,7 +4,7 @@ import { Producto } from "@/generated/prisma/enums";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { leerKilos } from "@/lib/pago";
+import { leerKilos, sumarPesajes } from "@/lib/pago";
 import { requireAdmin } from "@/lib/admin-auth";
 import { crearComprobanteParaCliente } from "@/lib/comprobante-service";
 
@@ -13,9 +13,9 @@ const crearCompraSchema = z.object({
   sabado: z.string(),
   opcionPago: z.enum(["SABADO", "EFECTIVO", "TRANSFERENCIA"]),
   clienteId: z.string().trim().min(1),
-  kilos: z.string().transform(leerKilos).pipe(z.number().positive()),
+  kilos: z.array(z.string().transform(leerKilos)).min(1),
   precioKilo: z.coerce.number().int().positive().max(2147483647),
-  bandejas: z.coerce.number().int().min(0).max(2147483647),
+  bandejas: z.array(z.string().transform(Number)),
   gramosBandeja: z.coerce.number().int().min(0).max(2147483647),
   modoPrecio: z.enum(["dia", "personalizado"]),
   observaciones: z
@@ -48,15 +48,15 @@ export async function crearCompra(formData: FormData) {
     sabado: formData.get("sabado"),
     opcionPago: formData.get("opcionPago"),
     clienteId: rawClienteId,
-    kilos: formData.get("kilos"),
-    bandejas: formData.get("bandejas"),
+    kilos: formData.getAll("kilos"),
+    bandejas: formData.getAll("bandejas"),
     gramosBandeja: formData.get("gramosBandeja"),
     modoPrecio: formData.get("modoPrecio"),
     precioKilo: formData.get("precioKilo"),
     observaciones: formData.get("observaciones") ?? "",
   });
 
-  if (!parsed.success) {
+  if (!parsed.success || parsed.data.kilos.length !== parsed.data.bandejas.length) {
     redirect(
       buildRedirectUrl({
         clienteId: rawClienteId,
@@ -65,7 +65,13 @@ export async function crearCompra(formData: FormData) {
     );
   }
 
-  const result = await crearComprobanteParaCliente(parsed.data);
+  const { kilos, bandejas, ...compra } = parsed.data;
+  const pesajes = kilos.map((peso, i) => ({ kilos: peso, bandejas: bandejas[i] }));
+  const totales = sumarPesajes(pesajes, compra.gramosBandeja);
+  if ("error" in totales) {
+    redirect(buildRedirectUrl({ clienteId: rawClienteId, error: "validacion" }));
+  }
+  const result = await crearComprobanteParaCliente({ ...compra, ...totales, pesajes });
 
   if (!result.ok && result.reason === "bandeja") return { gramos: result.gramos };
   if (!result.ok && result.reason === "precio") {

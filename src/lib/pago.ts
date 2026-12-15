@@ -4,6 +4,28 @@ export function leerKilos(valor: string): number {
   return Number(texto.replace(",", "."));
 }
 
+export type Pesaje = { kilos: number; bandejas: number };
+
+export function sumarPesajes(pesajes: Pesaje[], gramosBandeja: number) {
+  let gramosBrutos = 0;
+  let bandejas = 0;
+  for (const [indice, fila] of pesajes.entries()) {
+    const gramos = Math.round(fila.kilos * 1000);
+    const numero = indice + 1;
+    if (!Number.isSafeInteger(gramos) || gramos <= 0 || gramos / 1000 !== fila.kilos)
+      return { error: `Pesaje ${numero} · Ingresa kilos positivos con hasta 3 decimales.` };
+    if (!Number.isInteger(fila.bandejas) || fila.bandejas < 0)
+      return { error: `Pesaje ${numero} · Ingresa una cantidad entera de bandejas desde cero.` };
+    if (gramos <= fila.bandejas * gramosBandeja)
+      return { error: `Pesaje ${numero} · El peso bruto debe superar el de las bandejas.` };
+    gramosBrutos += gramos;
+    bandejas += fila.bandejas;
+  }
+  if (!pesajes.length || !Number.isSafeInteger(gramosBrutos) || bandejas > 2147483647)
+    return { error: "Revisa los totales de los pesajes." };
+  return { kilos: gramosBrutos / 1000, bandejas };
+}
+
 export function calcularPeso(bruto: number, bandejas: number, gramos: number) {
   const gramosBrutos = Math.round(bruto * 1000);
   const tara = bandejas * gramos;
