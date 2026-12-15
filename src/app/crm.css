@@ -161,7 +161,7 @@
 }
 .metrics {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
 }
 .metrics article {
@@ -172,6 +172,10 @@
 .metrics article:nth-child(2) {
   --color: #008368;
   --tint: #e0f7ef;
+}
+.metrics article:nth-child(3) {
+  --color: #2164ae;
+  --tint: #e6f2ff;
 }
 .metrics article:last-child {
   --color: #7254ce;
@@ -334,10 +338,14 @@
     padding-inline: 6px;
   }
 }
+.weekly-scroll {
+  overflow-x: auto;
+}
 .weekly ol {
+  min-width: 308px;
   display: flex;
   height: 146px;
-  margin: 26px 24px 48px;
+  margin: 32px 24px 64px;
   background: repeating-linear-gradient(
     to bottom,
     #eeeff3 0 1px,
@@ -475,6 +483,9 @@
   }
 }
 @media (max-width: 1199px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .metrics div svg {
     display: none;
   }
@@ -563,16 +574,6 @@
   }
   .metrics article > div {
     margin-top: 8px;
-  }
-  .metrics article:last-child {
-    grid-column: 1/-1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .metrics article:last-child div {
-    margin: 0;
   }
   .recent,
   .weekly {

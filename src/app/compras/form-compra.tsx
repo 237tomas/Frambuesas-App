@@ -2,7 +2,7 @@
 
 import { nombreProducto, productos } from "@/lib/productos";
 import type { Producto } from "@/generated/prisma/enums";
-import { calcularPago, calcularPeso, kg, leerKilos } from "@/lib/pago";
+import { calcularPago, calcularPeso, kg, kgPagables, leerKilos } from "@/lib/pago";
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { ClienteSearchField } from "@/app/comprobantes/cliente-search-field";
@@ -303,14 +303,19 @@ export function FormCompra({
                     ? "−" + kg((bandejas * gramos) / 1000)
                     : kg(0)}
               </dd>
-              <dt className="font-semibold">Peso neto</dt>
+              <dt className="font-semibold">Peso neto a pagar</dt>
               <dd className="font-semibold">
-                {pesos ? kg(pesos.neto / 1000) : "—"}
+                {pesos ? kgPagables(pesos.neto / 1000) : "—"}
               </dd>
               <dt>Producto</dt><dd>{nombreProducto[producto]}</dd>
               <dt>Precio por kilo</dt>
               <dd>{precioValido ? formatCLP(precio) : "—"}</dd>
             </dl>
+            {pesos && pesos.neto > 0 && (
+              <p className="mt-2 text-xs text-zinc-600">
+                El peso neto se trunca a un decimal después de descontar las bandejas.
+              </p>
+            )}
             {faltaPeso ? (
               <p className="mt-2 text-sm text-rose-800">
                 Falta el peso por bandeja.{" "}
@@ -325,6 +330,10 @@ export function FormCompra({
             ) : peso > 0 && gramos * bandejas >= Math.round(peso * 1000) ? (
               <p role="alert" className="mt-2 text-sm text-rose-800">
                 El peso de las bandejas debe ser menor que el peso bruto.
+              </p>
+            ) : pesos?.neto === 0 ? (
+              <p role="alert" className="mt-2 text-sm text-rose-800">
+                El peso neto debe ser de al menos 0,1 kg.
               </p>
             ) : pesoCambio && bandejas > 0 ? (
               <p role="alert" className="mt-2 text-sm text-rose-800">
@@ -393,7 +402,7 @@ export function FormCompra({
         {pago && precio && (
           <div className="my-4 rounded-xl bg-rose-50 p-4 text-rose-950">
             <p>
-              {nombreProducto[producto]} · {kg(pago.kilos)} netos × {formatCLP(precio)}/kg
+              {nombreProducto[producto]} · {kgPagables(pago.kilos)} netos × {formatCLP(precio)}/kg
             </p>
             <p className="mt-2 flex flex-wrap justify-between gap-2 font-bold">
               {inmediato ? "Total pagado" : "Total a pagar"} <span>{formatCLP(pago.montoTotal)}</span>

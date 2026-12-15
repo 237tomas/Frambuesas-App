@@ -7,7 +7,7 @@ export function leerKilos(valor: string): number {
 export function calcularPeso(bruto: number, bandejas: number, gramos: number) {
   const gramosBrutos = Math.round(bruto * 1000);
   const tara = bandejas * gramos;
-  const neto = gramosBrutos - tara;
+  const gramosNetos = gramosBrutos - tara;
   if (
     !Number.isSafeInteger(gramosBrutos) ||
     gramosBrutos / 1000 !== bruto ||
@@ -16,9 +16,11 @@ export function calcularPeso(bruto: number, bandejas: number, gramos: number) {
     bandejas > 2147483647 ||
     !Number.isInteger(gramos) ||
     (bandejas > 0 ? gramos <= 0 : gramos !== 0) ||
-    neto <= 0
+    gramosNetos <= 0
   )
     return null;
+  // Una décima de kilo son 100 g. Cortar después de descontar la tara.
+  const neto = Math.trunc(gramosNetos / 100) * 100;
   return { neto, tara };
 }
 
@@ -46,4 +48,8 @@ export function calcularPago(
 
 export function kg(value: number) {
   return value.toLocaleString("es-CL", { maximumFractionDigits: 3 }) + " kg";
+}
+
+export function kgPagables(value: number) {
+  return value.toLocaleString("es-CL", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " kg";
 }

@@ -1,7 +1,7 @@
 import type { Producto } from "@/generated/prisma/enums";
 import { nombreProducto } from "./productos";
 import { CHILE_TIME_ZONE } from "./timezone";
-import { kg } from "./pago";
+import { kg, kgPagables } from "./pago";
 import { formatCLP } from "./comprobante-ui";
 import { type datosPago, fechaPago, medios } from "./estado-pago";
 import PDFDocument from "pdfkit";
@@ -80,7 +80,7 @@ export function generarComprobantePdfBuffer(
     const margenInferior = 16;
     const inicio = 279 + altoTexto(input.clienteNombre, negrita, 16)
       + altoTexto(rut, normal, 13, { width: contenido, lineGap: 0 }) + 22;
-    const yEstado = inicio + 113 + altoTexto("Peso neto", negrita, 14, { width: contenido, lineGap: 0 }) + 18;
+    const yEstado = inicio + 113 + altoTexto("Peso neto truncado", negrita, 14, { width: contenido, lineGap: 0 }) + 18;
     let fin = yEstado + altoTexto(estado, negrita, 13);
     const yTituloNotas = fin + 20;
     const yNotas = yTituloNotas + altoTexto("OBSERVACIONES", negrita, 12, { width: contenido, lineGap: 0 }) + 6;
@@ -106,7 +106,7 @@ export function generarComprobantePdfBuffer(
       .text(input.registroPago.pagadoEn ? "Total pagado" : "Total a pagar", margen, 144, centro)
       .fontSize(34).text(formatCLP(input.montoTotal), margen, 165, centro);
     doc.font(normal).fontSize(14).fillColor(tinta)
-      .text(kg(input.kilos) + " × " + formatCLP(input.precioKilo) + "/kg", margen, 211, centro);
+      .text(kgPagables(input.kilos) + " × " + formatCLP(input.precioKilo) + "/kg", margen, 211, centro);
 
     doc.font(negrita).fontSize(12).fillColor(rojo).text("PRODUCTOR", margen, 259);
     doc.fontSize(16).fillColor(tinta).text(input.clienteNombre, margen, 279, texto);
@@ -125,7 +125,7 @@ export function generarComprobantePdfBuffer(
       : "0 bandejas");
     fila(inicio + 76, "Descuento por bandejas", kg(input.tara));
     doc.moveTo(margen, inicio + 100).lineTo(ancho - margen, inicio + 100).stroke("#DDDDE4");
-    fila(inicio + 113, "Peso neto", kg(input.kilos), true);
+    fila(inicio + 113, "Peso neto truncado", kgPagables(input.kilos), true);
 
     doc.font(negrita).fontSize(13).fillColor(rojo).text(estado, margen, yEstado, texto);
 

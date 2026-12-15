@@ -6,6 +6,7 @@ import {
   ArrowRight,
   CalendarDays,
   FileText,
+  Layers,
   ShoppingBag,
   Wallet,
   Weight,
@@ -37,6 +38,10 @@ async function loadPanel(now: Date) {
     date: new Date(Date.UTC(year, month - 1, day - 6 + i, 12)),
     count: 0,
     kg: 0,
+    bandejas: 0,
+    porFruta: Object.fromEntries(
+      productos.map((producto) => [producto, { kg: 0, bandejas: 0 }]),
+    ),
     total: 0,
   }));
   const [rows, latest] = await Promise.all([
@@ -48,7 +53,9 @@ async function loadPanel(now: Date) {
           lte: now,
         },
       },
-      select: { createdAt: true, kilos: true, montoTotal: true },
+      select: {
+        createdAt: true, producto: true, kilos: true, bandejas: true, montoTotal: true,
+      },
     }),
     prisma.comprobante.findMany({
       where: { anuladoEn: null },
@@ -71,7 +78,11 @@ async function loadPanel(now: Date) {
     if (!bucket) continue;
     bucket.count++;
     bucket.kg += row.kilos;
+    bucket.bandejas += row.bandejas;
     bucket.total += row.montoTotal;
+    const fruta = bucket.porFruta[row.producto];
+    fruta.kg += row.kilos;
+    fruta.bandejas += row.bandejas;
   }
   return { week, latest };
 }
@@ -115,7 +126,7 @@ export default async function Home() {
     prisma.precioDia.findMany(),
   ]);
   const today = week[6];
-  const peak = Math.max(...week.map((d) => d.kg)) || 1;
+
   const metrics = [
     { label: "Compras", value: today.count, key: "count", Icon: ShoppingBag },
     {
@@ -123,6 +134,12 @@ export default async function Home() {
       value: kilos.format(today.kg) + " kg",
       key: "kg",
       Icon: Weight,
+    },
+    {
+      label: "Bandejas",
+      value: today.bandejas.toLocaleString("es-CL"),
+      key: "bandejas",
+      Icon: Layers,
     },
     {
       label: "Egresos",
@@ -247,24 +264,65 @@ export default async function Home() {
           </table>
         )}
       </section>
-      <section className="surface weekly">
-        <header>
-          <h2>Kilos comprados</h2>
-          <span>Últimos 7 días</span>
-        </header>
-        <ol>
-          {week.map(({ date, kg }, i) => (
+      <GraficoSemanal titulo="Todas las frutas" dias={week} />
+      <div className="grid gap-x-5 lg:grid-cols-2">
+        {productos.map((producto) => (
+          <GraficoSemanal
+            key={producto}
+            titulo={nombreProducto[producto]}
+            dias={week.map((dia) => ({ date: dia.date, ...dia.porFruta[producto] }))}
+          />
+        ))}
+      </div>
+    </main>
+  );
+}
+
+type DiaCompra = { date: Date; kg: number; bandejas: number };
+
+function GraficoSemanal({ titulo, dias }: { titulo: string; dias: DiaCompra[] }) {
+  const peak = Math.max(...dias.map((dia) => dia.kg)) || 1;
+  const hoy = dias[dias.length - 1];
+  const totalBandejas = dias.reduce((total, dia) => total + dia.bandejas, 0);
+  const totalKilos = dias.reduce((total, dia) => total + dia.kg, 0);
+  return (
+    <section className="surface weekly min-w-0" aria-label={titulo}>
+      <header>
+        <h2>{titulo} · kg</h2>
+        <span>Últimos 7 días</span>
+      </header>
+      <dl className="grid grid-cols-2 gap-2 px-4 text-sm tabular-nums sm:px-6">
+        <div>
+          <dt className="text-zinc-500">Hoy</dt>
+          <dd className="font-semibold">{kilos.format(hoy.kg)} kg · {bandejasTexto(hoy.bandejas)}</dd>
+        </div>
+        <div>
+          <dt className="text-zinc-500">Total 7 días</dt>
+          <dd className="font-semibold">{kilos.format(totalKilos)} kg · {bandejasTexto(totalBandejas)}</dd>
+        </div>
+      </dl>
+      <div className="weekly-scroll">
+        <ol aria-label="Kilos comprados por día">
+          {dias.map(({ date, kg, bandejas }, i) => (
             <li key={date.toISOString()}>
               <div style={{ height: `${(kg / peak) * 100}%` }}>
                 <span>{kilos.format(kg)}</span>
               </div>
               <small>
-                {i === 6 ? "Hoy" : dayLabel.format(date).replace(".", "")}
+                {i === dias.length - 1 ? "Hoy" : dayLabel.format(date)}
+                <strong className="mt-1 flex items-center justify-center gap-1" aria-label={bandejasTexto(bandejas)}>
+                  <Layers size={12} aria-hidden="true" />
+                  {bandejas.toLocaleString("es-CL")}
+                </strong>
               </small>
             </li>
           ))}
         </ol>
-      </section>
-    </main>
+      </div>
+    </section>
   );
+}
+
+function bandejasTexto(cantidad: number) {
+  return cantidad.toLocaleString("es-CL") + (cantidad === 1 ? " bandeja" : " bandejas");
 }
