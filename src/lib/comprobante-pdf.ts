@@ -88,7 +88,7 @@ export function generarComprobantePdfBuffer(
       : "";
     const yDetalle = inicio + 22;
     const resumen = detalle ? yDetalle + altoTexto(detalle, normal, 12) - 10 : inicio;
-    const yEstado = resumen + 113 + altoTexto("Peso neto truncado", negrita, 14, { width: contenido, lineGap: 0 }) + 18;
+    const yEstado = resumen + 113 + altoTexto("Peso neto", negrita, 14, { width: contenido, lineGap: 0 }) + 18;
     let fin = yEstado + altoTexto(estado, negrita, 13);
     const yTituloNotas = fin + 20;
     const yNotas = yTituloNotas + altoTexto("OBSERVACIONES", negrita, 12, { width: contenido, lineGap: 0 }) + 6;
@@ -134,7 +134,7 @@ export function generarComprobantePdfBuffer(
       : "0 bandejas");
     fila(resumen + 76, "Descuento por bandejas", kg(input.tara));
     doc.moveTo(margen, resumen + 100).lineTo(ancho - margen, resumen + 100).stroke("#DDDDE4");
-    fila(resumen + 113, "Peso neto truncado", kgPagables(input.kilos), true);
+    fila(resumen + 113, "Peso neto", kgPagables(input.kilos), true);
 
     doc.font(negrita).fontSize(13).fillColor(rojo).text(estado, margen, yEstado, texto);
 
