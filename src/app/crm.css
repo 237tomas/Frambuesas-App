@@ -161,11 +161,11 @@
 }
 .metrics {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
 }
 .metrics article {
-  padding: 20px 22px;
+  padding: 18px 14px;
   --color: #d6154d;
   --tint: #ffedf3;
 }
@@ -178,11 +178,16 @@
   --tint: #e6f2ff;
 }
 .metrics article:last-child {
+  --color: #15803d;
+  --tint: #dcfce7;
+}
+.metrics article:nth-child(4) {
   --color: #7254ce;
   --tint: #f0ebff;
 }
 .metrics h2 {
   display: flex;
+  min-height: 36px;
   align-items: center;
   gap: 10px;
   font-weight: 550;
@@ -198,16 +203,21 @@
   height: 36px;
 }
 .metrics article > div {
+  flex-wrap: nowrap;
   margin-top: 14px;
   gap: 0;
 }
 .metrics strong {
-  font-size: clamp(22px, 2.2vw, 34px);
+  flex: none;
+  max-width: 100%;
+  font-size: clamp(21px, 1.85vw, 29px);
   line-height: 1.25;
   letter-spacing: -0.04em;
   overflow-wrap: anywhere;
 }
 .metrics div svg {
+  min-width: 0;
+  padding-left: 6px;
   color: var(--color);
   max-width: 36%;
   margin-left: auto;
@@ -491,6 +501,9 @@
   .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .metrics article:last-child {
+    grid-column: 1 / -1;
+  }
   .metrics div svg {
     display: none;
   }
@@ -569,6 +582,7 @@
     padding: 12px;
   }
   .metrics h2 {
+    min-height: 26px;
     font-size: 12px;
     gap: 6px;
   }

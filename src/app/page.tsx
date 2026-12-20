@@ -1,3 +1,5 @@
+import { ingresoVenta } from "@/lib/ganancias";
+import { isoDia, sumarDias } from "@/lib/semana-pagos";
 import { diaChile } from "@/lib/estado-pago";
 import { EstadoPago } from "@/app/estado-pago";
 import { nombreProducto, productos } from "@/lib/productos";
@@ -9,6 +11,7 @@ import {
   FileText,
   Layers,
   ShoppingBag,
+  TrendingUp,
   Wallet,
   Weight,
 } from "lucide-react";
@@ -96,9 +99,10 @@ function resultadoFruta(ganancia: number | null) {
 }
 
 function Trend({ values }: { values: number[] }) {
-  const peak = Math.max(...values, 1);
+  const low = Math.min(...values, 0);
+  const range = Math.max(Math.max(...values, 0) - low, 1);
   const points = values
-    .map((value, i) => [i * 16, 34 - (30 * value) / peak].join(","))
+    .map((value, i) => [i * 16, 34 - (30 * (value - low)) / range].join(","))
     .join(" ");
   return (
     <svg width="96" height="38" aria-hidden="true" viewBox="0 0 96 38">
@@ -133,20 +137,28 @@ export default async function Home() {
     loadPanel(now),
     prisma.pesoBandeja.findUnique({ where: { id: 1 } }),
     prisma.precioDia.findMany(),
-    prisma.precioVenta.findMany({ where: { fecha } }),
+    prisma.precioVenta.findMany({
+      where: { fecha: { gte: sumarDias(fecha, -6), lte: fecha } },
+    }),
   ]);
   const today = week[6];
 
-  const ganancias = productos.map((producto) => {
-    const { kg, costo } = today.porFruta[producto];
-    const precio = ventas.find((venta) => venta.producto === producto)?.precioKilo ?? null;
-    const gramos = Math.round(kg * 1000);
-    const ingreso = precio === null ? null : Math.round(gramos * precio / 1000);
-    const ganancia = ingreso === null ? null : ingreso - costo;
-    return { producto, kg, precio, ganancia };
+  const semana = week.map((dia) => {
+    const preciosDia = ventas.filter((venta) => isoDia(venta.fecha) === isoDia(dia.date));
+    const ganancias = productos.map((producto) => {
+      const { kg, costo } = dia.porFruta[producto];
+      const precio = preciosDia.find((venta) => venta.producto === producto)?.precioKilo ?? null;
+      const ingreso = ingresoVenta(kg, precio);
+      const ganancia = ingreso === null ? null : ingreso - costo;
+      return { producto, kg, precio, ganancia };
+    });
+    const faltantes = ganancias.filter((f) => f.kg > 0 && f.precio === null);
+    const total = faltantes.length ? null : ganancias.reduce((suma, f) => suma + (f.ganancia ?? 0), 0);
+    return { ganancias, faltantes, total };
   });
-  const faltantes = ganancias.filter((f) => f.kg > 0 && f.precio === null);
-  const totalGanancia = ganancias.reduce((suma, f) => suma + (f.ganancia ?? 0), 0);
+  const { ganancias, faltantes, total } = semana[6];
+  const gananciaHoy = total === null ? "Pendiente" : formatCLP(total);
+  const tendencia = semana.map((dia) => dia.total);
 
   const metrics = [
     { label: "Compras", value: today.count, key: "count", Icon: ShoppingBag },
@@ -167,6 +179,12 @@ export default async function Home() {
       value: formatCLP(today.total),
       key: "total",
       Icon: Wallet,
+    },
+    {
+      label: "Ganancia bruta",
+      value: gananciaHoy,
+      key: "ganancia",
+      Icon: TrendingUp,
     },
   ] as const;
   return (
@@ -208,7 +226,11 @@ export default async function Home() {
             </h2>
             <div>
               <strong>{value}</strong>
-              <Trend values={week.map((d) => d[key])} />
+              {key === "ganancia" ? (
+                tendencia.every((n) => n !== null) && <Trend values={tendencia} />
+              ) : (
+                <Trend values={week.map((d) => d[key])} />
+              )}
             </div>
           </article>
         ))}
@@ -217,7 +239,7 @@ export default async function Home() {
         <header className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="ganancias" className="text-lg font-bold">Ganancia bruta estimada de hoy</h2>
           <strong aria-live="polite" className="text-xl tabular-nums">
-            {faltantes.length ? "Pendiente" : formatCLP(totalGanancia)}
+            {gananciaHoy}
           </strong>
         </header>
         <p className="mt-1 mb-3 text-sm text-zinc-600">

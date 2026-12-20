@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { fechaCaja } from "@/lib/ganancias";
 import { diaChile } from "@/lib/estado-pago";
 import { requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
@@ -83,12 +84,24 @@ export async function guardarVenta(form: FormData) {
     revalidatePath("/");
     return "Cambió el día. Revisa la fecha antes de guardar.";
   }
+  return escribirVenta(form, fecha);
+}
+
+export async function guardarVentaCaja(form: FormData) {
+  await requireAdmin();
+  const fecha = fechaCaja(form.get("dia"), diaChile(new Date()));
+  if (!fecha) return "Elige una fecha válida hasta hoy.";
+  return escribirVenta(form, fecha);
+}
+
+async function escribirVenta(form: FormData, fecha: Date) {
   const producto = z.enum(Producto).safeParse(form.get("producto"));
   const precio = z.coerce.number().int().positive().max(2147483647).safeParse(form.get("venta"));
   if (!producto.success || !precio.success) return "Revisa la fruta y el precio de venta por kilo.";
 
   const clave = { fecha, producto: producto.data };
   const anterior = Number(form.get("anterior"));
+  if (!Number.isInteger(anterior) || anterior < 0 || anterior > 2147483647) return "Revisa el precio anterior.";
   try {
     const resultado = anterior
       ? await prisma.precioVenta.updateMany({
@@ -100,6 +113,7 @@ export async function guardarVenta(form: FormData) {
           skipDuplicates: true,
         });
     if (!resultado.count) {
+      revalidatePath("/flujo-caja");
       revalidatePath("/");
       return "El precio de venta cambió. Revisa el valor actualizado.";
     }
@@ -107,5 +121,6 @@ export async function guardarVenta(form: FormData) {
     return "No se pudo guardar el precio de venta. Inténtalo otra vez.";
   }
   revalidatePath("/");
+  revalidatePath("/flujo-caja");
   return null;
 }

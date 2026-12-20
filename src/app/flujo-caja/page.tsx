@@ -1,3 +1,8 @@
+import Link from "next/link";
+import { diaChile } from "@/lib/estado-pago";
+import { isoDia } from "@/lib/semana-pagos";
+import { agruparCompras, diasPeriodo, fechaCaja } from "@/lib/ganancias";
+import { PanelGanancias } from "./panel";
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
@@ -6,42 +11,19 @@ import { CHILE_TIME_ZONE, getChileDateParts } from "@/lib/timezone";
 
 export const metadata: Metadata = {
   title: "Flujo de caja",
-  description: "Resumen mensual de egresos por compras",
+  description: "Ganancias por fruta y egresos por compras",
 };
 
 export const dynamic = "force-dynamic";
 
-const MONTH_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/;
-
 type FlujoCajaPageProps = {
-  searchParams: Promise<{ month?: string }>;
+  searchParams: Promise<{
+    month?: string;
+    dia?: string;
+    vista?: string;
+    editar?: string;
+  }>;
 };
-
-type Month = {
-  year: number;
-  month: number;
-  value: string;
-};
-
-function getCurrentMonth(): Month {
-  const { year, month } = getChileDateParts(new Date());
-  return {
-    year,
-    month,
-    value: `${year}-${String(month).padStart(2, "0")}`,
-  };
-}
-
-function parseMonth(value: string | undefined): Month {
-  const match = value?.match(MONTH_PATTERN);
-  if (!match) return getCurrentMonth();
-
-  return {
-    year: Number(match[1]),
-    month: Number(match[2]),
-    value: value as string,
-  };
-}
 
 function formatKilos(value: number): string {
   return `${new Intl.NumberFormat("es-CL", {
@@ -62,54 +44,93 @@ function getDaysInMonth(year: number, month: number): number {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
-export default async function FlujoCajaPage({ searchParams }: FlujoCajaPageProps) {
+export default async function FlujoCajaPage({
+  searchParams,
+}: FlujoCajaPageProps) {
   await requireAdmin();
 
-  const { month: requestedMonth } = await searchParams;
-  const selectedMonth = parseMonth(requestedMonth);
-  const { year, month, value: monthValue } = selectedMonth;
-
-  // La ventana agrega un margen para incluir el mes completo aunque la base de datos
-  // guarde las fechas en UTC; el agrupamiento final siempre usa horario de Chile.
-  const queryStart = new Date(Date.UTC(year, month - 1, 1) - 18 * 60 * 60 * 1000);
-  const queryEnd = new Date(Date.UTC(year, month, 1) + 18 * 60 * 60 * 1000);
-  const comprobantes = await prisma.comprobante.findMany({
-    where: {
-      anuladoEn: null,
-      createdAt: {
-        gte: queryStart,
-        lt: queryEnd,
+  const params = await searchParams;
+  const hoy = diaChile(new Date());
+  const mesPedido =
+    typeof params.month === "string"
+      ? fechaCaja(params.month + "-01", hoy)
+      : null;
+  const fecha =
+    fechaCaja(params.dia, hoy) ??
+    (mesPedido && isoDia(mesPedido).slice(0, 7) !== isoDia(hoy).slice(0, 7)
+      ? mesPedido
+      : hoy);
+  const vista =
+    params.vista === "semana" || params.vista === "mes"
+      ? params.vista
+      : mesPedido && !params.dia
+        ? "mes"
+        : "dia";
+  const dias = diasPeriodo(fecha, vista, hoy);
+  const year = fecha.getUTCFullYear(),
+    month = fecha.getUTCMonth() + 1,
+    monthValue = isoDia(fecha).slice(0, 7);
+  // El detalle mensual y la semana seleccionada pueden cruzar el límite de mes.
+  const inicio = Math.min(Date.UTC(year, month - 1, 1), Date.parse(dias[0]));
+  const fin = Math.max(
+    Date.UTC(year, month, 1),
+    Date.parse(dias[dias.length - 1]) + 86400000,
+  );
+  const [comprobantes, ventas] = await Promise.all([
+    prisma.comprobante.findMany({
+      where: {
+        anuladoEn: null,
+        createdAt: { gte: new Date(inicio), lt: new Date(fin + 86400000) },
       },
-    },
-    select: {
-      createdAt: true,
-      kilos: true,
-      montoTotal: true,
-    },
-  });
+      select: {
+        createdAt: true,
+        producto: true,
+        kilos: true,
+        montoTotal: true,
+      },
+    }),
+    prisma.precioVenta.findMany({
+      where: {
+        fecha: { gte: new Date(dias[0]), lte: new Date(dias[dias.length - 1]) },
+      },
+    }),
+  ]);
+  const lotes = agruparCompras(comprobantes, ventas).filter((lote) =>
+    dias.includes(lote.dia),
+  );
 
-  const totalsByDay = new Map<number, { count: number; kilos: number; total: number }>();
+  const totalsByDay = new Map<
+    number,
+    { count: number; kilos: number; total: number }
+  >();
   for (const comprobante of comprobantes) {
     const date = getChileDateParts(comprobante.createdAt);
     if (date.year !== year || date.month !== month) continue;
 
-    const current = totalsByDay.get(date.day) ?? { count: 0, kilos: 0, total: 0 };
+    const current = totalsByDay.get(date.day) ?? {
+      count: 0,
+      kilos: 0,
+      total: 0,
+    };
     current.count += 1;
     current.kilos += comprobante.kilos;
     current.total += comprobante.montoTotal;
     totalsByDay.set(date.day, current);
   }
 
-  const dailyRows = Array.from({ length: getDaysInMonth(year, month) }, (_, index) => {
-    const day = index + 1;
-    const totals = totalsByDay.get(day) ?? { count: 0, kilos: 0, total: 0 };
+  const dailyRows = Array.from(
+    { length: getDaysInMonth(year, month) },
+    (_, index) => {
+      const day = index + 1;
+      const totals = totalsByDay.get(day) ?? { count: 0, kilos: 0, total: 0 };
 
-    return {
-      day,
-      label: formatDayLabel(year, month, day),
-      ...totals,
-    };
-  });
+      return {
+        day,
+        label: formatDayLabel(year, month, day),
+        ...totals,
+      };
+    },
+  );
   const monthlyTotal = dailyRows.reduce((total, row) => total + row.total, 0);
   const totalPurchases = dailyRows.reduce((total, row) => total + row.count, 0);
 
@@ -119,41 +140,37 @@ export default async function FlujoCajaPage({ searchParams }: FlujoCajaPageProps
         <header className="page-heading">
           <div>
             <h1>Flujo de caja</h1>
-            <p>Este resumen muestra los egresos registrados por compras. No incluye ingresos
-              ni gastos manuales.</p>
           </div>
         </header>
-
-        <form className="mb-6 flex flex-wrap items-end gap-3 surface p-5">
-          <div className="grid gap-2">
-            <label htmlFor="month" className="text-sm font-semibold text-zinc-800">
-              Mes
-            </label>
-            <input
-              id="month"
-              name="month"
-              type="month"
-              defaultValue={monthValue}
-              className="h-11 rounded-2xl border border-zinc-300 bg-white px-4 text-sm text-zinc-900 outline-none transition focus:border-zinc-500 focus:ring-4 focus:ring-zinc-100"
-            />
-          </div>
-          <button
-            type="submit"
-            className="inline-flex h-11 items-center justify-center rounded-full bg-rose-600 px-6 text-sm font-semibold text-white transition hover:bg-rose-700"
-          >
-            Ver mes
-          </button>
-        </form>
-
+        <PanelGanancias
+          fecha={isoDia(fecha)}
+          hoy={isoDia(hoy)}
+          vista={vista}
+          dias={dias}
+          lotes={lotes}
+          editar={params.editar}
+        />
+        <h2 className="mt-8 mb-4 text-lg font-bold">
+          Compras de{" "}
+          {fecha.toLocaleDateString("es-CL", {
+            month: "long",
+            year: "numeric",
+            timeZone: "UTC",
+          })}
+        </h2>
         <section className="grid gap-4 sm:grid-cols-2">
           <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5">
-            <p className="text-sm font-semibold text-rose-800">Egresos por compras</p>
+            <p className="text-sm font-semibold text-rose-800">
+              Egresos por compras
+            </p>
             <p className="mt-2 text-3xl font-bold tracking-tight text-rose-950">
               {formatCLP(monthlyTotal)}
             </p>
           </div>
           <div className="surface p-5">
-            <p className="text-sm font-semibold text-zinc-700">Compras registradas</p>
+            <p className="text-sm font-semibold text-zinc-700">
+              Compras registradas
+            </p>
             <p className="mt-2 text-3xl font-bold tracking-tight text-zinc-900">
               {totalPurchases}
             </p>
@@ -168,7 +185,9 @@ export default async function FlujoCajaPage({ searchParams }: FlujoCajaPageProps
 
         <section className="mt-6 overflow-hidden rounded-2xl border border-zinc-200">
           <div className="border-b border-zinc-200 bg-white px-5 py-4">
-            <h2 className="text-lg font-bold tracking-tight text-zinc-900">Detalle diario</h2>
+            <h2 className="text-lg font-bold tracking-tight text-zinc-900">
+              Detalle diario
+            </h2>
             <p className="mt-1 text-sm text-zinc-600">
               Montos agrupados según la fecha de Chile.
             </p>
@@ -195,10 +214,24 @@ export default async function FlujoCajaPage({ searchParams }: FlujoCajaPageProps
                 {dailyRows.map((row) => (
                   <tr key={row.day}>
                     <td className="px-5 py-3 text-sm font-medium capitalize text-zinc-800">
-                      <span className="hidden sm:inline">{row.label}</span>
-                      <span className="sm:hidden">{row.day}</span>
+                      {row.count ? (
+                        <Link
+                          prefetch={false}
+                          className="text-rose-700 underline"
+                          href={`?dia=${monthValue}-${String(row.day).padStart(2, "0")}`}
+                        >
+                          {row.label}
+                        </Link>
+                      ) : (
+                        <>
+                          <span className="hidden sm:inline">{row.label}</span>
+                          <span className="sm:hidden">{row.day}</span>
+                        </>
+                      )}
                     </td>
-                    <td className="px-5 py-3 text-right text-sm text-zinc-600">{row.count}</td>
+                    <td className="px-5 py-3 text-right text-sm text-zinc-600">
+                      {row.count}
+                    </td>
                     <td className="px-5 py-3 text-right text-sm text-zinc-600">
                       {formatKilos(row.kilos)}
                     </td>
