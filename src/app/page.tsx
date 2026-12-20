@@ -1,3 +1,4 @@
+import { diaChile } from "@/lib/estado-pago";
 import { EstadoPago } from "@/app/estado-pago";
 import { nombreProducto, productos } from "@/lib/productos";
 import { AjusteCompra } from "./precio-dia";
@@ -40,7 +41,7 @@ async function loadPanel(now: Date) {
     kg: 0,
     bandejas: 0,
     porFruta: Object.fromEntries(
-      productos.map((producto) => [producto, { kg: 0, bandejas: 0 }]),
+      productos.map((producto) => [producto, { kg: 0, bandejas: 0, costo: 0 }]),
     ),
     total: 0,
   }));
@@ -81,10 +82,17 @@ async function loadPanel(now: Date) {
     bucket.bandejas += row.bandejas;
     bucket.total += row.montoTotal;
     const fruta = bucket.porFruta[row.producto];
+    fruta.costo += row.montoTotal;
     fruta.kg += row.kilos;
     fruta.bandejas += row.bandejas;
   }
   return { week, latest };
+}
+
+function resultadoFruta(ganancia: number | null) {
+  if (ganancia === null) return "Ganancia pendiente";
+  if (ganancia < 0) return "Pérdida " + formatCLP(-ganancia);
+  return "Ganancia " + formatCLP(ganancia);
 }
 
 function Trend({ values }: { values: number[] }) {
@@ -120,12 +128,25 @@ export default async function Home() {
         <p>Configura DATABASE_URL para consultar las compras.</p>
       </main>
     );
-  const [{ week, latest }, bandeja, precios] = await Promise.all([
+  const fecha = diaChile(now);
+  const [{ week, latest }, bandeja, precios, ventas] = await Promise.all([
     loadPanel(now),
     prisma.pesoBandeja.findUnique({ where: { id: 1 } }),
     prisma.precioDia.findMany(),
+    prisma.precioVenta.findMany({ where: { fecha } }),
   ]);
   const today = week[6];
+
+  const ganancias = productos.map((producto) => {
+    const { kg, costo } = today.porFruta[producto];
+    const precio = ventas.find((venta) => venta.producto === producto)?.precioKilo ?? null;
+    const gramos = Math.round(kg * 1000);
+    const ingreso = precio === null ? null : Math.round(gramos * precio / 1000);
+    const ganancia = ingreso === null ? null : ingreso - costo;
+    return { producto, kg, precio, ganancia };
+  });
+  const faltantes = ganancias.filter((f) => f.kg > 0 && f.precio === null);
+  const totalGanancia = ganancias.reduce((suma, f) => suma + (f.ganancia ?? 0), 0);
 
   const metrics = [
     { label: "Compras", value: today.count, key: "count", Icon: ShoppingBag },
@@ -161,7 +182,7 @@ export default async function Home() {
         </div>
       </header>
       <section id="precio-dia" className="mb-4">
-        <h2 className="mb-3 text-lg font-bold">Precios del día</h2>
+        <h2 className="mb-3 text-lg font-bold">Precios de compra</h2>
         <div className="grid gap-3 lg:grid-cols-2">
           {productos.map((producto) => {
             const precio = precios.find((p) => p.producto === producto);
@@ -191,6 +212,29 @@ export default async function Home() {
             </div>
           </article>
         ))}
+      </section>
+      <section className="mt-6" aria-labelledby="ganancias">
+        <header className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="ganancias" className="text-lg font-bold">Ganancia bruta estimada de hoy</h2>
+          <strong aria-live="polite" className="text-xl tabular-nums">
+            {faltantes.length ? "Pendiente" : formatCLP(totalGanancia)}
+          </strong>
+        </header>
+        <p className="mt-1 mb-3 text-sm text-zinc-600">
+          Fija el precio de venta por kg de cada fruta. La estimación supone que vendes todos los kilos netos de hoy y descuenta el costo de compra.
+        </p>
+        {faltantes.length > 0 && (
+          <p className="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-amber-900">
+            Precio de venta pendiente para {faltantes.map((f) => nombreProducto[f.producto]).join(", ")}.
+          </p>
+        )}
+        <div className="grid gap-3 lg:grid-cols-2">
+          {ganancias.map(({ producto, kg, precio, ganancia }) => (
+            <AjusteCompra key={producto} tipo="venta" producto={producto}
+              dia={fecha.toISOString()} valor={precio}
+              resumen={kg === 0 ? "Sin compras hoy" : kilos.format(kg) + " kg · " + resultadoFruta(ganancia)} />
+          ))}
+        </div>
       </section>
       <section className="surface recent">
         <header>

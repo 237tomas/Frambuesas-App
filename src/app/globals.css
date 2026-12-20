@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light dark;
+  --panel: #fff;
   --background: #ffffff;
   --foreground: #171717;
 }
@@ -26,8 +28,44 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #101219;
+    --foreground: #f3f4fa;
+    --panel: #1b1f29;
+    --color-zinc-50: #161922;
+    --color-zinc-100: #292e3b;
+    --color-zinc-200: #373e4d;
+    --color-zinc-300: #596173;
+    --color-rose-50: #391d2b;
+    --color-rose-100: #512536;
+    --color-rose-200: #80364e;
+    --color-rose-300: #ad4e70;
+    --color-emerald-50: #102f2a;
+    --color-emerald-100: #154339;
+    --color-emerald-200: #286354;
+    --color-emerald-300: #347765;
+    --color-amber-50: #392b14;
+    --color-amber-200: #765525;
+    --color-red-50: #3d2027;
+    --color-red-200: #753642;
+    --color-red-300: #9b4854;
+    --color-sky-50: #162e45;
+    --color-chat-sugerencia: #494e60;
+  }
+
+  a.text-zinc-700[aria-current="page"].border { color: white; }
+  .text-zinc-700[aria-pressed="true"] { color: #ff94b5; }
+  .bg-white { background-color: var(--panel); }
+  .via-white { --tw-gradient-via: var(--panel); }
+  .text-zinc-400, .text-zinc-500 { color: #adb5c6; }
+  .text-zinc-600, .text-zinc-700 { color: #cad1df; }
+  .text-zinc-800, .text-zinc-900 { color: var(--foreground); }
+  .text-rose-600, .text-rose-700, .text-rose-800, .text-rose-950 { color: #ff94b5; }
+  .text-emerald-700, .text-emerald-800 { color: #75e5bd; }
+  .text-amber-900, .text-amber-950 { color: #ffda91; }
+  .text-red-700, .text-red-800, .text-red-900 { color: #ffa6a6; }
+  .text-sky-800 { color: #92d6ff; }
+  .bg-zinc-900 {
+    background-color: #464f63;
   }
 }
 

@@ -388,7 +388,8 @@ export const ModelName = {
   MensajeChat: 'MensajeChat',
   Comprobante: 'Comprobante',
   PrecioDia: 'PrecioDia',
-  PesoBandeja: 'PesoBandeja'
+  PesoBandeja: 'PesoBandeja',
+  PrecioVenta: 'PrecioVenta'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -404,7 +405,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "cliente" | "mensajeChat" | "comprobante" | "precioDia" | "pesoBandeja"
+    modelProps: "cliente" | "mensajeChat" | "comprobante" | "precioDia" | "pesoBandeja" | "precioVenta"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -778,6 +779,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PrecioVenta: {
+      payload: Prisma.$PrecioVentaPayload<ExtArgs>
+      fields: Prisma.PrecioVentaFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PrecioVentaFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrecioVentaPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PrecioVentaFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrecioVentaPayload>
+        }
+        findFirst: {
+          args: Prisma.PrecioVentaFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrecioVentaPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PrecioVentaFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrecioVentaPayload>
+        }
+        findMany: {
+          args: Prisma.PrecioVentaFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrecioVentaPayload>[]
+        }
+        create: {
+          args: Prisma.PrecioVentaCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrecioVentaPayload>
+        }
+        createMany: {
+          args: Prisma.PrecioVentaCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PrecioVentaCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrecioVentaPayload>[]
+        }
+        delete: {
+          args: Prisma.PrecioVentaDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrecioVentaPayload>
+        }
+        update: {
+          args: Prisma.PrecioVentaUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrecioVentaPayload>
+        }
+        deleteMany: {
+          args: Prisma.PrecioVentaDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PrecioVentaUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PrecioVentaUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrecioVentaPayload>[]
+        }
+        upsert: {
+          args: Prisma.PrecioVentaUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrecioVentaPayload>
+        }
+        aggregate: {
+          args: Prisma.PrecioVentaAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePrecioVenta>
+        }
+        groupBy: {
+          args: Prisma.PrecioVentaGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PrecioVentaGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PrecioVentaCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PrecioVentaCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -886,6 +961,15 @@ export const PesoBandejaScalarFieldEnum = {
 export type PesoBandejaScalarFieldEnum = (typeof PesoBandejaScalarFieldEnum)[keyof typeof PesoBandejaScalarFieldEnum]
 
 
+export const PrecioVentaScalarFieldEnum = {
+  fecha: 'fecha',
+  producto: 'producto',
+  precioKilo: 'precioKilo'
+} as const
+
+export type PrecioVentaScalarFieldEnum = (typeof PrecioVentaScalarFieldEnum)[keyof typeof PrecioVentaScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -962,42 +1046,42 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
  * Reference to a field of type 'DateTime[]'
  */
 export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
-
+    
 
 
 /**
  * Reference to a field of type 'Producto'
  */
 export type EnumProductoFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Producto'>
-
+    
 
 
 /**
  * Reference to a field of type 'Producto[]'
  */
 export type ListEnumProductoFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Producto[]'>
-
+    
 
 
 /**
  * Reference to a field of type 'ModalidadPago'
  */
 export type EnumModalidadPagoFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ModalidadPago'>
-
+    
 
 
 /**
  * Reference to a field of type 'ModalidadPago[]'
  */
 export type ListEnumModalidadPagoFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ModalidadPago[]'>
-
+    
 
 
 /**
  * Reference to a field of type 'MetodoPago'
  */
 export type EnumMetodoPagoFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MetodoPago'>
-
+    
 
 
 /**
@@ -1120,6 +1204,7 @@ export type GlobalOmitConfig = {
   comprobante?: Prisma.ComprobanteOmit
   precioDia?: Prisma.PrecioDiaOmit
   pesoBandeja?: Prisma.PesoBandejaOmit
+  precioVenta?: Prisma.PrecioVentaOmit
 }
 
 /* Types for Logging */

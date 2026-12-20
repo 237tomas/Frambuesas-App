@@ -1,3 +1,4 @@
+import { Banknote } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-auth";
@@ -50,15 +51,21 @@ export default async function ClientesPage({ searchParams }: ClientesPageProps) 
             <h1>Clientes</h1>
             <p>Revisa y gestiona tus clientes registrados.</p>
           </div>
-          <Link href="/clientes/pagos" className="font-semibold text-rose-700 lg:hidden">
-            Pagos a clientes
-          </Link>
-          <Link
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/clientes/pagos"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-700 px-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800"
+            >
+              <Banknote size={18} aria-hidden="true" />
+              Pagos a clientes
+            </Link>
+            <Link
               href="/clientes/nuevo"
-              className="inline-flex h-10 items-center rounded-full bg-rose-600 px-4 text-sm font-semibold text-white transition hover:bg-rose-700"
+              className="inline-flex min-h-11 items-center rounded-xl bg-rose-600 px-3 text-sm font-semibold text-white transition hover:bg-rose-700"
             >
               Nuevo cliente
             </Link>
+          </div>
         </header>
 
         {message ? (
