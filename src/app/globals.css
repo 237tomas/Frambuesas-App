@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --panel: #fff;
   --background: #ffffff;
   --foreground: #171717;
@@ -26,31 +26,30 @@
   --color-chat-sugerencia: #e4dede;    /* borde de los botones de sugerencia */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #101219;
-    --foreground: #f3f4fa;
-    --panel: #1b1f29;
-    --color-zinc-50: #161922;
-    --color-zinc-100: #292e3b;
-    --color-zinc-200: #373e4d;
-    --color-zinc-300: #596173;
-    --color-rose-50: #391d2b;
-    --color-rose-100: #512536;
-    --color-rose-200: #80364e;
-    --color-rose-300: #ad4e70;
-    --color-emerald-50: #102f2a;
-    --color-emerald-100: #154339;
-    --color-emerald-200: #286354;
-    --color-emerald-300: #347765;
-    --color-amber-50: #392b14;
-    --color-amber-200: #765525;
-    --color-red-50: #3d2027;
-    --color-red-200: #753642;
-    --color-red-300: #9b4854;
-    --color-sky-50: #162e45;
-    --color-chat-sugerencia: #494e60;
-  }
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #101219;
+  --foreground: #f3f4fa;
+  --panel: #1b1f29;
+  --color-zinc-50: #161922;
+  --color-zinc-100: #292e3b;
+  --color-zinc-200: #373e4d;
+  --color-zinc-300: #596173;
+  --color-rose-50: #391d2b;
+  --color-rose-100: #512536;
+  --color-rose-200: #80364e;
+  --color-rose-300: #ad4e70;
+  --color-emerald-50: #102f2a;
+  --color-emerald-100: #154339;
+  --color-emerald-200: #286354;
+  --color-emerald-300: #347765;
+  --color-amber-50: #392b14;
+  --color-amber-200: #765525;
+  --color-red-50: #3d2027;
+  --color-red-200: #753642;
+  --color-red-300: #9b4854;
+  --color-sky-50: #162e45;
+  --color-chat-sugerencia: #494e60;
 
   a.text-zinc-700[aria-current="page"].border { color: white; }
   .text-zinc-700[aria-pressed="true"] { color: #ff94b5; }

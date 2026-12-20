@@ -2,9 +2,11 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   Banknote,
+  SunMoon,
+  Check,
   LayoutDashboard,
   LogOut,
   PanelLeftClose,
@@ -70,12 +72,25 @@ function NavigationProgress() {
 export function Navigation({ children }: { children: ReactNode }) {
   const path = usePathname();
   const router = useRouter();
+  const themeDialog = useRef<HTMLDialogElement>(null);
+  const [tema, setTema] = useState("system");
   const [small, setSmall] = useState(false);
   if (
     !Object.values(links).some(([href]) => path === href) &&
     !path.startsWith("/clientes/")
   )
     return children;
+
+  const botonTema = (
+    <button type="button" title="Cambiar tema" aria-label="Cambiar tema" aria-haspopup="dialog"
+      onClick={() => {
+        setTema(document.documentElement.dataset.preference ?? "system");
+        themeDialog.current?.showModal();
+      }}>
+      <SunMoon size={20} />
+      <span>Tema</span>
+    </button>
+  );
 
   function item(key: keyof typeof links, mobile = false) {
     const [href, label, Icon] = links[key];
@@ -127,6 +142,7 @@ export function Navigation({ children }: { children: ReactNode }) {
           {item("cash")}
         </nav>
         <footer>
+          {botonTema}
           <button
             aria-expanded={!small}
             title={small ? "Expandir menú" : "Contraer menú"}
@@ -140,8 +156,35 @@ export function Navigation({ children }: { children: ReactNode }) {
       </aside>
       <header className="mobile-top">
         <Brand />
-        <Logout />
+        <div className="flex items-center">
+          {botonTema}
+          <Logout />
+        </div>
       </header>
+      <dialog ref={themeDialog} aria-label="Cambiar tema"
+        className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-xs rounded-2xl bg-white p-5 text-zinc-900 shadow-xl backdrop:bg-zinc-950/45">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-lg font-bold">Tema</h2>
+          <button type="button" className="min-h-11 px-2 text-rose-700" onClick={() => themeDialog.current?.close()}>Cerrar</button>
+        </div>
+        {Object.entries({ light: "Claro", dark: "Oscuro", system: "Sistema" }).map(([modo, nombre]) => (
+          <button key={modo} type="button" aria-pressed={tema === modo}
+            className="flex min-h-12 w-full items-center justify-between rounded-xl px-3 font-medium hover:bg-zinc-100 aria-pressed:bg-rose-50"
+            onClick={() => {
+              document.documentElement.dataset.preference = modo;
+              window.dispatchEvent(new Event("tema"));
+              try {
+                localStorage.setItem("tema", modo);
+              } catch {
+                // El tema se aplica a la pestaña aunque el navegador bloquee el almacenamiento.
+              }
+              themeDialog.current?.close();
+            }}>
+            {nombre}
+            {tema === modo && <Check size={18} aria-hidden="true" />}
+          </button>
+        ))}
+      </dialog>
       <nav className="dock" aria-label="Principal">
         {item("home", true)}
         {item("receipts", true)}

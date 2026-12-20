@@ -33,8 +33,33 @@ export default function RootLayout({
   return (
     <html
       lang="es"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `
+          (() => {
+            const root = document.documentElement;
+            const media = matchMedia("(prefers-color-scheme: dark)");
+            function applyTheme() {
+              const mode = root.dataset.preference;
+              root.dataset.theme = mode === "system" ? (media.matches ? "dark" : "light") : mode;
+            }
+            function loadTheme() {
+              let mode;
+              try { mode = localStorage.getItem("tema"); } catch {}
+              root.dataset.preference = mode === "dark" || mode === "light" ? mode : "system";
+              applyTheme();
+            }
+            loadTheme();
+            media.addEventListener("change", applyTheme);
+            window.addEventListener("storage", event => {
+              if (event.key === "tema" || event.key === null) loadTheme();
+            });
+            window.addEventListener("tema", applyTheme);
+          })();
+        ` }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <Navigation>{children}</Navigation>
         <Suspense fallback={null}>
