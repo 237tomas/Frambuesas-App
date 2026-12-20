@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ComprasSemanales } from "./compras-semanales";
 import { diaChile } from "@/lib/estado-pago";
 import { isoDia } from "@/lib/semana-pagos";
 import { agruparCompras, diasPeriodo, fechaCaja } from "@/lib/ganancias";
@@ -7,7 +7,6 @@ import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { formatCLP } from "@/lib/comprobante-ui";
-import { CHILE_TIME_ZONE, getChileDateParts } from "@/lib/timezone";
 
 export const metadata: Metadata = {
   title: "Flujo de caja",
@@ -24,25 +23,6 @@ type FlujoCajaPageProps = {
     editar?: string;
   }>;
 };
-
-function formatKilos(value: number): string {
-  return `${new Intl.NumberFormat("es-CL", {
-    maximumFractionDigits: 3,
-  }).format(value)} kg`;
-}
-
-function formatDayLabel(year: number, month: number, day: number): string {
-  return new Intl.DateTimeFormat("es-CL", {
-    timeZone: CHILE_TIME_ZONE,
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  }).format(new Date(Date.UTC(year, month - 1, day, 12)));
-}
-
-function getDaysInMonth(year: number, month: number): number {
-  return new Date(Date.UTC(year, month, 0)).getUTCDate();
-}
 
 export default async function FlujoCajaPage({
   searchParams,
@@ -68,8 +48,7 @@ export default async function FlujoCajaPage({
         : "dia";
   const dias = diasPeriodo(fecha, vista, hoy);
   const year = fecha.getUTCFullYear(),
-    month = fecha.getUTCMonth() + 1,
-    monthValue = isoDia(fecha).slice(0, 7);
+    month = fecha.getUTCMonth() + 1;
   // El detalle mensual y la semana seleccionada pueden cruzar el límite de mes.
   const inicio = Math.min(Date.UTC(year, month - 1, 1), Date.parse(dias[0]));
   const fin = Math.max(
@@ -91,46 +70,26 @@ export default async function FlujoCajaPage({
     }),
     prisma.precioVenta.findMany({
       where: {
-        fecha: { gte: new Date(dias[0]), lte: new Date(dias[dias.length - 1]) },
+        fecha: { gte: new Date(inicio), lt: new Date(fin) },
       },
     }),
   ]);
-  const lotes = agruparCompras(comprobantes, ventas).filter((lote) =>
-    dias.includes(lote.dia),
-  );
-
-  const totalsByDay = new Map<
-    number,
-    { count: number; kilos: number; total: number }
-  >();
-  for (const comprobante of comprobantes) {
-    const date = getChileDateParts(comprobante.createdAt);
-    if (date.year !== year || date.month !== month) continue;
-
-    const current = totalsByDay.get(date.day) ?? {
-      count: 0,
-      kilos: 0,
-      total: 0,
-    };
-    current.count += 1;
-    current.kilos += comprobante.kilos;
-    current.total += comprobante.montoTotal;
-    totalsByDay.set(date.day, current);
+  const lotes = agruparCompras(comprobantes, ventas);
+  const conteo = new Map<string, number>();
+  for (const compra of comprobantes) {
+    const dia = isoDia(diaChile(compra.createdAt));
+    conteo.set(dia, (conteo.get(dia) ?? 0) + 1);
   }
-
-  const dailyRows = Array.from(
-    { length: getDaysInMonth(year, month) },
-    (_, index) => {
-      const day = index + 1;
-      const totals = totalsByDay.get(day) ?? { count: 0, kilos: 0, total: 0 };
-
-      return {
-        day,
-        label: formatDayLabel(year, month, day),
-        ...totals,
-      };
-    },
-  );
+  const dailyRows = diasPeriodo(fecha, "mes", hoy).map((dia) => {
+    const frutas = lotes.filter((lote) => lote.dia === dia);
+    return {
+      dia,
+      lotes: frutas,
+      count: conteo.get(dia) ?? 0,
+      kilos: frutas.reduce((sum, lote) => sum + lote.kg, 0),
+      total: frutas.reduce((sum, lote) => sum + lote.costo, 0),
+    };
+  });
   const monthlyTotal = dailyRows.reduce((total, row) => total + row.total, 0);
   const totalPurchases = dailyRows.reduce((total, row) => total + row.count, 0);
 
@@ -147,7 +106,7 @@ export default async function FlujoCajaPage({
           hoy={isoDia(hoy)}
           vista={vista}
           dias={dias}
-          lotes={lotes}
+          lotes={lotes.filter((lote) => dias.includes(lote.dia))}
           editar={params.editar}
         />
         <h2 className="mt-8 mb-4 text-lg font-bold">
@@ -183,67 +142,11 @@ export default async function FlujoCajaPage({
           </div>
         ) : null}
 
-        <section className="mt-6 overflow-hidden rounded-2xl border border-zinc-200">
-          <div className="border-b border-zinc-200 bg-white px-5 py-4">
-            <h2 className="text-lg font-bold tracking-tight text-zinc-900">
-              Detalle diario
-            </h2>
-            <p className="mt-1 text-sm text-zinc-600">
-              Montos agrupados según la fecha de Chile.
-            </p>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="daily min-w-full divide-y divide-zinc-200">
-              <thead className="bg-zinc-50">
-                <tr>
-                  <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                    Día
-                  </th>
-                  <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                    Compras
-                  </th>
-                  <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                    Kilos
-                  </th>
-                  <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                    Egresos
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-100 bg-white">
-                {dailyRows.map((row) => (
-                  <tr key={row.day}>
-                    <td className="px-5 py-3 text-sm font-medium capitalize text-zinc-800">
-                      {row.count ? (
-                        <Link
-                          prefetch={false}
-                          className="text-rose-700 underline"
-                          href={`?dia=${monthValue}-${String(row.day).padStart(2, "0")}`}
-                        >
-                          {row.label}
-                        </Link>
-                      ) : (
-                        <>
-                          <span className="hidden sm:inline">{row.label}</span>
-                          <span className="sm:hidden">{row.day}</span>
-                        </>
-                      )}
-                    </td>
-                    <td className="px-5 py-3 text-right text-sm text-zinc-600">
-                      {row.count}
-                    </td>
-                    <td className="px-5 py-3 text-right text-sm text-zinc-600">
-                      {formatKilos(row.kilos)}
-                    </td>
-                    <td className="px-5 py-3 text-right text-sm font-semibold text-zinc-900">
-                      {formatCLP(row.total)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <ComprasSemanales
+          key={isoDia(fecha)}
+          fecha={isoDia(fecha)}
+          filas={dailyRows}
+        />
       </main>
     </div>
   );

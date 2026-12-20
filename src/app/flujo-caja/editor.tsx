@@ -6,17 +6,39 @@ import type { Lote } from "@/lib/ganancias";
 import { guardarVentaCaja } from "../precio-actions";
 import { formatCLP } from "@/lib/comprobante-ui";
 
-export function Editor({ lotes, editar }: { lotes: Lote[]; editar?: string }) {
+export function Editor({
+  lotes,
+  editar,
+  detalle = false,
+}: {
+  lotes: Lote[];
+  editar?: string;
+  detalle?: boolean;
+}) {
   const [seleccion, setSeleccion] = useState(
     lotes.find((l) => l.producto === editar)?.producto,
   );
   const [mensaje, setMensaje] = useState("");
   const [guardando, setGuardando] = useState(false);
+  const pendiente = lotes.find((l) => l.precio === null);
   const actual = lotes.find((l) => l.producto === seleccion);
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold">Ganancia por fruta</h2>
+        {detalle ? (
+          <span className="text-sm text-zinc-600">
+            {lotes
+              .map(
+                (l) =>
+                  nombreProducto[l.producto] +
+                  " · " +
+                  (l.precio ? formatCLP(l.precio) + "/kg" : "Pendiente"),
+              )
+              .join("  /  ")}
+          </span>
+        ) : (
+          <h2 className="text-lg font-bold">Ganancia por fruta</h2>
+        )}
         <button
           type="button"
           disabled={guardando}
@@ -24,10 +46,14 @@ export function Editor({ lotes, editar }: { lotes: Lote[]; editar?: string }) {
           className="rounded-xl border border-zinc-200 px-4 py-2 font-semibold text-rose-700"
           onClick={() => {
             setMensaje("");
-            setSeleccion(actual ? undefined : lotes[0].producto);
+            setSeleccion(actual ? undefined : (pendiente ?? lotes[0]).producto);
           }}
         >
-          {actual ? "Cerrar" : "Editar precios"}
+          {actual
+            ? "Cerrar"
+            : detalle && pendiente
+              ? "Fijar precio"
+              : "Editar precios"}
         </button>
       </div>
       {actual && (
