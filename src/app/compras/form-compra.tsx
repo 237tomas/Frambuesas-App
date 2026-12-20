@@ -157,21 +157,6 @@ export function FormCompra({
                 <legend className="px-1 text-sm font-semibold">Pesaje {indice + 1}</legend>
                 <div className="flex items-end gap-2">
                   <label className="grid min-w-0 flex-1 gap-1 text-sm font-medium">
-                    Kilos brutos
-                    <input
-                      className={field}
-                      name="kilos"
-                      value={fila.kilos}
-                      onChange={(event) => actualizarPesaje(fila.id, "kilos", event.target.value)}
-                      onFocus={() => setEditando(fila.id)}
-                      onBlur={() => setEditando(null)}
-                      autoFocus={fila.id > 0}
-                      inputMode="decimal"
-                      required
-                      placeholder="10,5"
-                    />
-                  </label>
-                  <label className="grid min-w-0 flex-1 gap-1 text-sm font-medium">
                     Bandejas
                     <input
                       name="bandejas"
@@ -180,10 +165,27 @@ export function FormCompra({
                       min="0"
                       step="1"
                       max="2147483647"
+                      onFocus={() => setEditando(fila.id)}
+                      onBlur={() => setEditando(null)}
+                      autoFocus={fila.id > 0}
                       inputMode="numeric"
                       placeholder="0"
                       value={fila.bandejas}
                       onChange={(event) => actualizarPesaje(fila.id, "bandejas", event.target.value)}
+                    />
+                  </label>
+                  <label className="grid min-w-0 flex-1 gap-1 text-sm font-medium">
+                    Kilos brutos
+                    <input
+                      className={field}
+                      name="kilos"
+                      value={fila.kilos}
+                      onChange={(event) => actualizarPesaje(fila.id, "kilos", event.target.value)}
+                      onFocus={() => setEditando(fila.id)}
+                      onBlur={() => setEditando(null)}
+                      inputMode="decimal"
+                      required
+                      placeholder="10,5"
                     />
                   </label>
                   {pesajes.length > 1 && (
