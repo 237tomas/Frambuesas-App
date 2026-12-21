@@ -1,3 +1,5 @@
+import type { Producto } from "@/generated/prisma/enums";
+
 export function leerKilos(valor: string): number {
   const texto = valor.trim();
   if (!/^(?:\d+|\d*[.,]\d{1,3})$/.test(texto)) return NaN;
@@ -26,7 +28,7 @@ export function sumarPesajes(pesajes: Pesaje[], gramosBandeja: number) {
   return { kilos: gramosBrutos / 1000, bandejas };
 }
 
-export function calcularPeso(bruto: number, bandejas: number, gramos: number) {
+function pesoExacto(bruto: number, bandejas: number, gramos: number) {
   const gramosBrutos = Math.round(bruto * 1000);
   const tara = bandejas * gramos;
   const gramosNetos = gramosBrutos - tara;
@@ -41,6 +43,34 @@ export function calcularPeso(bruto: number, bandejas: number, gramos: number) {
     gramosNetos <= 0
   )
     return null;
+  return { gramosNetos, tara };
+}
+
+const rangosEnGramos: Partial<Record<Producto, [number, number]>> = {
+  FRAMBUESA: [1950, 2500],
+  MORA: [2000, 2800],
+};
+
+export function promedioPorBandeja(
+  producto: Producto,
+  { kilos, bandejas }: Pesaje,
+  gramosBandeja: number | null,
+) {
+  if (gramosBandeja === null || bandejas <= 0 || bandejas > 2147483647) return null;
+  const peso = pesoExacto(kilos, bandejas, gramosBandeja);
+  if (!peso) return null;
+  const promedio = peso.gramosNetos / bandejas;
+  const rango = rangosEnGramos[producto];
+  return {
+    kilos: promedio / 1000,
+    enRango: rango ? promedio >= rango[0] && promedio <= rango[1] : null,
+  };
+}
+
+export function calcularPeso(bruto: number, bandejas: number, gramos: number) {
+  const peso = pesoExacto(bruto, bandejas, gramos);
+  if (!peso) return null;
+  const { gramosNetos, tara } = peso;
   // Una décima de kilo son 100 g. Cortar después de descontar la tara.
   const neto = Math.trunc(gramosNetos / 100) * 100;
   return { neto, tara };

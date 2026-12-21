@@ -2,7 +2,7 @@
 
 import { nombreProducto, productos } from "@/lib/productos";
 import type { Producto } from "@/generated/prisma/enums";
-import { calcularPago, calcularPeso, kg, kgPagables, leerKilos, sumarPesajes } from "@/lib/pago";
+import { calcularPago, calcularPeso, kg, kgPagables, leerKilos, promedioPorBandeja, sumarPesajes } from "@/lib/pago";
 import { Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
@@ -27,6 +27,25 @@ const date = new Intl.DateTimeFormat("es-CL", {
   year: "numeric",
   timeZone: CHILE_TIME_ZONE,
 });
+
+const formatoPromedio = new Intl.NumberFormat("es-CL", {
+  minimumFractionDigits: 3,
+  maximumFractionDigits: 3,
+});
+
+function PromedioPesaje({ promedio }: { promedio: ReturnType<typeof promedioPorBandeja> }) {
+  const estado = promedio?.enRango;
+  const color = estado == null ? "text-zinc-700" : estado ? "text-green-700" : "text-red-700";
+  return (
+    <output className="mt-2 flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
+      <span className="text-zinc-600">Promedio neto por bandeja</span>
+      <strong className={`tabular-nums ${color}`}>
+        {promedio ? `${formatoPromedio.format(promedio.kilos)} kg` : "—"}
+        {estado != null && <span className="sr-only">{estado ? " en rango" : " fuera de rango"}</span>}
+      </strong>
+    </output>
+  );
+}
 
 export function FormCompra({
   sabado,
@@ -57,10 +76,11 @@ export function FormCompra({
   const [tara, setTara] = useState(gramosBandeja);
   const [pesoCambio, setPesoCambio] = useState(false);
   const precio = personalizado ? Number(valor) : diario;
-  const totales = sumarPesajes(
-    pesajes.map((fila) => ({ kilos: leerKilos(fila.kilos), bandejas: Number(fila.bandejas) })),
-    tara ?? 0,
-  );
+  const filas = pesajes.map((fila) => ({
+    kilos: leerKilos(fila.kilos),
+    bandejas: Number(fila.bandejas),
+  }));
+  const totales = sumarPesajes(filas, tara ?? 0);
   const peso = totales.kilos ?? 0;
   const bandejas = totales.bandejas ?? 0;
   const gramos = bandejas ? (tara ?? 0) : 0;
@@ -199,6 +219,7 @@ export function FormCompra({
                     </button>
                   )}
                 </div>
+                <PromedioPesaje promedio={promedioPorBandeja(producto, filas[indice], tara)} />
               </fieldset>
             ))}
             {totales.error && pesajes.some((fila) => fila.kilos || fila.bandejas) && editando === null && (
