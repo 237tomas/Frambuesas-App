@@ -37,9 +37,9 @@ function PromedioPesaje({ promedio }: { promedio: ReturnType<typeof promedioPorB
   const estado = promedio?.enRango;
   const color = estado == null ? "text-zinc-700" : estado ? "text-green-700" : "text-red-700";
   return (
-    <output className="mt-2 flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
-      <span className="text-zinc-600">Promedio neto por bandeja</span>
-      <strong className={`tabular-nums ${color}`}>
+    <output className={`mt-2 flex flex-wrap items-baseline justify-center gap-x-2 text-sm ${color}`}>
+      <span>Promedio Neto</span>
+      <strong className="tabular-nums">
         {promedio ? `${formatoPromedio.format(promedio.kilos)} kg` : "—"}
         {estado != null && <span className="sr-only">{estado ? " en rango" : " fuera de rango"}</span>}
       </strong>
