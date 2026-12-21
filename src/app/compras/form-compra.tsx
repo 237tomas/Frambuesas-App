@@ -37,10 +37,9 @@ function PromedioPesaje({ promedio }: { promedio: ReturnType<typeof promedioPorB
   const estado = promedio?.enRango;
   const color = estado == null ? "text-zinc-700" : estado ? "text-green-700" : "text-red-700";
   return (
-    <output className={`mt-2 flex flex-wrap items-baseline justify-center gap-x-2 text-sm ${color}`}>
-      <span>Promedio Neto</span>
+    <output className={`col-span-2 text-center text-sm ${color}`}>
       <strong className="tabular-nums">
-        {promedio ? `${formatoPromedio.format(promedio.kilos)} kg` : "—"}
+        Promedio Neto: {promedio ? `${formatoPromedio.format(promedio.kilos)} kg` : "—"}
         {estado != null && <span className="sr-only">{estado ? " en rango" : " fuera de rango"}</span>}
       </strong>
     </output>
@@ -175,8 +174,8 @@ export function FormCompra({
             {pesajes.map((fila, indice) => (
               <fieldset key={fila.id} className="min-w-0 rounded-xl border border-zinc-200 px-3 pb-3">
                 <legend className="px-1 text-sm font-semibold">Pesaje {indice + 1}</legend>
-                <div className="flex items-end gap-2">
-                  <label className="grid min-w-0 flex-1 gap-1 text-sm font-medium">
+                <div className="grid grid-cols-2 items-end gap-2">
+                  <label className="grid min-w-0 gap-1 text-sm font-medium">
                     Bandejas
                     <input
                       name="bandejas"
@@ -195,7 +194,7 @@ export function FormCompra({
                       onChange={(event) => actualizarPesaje(fila.id, "bandejas", event.target.value)}
                     />
                   </label>
-                  <label className="grid min-w-0 flex-1 gap-1 text-sm font-medium">
+                  <label className="grid min-w-0 gap-1 text-sm font-medium">
                     Kilos brutos
                     <input
                       className={field}
@@ -214,14 +213,14 @@ export function FormCompra({
                     <button
                       type="button"
                       aria-label={`Quitar pesaje ${indice + 1}`}
-                      className="grid size-11 shrink-0 place-items-center rounded-lg text-rose-700 hover:bg-rose-50"
+                      className="col-start-3 grid size-11 place-items-center rounded-lg text-rose-700 hover:bg-rose-50"
                       onClick={() => setPesajes((filas) => filas.filter((item) => item.id !== fila.id))}
                     >
                       <Trash2 size={18} />
                     </button>
                   )}
+                  <PromedioPesaje promedio={promedioPorBandeja(producto, filas[indice], tara)} />
                 </div>
-                <PromedioPesaje promedio={promedioPorBandeja(producto, filas[indice], tara)} />
               </fieldset>
             ))}
             {totales.error && pesajes.some((fila) => fila.kilos || fila.bandejas) && editando === null && (
