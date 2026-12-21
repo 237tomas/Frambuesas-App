@@ -180,6 +180,7 @@ export function FormCompra({
                     Bandejas
                     <input
                       name="bandejas"
+                      autoComplete="off"
                       className={field}
                       type="number"
                       min="0"
@@ -199,6 +200,7 @@ export function FormCompra({
                     <input
                       className={field}
                       name="kilos"
+                      autoComplete="off"
                       value={fila.kilos}
                       onChange={(event) => actualizarPesaje(fila.id, "kilos", event.target.value)}
                       onFocus={() => setEditando(fila.id)}
