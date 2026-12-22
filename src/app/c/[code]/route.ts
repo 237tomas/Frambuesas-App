@@ -1,33 +1,17 @@
-import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getComprobantesBucket, getSupabaseAdminClient } from "@/lib/supabase-admin";
+import { responderImagen } from "@/lib/respuesta-comprobante";
 
-type RouteProps = {
-  params: Promise<{ code: string }>;
-};
-
-export async function GET(_: Request, { params }: RouteProps) {
+export async function GET(_: Request, { params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
-
-  const comprobante = await prisma.comprobante.findUnique({
+  const item = await prisma.comprobante.findUnique({
     where: { shortCode: code, anuladoEn: null },
-    select: { storagePath: true },
+    select: { storagePath: true, folio: true },
   });
-
-  if (!comprobante) {
-    return NextResponse.json({ error: "Comprobante no encontrado." }, { status: 404 });
+  if (!item) {
+    return new Response("Este comprobante no está disponible.", {
+      status: 404,
+      headers: { "Cache-Control": "no-store" },
+    });
   }
-
-  const bucket = getComprobantesBucket();
-  const supabaseAdmin = getSupabaseAdminClient();
-
-  const { data, error } = await supabaseAdmin.storage
-    .from(bucket)
-    .createSignedUrl(comprobante.storagePath, 60 * 10);
-
-  if (error || !data?.signedUrl) {
-    return NextResponse.json({ error: "No se pudo generar acceso al comprobante." }, { status: 500 });
-  }
-
-  return NextResponse.redirect(data.signedUrl, 307);
+  return responderImagen(item);
 }

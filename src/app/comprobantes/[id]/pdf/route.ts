@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { responderImagen } from "@/lib/respuesta-comprobante";
 import { requireAdmin } from "@/lib/admin-auth";
 import { getPublicAppUrl, isExternallyReachableAppUrl } from "@/lib/app-url";
 import { buildWhatsappMessage, formatCLP, normalizePhoneForWa } from "@/lib/comprobante-ui";
@@ -30,6 +31,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     },
   });
   if (!item) return new Response("Comprobante no encontrado.", { status: 404 });
+
+  if (action === "descargar") return responderImagen(item, true);
 
   const appUrl = getPublicAppUrl();
   let link: string;

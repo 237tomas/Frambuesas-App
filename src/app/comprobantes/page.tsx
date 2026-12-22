@@ -5,16 +5,14 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { hasSupabaseAdminEnv } from "@/lib/supabase-admin";
-import { getPublicAppUrl, isExternallyReachableAppUrl } from "@/lib/app-url";
 import {
   formatCLP,
-  normalizePhoneForWa,
   parseDateEnd,
   parseDateStart,
 } from "@/lib/comprobante-ui";
 import { formatFechaChile } from "@/lib/timezone";
 import { getComprobantePage, PAGE_SIZE } from "@/lib/comprobante-page";
-import { comprobanteLinks } from "@/lib/comprobante-links";
+import { FotoComprobante } from "@/app/comprobantes/foto-comprobante";
 import { AccionComprobante } from "./accion-comprobante";
 import { ClienteSearchField } from "./cliente-search-field";
 
@@ -62,13 +60,11 @@ export default async function ComprobantesGlobalPage({
   const [clientes, { comprobantes, totalItems, totalPages, safePage }] = await Promise.all([
     prisma.cliente.findMany({
       orderBy: { nombre: "asc" },
-      select: { id: true, nombre: true, rut: true, telefonoWhatsapp: true },
+      select: { id: true, nombre: true, rut: true },
     }),
     getComprobantePage(whereClause, currentPage, papelera),
   ]);
   const clienteMap = new Map(clientes.map((c) => [c.id, c]));
-  const appUrl = getPublicAppUrl();
-  const canUseShortLinks = isExternallyReachableAppUrl(appUrl);
   const hasStorageConfig = hasSupabaseAdminEnv();
 
 
@@ -170,7 +166,7 @@ export default async function ComprobantesGlobalPage({
 
         {!papelera && !hasStorageConfig ? (
           <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
-            Faltan variables de Supabase para generar enlaces de descarga y WhatsApp.
+            Faltan variables de Supabase para preparar imágenes.
             Configura <code>NEXT_PUBLIC_SUPABASE_URL</code> y{" "}
             <code>SUPABASE_SERVICE_ROLE_KEY</code> para habilitarlos.
           </div>
@@ -211,11 +207,6 @@ export default async function ComprobantesGlobalPage({
                 <tbody className="divide-y divide-zinc-100 bg-white">
                   {comprobantes.map((item) => {
                     const cliente = clienteMap.get(item.clienteId);
-                    const { viewUrl, downloadUrl, whatsappUrl } = papelera ? {} : comprobanteLinks(
-                      item.id, canUseShortLinks && Boolean(item.shortCode),
-                    );
-                    const waHref = normalizePhoneForWa(cliente?.telefonoWhatsapp ?? "") ? whatsappUrl : undefined;
-
                     return (
                       <tr key={item.id}>
                         <td data-label="Cliente" className="px-4 py-3 text-sm text-zinc-800">
@@ -237,42 +228,9 @@ export default async function ComprobantesGlobalPage({
                         )}
                         <td data-label="Acciones" className="px-4 py-3 text-right">
                           <div className="flex justify-end gap-2">
-                            {viewUrl ? (
-                              <a
-                                href={viewUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex h-9 items-center rounded-full bg-rose-600 px-4 text-xs font-semibold text-white transition hover:bg-rose-700"
-                              >
-                                Ver
-                              </a>
-                            ) : null}
-                            {downloadUrl ? (
-                              <a
-                                href={downloadUrl}
-                                download={`comprobante-${item.folio}.pdf`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex h-9 items-center rounded-full border border-zinc-300 px-4 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50"
-                              >
-                                Descargar
-                              </a>
-                            ) : null}
-                            {waHref ? (
-                              <a
-                                href={waHref}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex h-9 items-center rounded-full bg-emerald-600 px-4 text-xs font-semibold text-white transition hover:bg-emerald-700"
-                              >
-                                WhatsApp
-                              </a>
-                            ) : null}
-                            {!papelera && !viewUrl && !downloadUrl && !waHref ? (
-                              <span className="inline-flex h-9 items-center rounded-full border border-zinc-200 px-4 text-xs font-medium text-zinc-400">
-                                Sin enlaces
-                              </span>
-                            ) : null}
+                            {!papelera && (hasStorageConfig ? (
+                              <FotoComprobante id={item.id} folio={item.folio} cliente={cliente?.nombre ?? "Cliente no disponible"} />
+                            ) : <span className="text-xs text-zinc-500">No disponible</span>)}
                             <AccionComprobante
                               cliente={cliente?.nombre ?? "Cliente no disponible"}
                               id={item.id}

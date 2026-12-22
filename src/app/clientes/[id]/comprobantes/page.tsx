@@ -6,20 +6,18 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { hasSupabaseAdminEnv } from "@/lib/supabase-admin";
-import { getPublicAppUrl, isExternallyReachableAppUrl } from "@/lib/app-url";
 import {
   formatCLP,
-  normalizePhoneForWa,
   parseDateEnd,
   parseDateStart,
 } from "@/lib/comprobante-ui";
 import { formatFechaChile } from "@/lib/timezone";
 import { getComprobantePage, PAGE_SIZE } from "@/lib/comprobante-page";
-import { comprobanteLinks } from "@/lib/comprobante-links";
+import { FotoComprobante } from "@/app/comprobantes/foto-comprobante";
 
 export const metadata: Metadata = {
   title: "Comprobantes",
-  description: "Generacion y consulta de comprobantes en PDF",
+  description: "Generación y consulta de comprobantes",
 };
 
 export const dynamic = "force-dynamic";
@@ -50,7 +48,7 @@ function getMessage(
   }
 
   if (error === "storage") {
-    return { kind: "error", text: "No se pudo subir el PDF a Supabase Storage." };
+    return { kind: "error", text: "No se pudo guardar el comprobante en Supabase Storage." };
   }
 
   if (error === "db") {
@@ -106,8 +104,6 @@ export default async function ComprobantesPage({
   };
 
   const message = getMessage(ok, error);
-  const appUrl = getPublicAppUrl();
-  const canUseShortLinks = isExternallyReachableAppUrl(appUrl);
   const hasStorageConfig = hasSupabaseAdminEnv();
 
   return (
@@ -140,7 +136,7 @@ export default async function ComprobantesPage({
 
         {!hasStorageConfig ? (
           <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
-            Faltan variables de Supabase para generar enlaces de descarga y WhatsApp.
+            Faltan variables de Supabase para preparar imágenes.
             Configura <code>NEXT_PUBLIC_SUPABASE_URL</code> y{" "}
             <code>SUPABASE_SERVICE_ROLE_KEY</code> para habilitarlos.
           </div>
@@ -219,11 +215,6 @@ export default async function ComprobantesPage({
                 </thead>
                 <tbody className="divide-y divide-zinc-100 bg-white">
                   {comprobantes.map((item) => {
-                    const { viewUrl, downloadUrl, whatsappUrl } = comprobanteLinks(
-                      item.id, canUseShortLinks && Boolean(item.shortCode),
-                    );
-                    const waHref = normalizePhoneForWa(cliente?.telefonoWhatsapp ?? "") ? whatsappUrl : undefined;
-
                     return (
                       <tr key={item.id}>
                         <td data-label="Folio" className="px-4 py-3 text-sm font-medium text-zinc-900">{item.folio}<small className="block">{nombreProducto[item.producto]}</small></td>
@@ -236,39 +227,9 @@ export default async function ComprobantesPage({
                         </td>
                         <td data-label="Acciones" className="px-4 py-3 text-right text-sm">
                           <div className="flex justify-end gap-2">
-                            {viewUrl ? (
-                              <a
-                                href={viewUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex h-9 items-center rounded-full bg-rose-600 px-4 text-xs font-semibold text-white transition hover:bg-rose-700"
-                              >
-                                Ver
-                              </a>
-                            ) : null}
-                            {downloadUrl ? (
-                              <a
-                                href={downloadUrl}
-                                download={`comprobante-${item.folio}.pdf`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex h-9 items-center rounded-full border border-zinc-300 px-4 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50"
-                              >
-                                Descargar
-                              </a>
-                            ) : (
-                              <span className="text-xs text-zinc-500">No disponible</span>
-                            )}
-                            {waHref ? (
-                              <a
-                                href={waHref}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex h-9 items-center rounded-full bg-emerald-600 px-4 text-xs font-semibold text-white transition hover:bg-emerald-700"
-                              >
-                                WhatsApp
-                              </a>
-                            ) : null}
+                            {hasStorageConfig ? (
+                              <FotoComprobante id={item.id} folio={item.folio} cliente={cliente?.nombre ?? "Cliente no disponible"} />
+                            ) : <span className="text-xs text-zinc-500">No disponible</span>}
                           </div>
                         </td>
                       </tr>

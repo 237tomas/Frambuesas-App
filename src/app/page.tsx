@@ -8,7 +8,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   CalendarDays,
-  FileText,
   Layers,
   ShoppingBag,
   TrendingUp,
@@ -18,7 +17,8 @@ import {
 import { requireAdmin } from "@/lib/admin-auth";
 import { formatCLP } from "@/lib/comprobante-ui";
 import { hasDatabaseUrl, prisma } from "@/lib/prisma";
-import { comprobanteLinks } from "@/lib/comprobante-links";
+import { hasSupabaseAdminEnv } from "@/lib/supabase-admin";
+import { FotoComprobante } from "@/app/comprobantes/foto-comprobante";
 import { CHILE_TIME_ZONE, getChileDateParts } from "@/lib/timezone";
 
 const kilos = new Intl.NumberFormat("es-CL", { maximumFractionDigits: 3 });
@@ -278,12 +278,11 @@ export default async function Home() {
                 <th>Fecha</th>
                 <th>Kilos</th>
                 <th>Total</th>
-                <th>PDF</th>
+                <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
               {latest.map((item) => {
-                const url = comprobanteLinks(item.id).viewUrl;
                 const name = item.cliente.nombre;
                 return (
                   <tr key={item.id}>
@@ -308,19 +307,11 @@ export default async function Home() {
                     <td data-label="Total">
                       <b>{formatCLP(item.montoTotal)}</b>
                     </td>
-                    <td data-label="PDF">
-                      {url ? (
-                        <a
-                          aria-label={`Ver PDF de ${name}, folio ${item.folio}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          href={url}
-                        >
-                          <FileText size={17} />
-                          Ver
-                        </a>
+                    <td data-label="Acciones">
+                      {hasSupabaseAdminEnv() ? (
+                        <FotoComprobante id={item.id} folio={item.folio} cliente={name} />
                       ) : (
-                        <span className="text-xs">PDF no disponible</span>
+                        <span className="text-xs">Imagen no disponible</span>
                       )}
                     </td>
                   </tr>

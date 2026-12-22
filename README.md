@@ -1,6 +1,6 @@
 # Frambuesas App Nube
 
-Aplicación web para gestionar clientes y generar comprobantes PDF de compras de frambuesa, mora, arándano y frutilla.
+Aplicación web para gestionar clientes y compartir comprobantes JPG de compras de frambuesa, mora, arándano y frutilla.
 
 La app permite:
 
@@ -8,7 +8,8 @@ La app permite:
 - Fijar los precios por kilo en Inicio. Cada fruta mantiene el último precio guardado hasta que se cambie.
 - Elegir una fruta por compra y usar su precio vigente o un precio personalizado para esa entrega. Los cambios de precio conservan los comprobantes emitidos y los montos pendientes.
 - Editar y activar/desactivar clientes.
-- Generar comprobantes PDF por cliente.
+- Ver comprobantes nuevos y anteriores en JPG y descargarlos en PNG optimizado.
+- Usar **WhatsApp** para abrir el chat del cliente con el mensaje y el enlace al JPG listos para enviar.
 - Subir los PDFs a Supabase Storage.
 - Consultar historial de comprobantes por cliente y de forma global.
 - Compartir comprobantes mediante links cortos como `/c/[code]`.
@@ -26,7 +27,7 @@ La app permite:
 
 ## Requisitos
 
-- Node.js compatible con Next.js 16.
+- Node.js 22 o superior para la conversión con PDFium.
 - Cuenta/proyecto en Supabase.
 - Proyecto en Vercel conectado al repositorio.
 - Variables de entorno configuradas.
@@ -126,7 +127,9 @@ Los PDFs se suben con rutas similares a:
 clientes/{clienteId}/{folio}.pdf
 ```
 
-El bucket puede ser privado porque la app usa `SUPABASE_SERVICE_ROLE_KEY` desde servidor y genera signed URLs temporales para descargar o visualizar los PDFs.
+La ruta privada `/comprobantes/[id]/imagen` verifica la sesión y que el comprobante siga vigente. Convierte el PDF en memoria a 1080 px de ancho. La vista y los enlaces cortos muestran un JPG. Con `?accion=descargar`, tanto esta ruta como la antigua ruta `/pdf` entregan un PNG de hasta 128 colores. Cualquier persona con el enlace corto puede ver el JPG mientras el comprobante esté vigente.
+
+El bucket puede ser privado porque la app usa `SUPABASE_SERVICE_ROLE_KEY` desde el servidor y genera URLs firmadas temporales para la vista original del PDF.
 
 ## Scripts
 

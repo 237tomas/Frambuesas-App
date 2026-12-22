@@ -2,15 +2,14 @@ import { nombreProducto } from "@/lib/productos";
 import { sabadoPago } from "@/lib/estado-pago";
 import { EstadoPago } from "@/app/estado-pago";
 import type { Metadata } from "next";
-import { ArrowRight, Download, FileText, MessageCircle } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-auth";
 import { FormCompra } from "./form-compra";
 import { prisma } from "@/lib/prisma";
 import { hasSupabaseAdminEnv } from "@/lib/supabase-admin";
-import { comprobanteLinks } from "@/lib/comprobante-links";
-import { getPublicAppUrl, isExternallyReachableAppUrl } from "@/lib/app-url";
-import { formatCLP, normalizePhoneForWa } from "@/lib/comprobante-ui";
+import { FotoComprobante } from "@/app/comprobantes/foto-comprobante";
+import { formatCLP } from "@/lib/comprobante-ui";
 import { CHILE_TIME_ZONE } from "@/lib/timezone";
 
 const kilos = new Intl.NumberFormat("es-CL", { maximumFractionDigits: 3 });
@@ -52,7 +51,7 @@ function getMessage(
   }
 
   if (error === "storage") {
-    return { kind: "error", text: "No se pudo subir el PDF a Supabase Storage." };
+    return { kind: "error", text: "No se pudo guardar el comprobante en Supabase Storage." };
   }
 
   if (error === "db") {
@@ -92,7 +91,6 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
         cliente: {
           select: {
             nombre: true,
-            telefonoWhatsapp: true,
           },
         },
       },
@@ -100,7 +98,6 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
   ]);
   const selectedCliente = clientes.find((cliente) => cliente.id === clienteId) ?? null;
   const message = getMessage(ok, error);
-  const canUseShortLinks = isExternallyReachableAppUrl(getPublicAppUrl());
   const hasStorageConfig = hasSupabaseAdminEnv();
 
   return (
@@ -147,7 +144,7 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
 
           {!hasStorageConfig ? (
             <div className="mx-4 mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-              Faltan variables de Supabase para generar enlaces de descarga.
+              Faltan variables de Supabase para preparar imágenes.
             </div>
           ) : null}
 
@@ -166,17 +163,9 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
               </thead>
               <tbody>
                 {ultimosComprobantes.map((item) => {
-                  const { viewUrl, downloadUrl, whatsappUrl } = comprobanteLinks(
-                    item.id,
-                    canUseShortLinks && Boolean(item.shortCode),
-                  );
-                  const waHref = normalizePhoneForWa(item.cliente.telefonoWhatsapp)
-                    ? whatsappUrl
-                    : undefined;
                   const name = item.cliente.nombre;
                   const initials = name.trim().split(/\s+/).slice(0, 2)
                     .map((word) => word[0]).join("").toUpperCase();
-                  const description = `comprobante de ${name}, folio ${item.folio}`;
 
                   return (
                     <tr key={item.id}>
@@ -190,31 +179,9 @@ export default async function ComprasPage({ searchParams }: ComprasPageProps) {
                       <td data-label="Kilos">{nombreProducto[item.producto]} · {kilos.format(item.kilos)} kg</td>
                       <td data-label="Total"><b>{formatCLP(item.montoTotal)}</b></td>
                       <td data-label="Acciones">
-                        {viewUrl || downloadUrl || waHref ? (
-                          <div className="receipt-actions">
-                            {viewUrl && (
-                              <a href={viewUrl} target="_blank" rel="noopener noreferrer"
-                                aria-label={`Ver ${description}`} className="receipt-view">
-                                <FileText size={15} /> Ver
-                              </a>
-                            )}
-                            {downloadUrl && (
-                              <a href={downloadUrl} target="_blank" rel="noopener noreferrer"
-                                download={`comprobante-${item.folio}.pdf`}
-                                aria-label={`Descargar ${description}`}>
-                                <Download size={15} /> Descargar
-                              </a>
-                            )}
-                            {waHref && (
-                              <a href={waHref} target="_blank" rel="noopener noreferrer"
-                                aria-label={`Compartir por WhatsApp ${description}`} className="receipt-share">
-                                <MessageCircle size={15} /> WhatsApp
-                              </a>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-xs text-zinc-500">No disponible</span>
-                        )}
+                        {hasStorageConfig ? (
+                          <FotoComprobante id={item.id} folio={item.folio} cliente={name} />
+                        ) : <span className="text-xs text-zinc-500">No disponible</span>}
                       </td>
                     </tr>
                   );

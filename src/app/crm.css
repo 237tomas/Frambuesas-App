@@ -313,21 +313,25 @@
 }
 .receipt-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 6px;
 }
 .receipt-actions a {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
   justify-content: center;
   min-height: 34px;
   padding: 0 10px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: white;
+  background: var(--panel);
   color: #414554;
   font-size: 12px;
   gap: 4px;
 }
-.receipt-actions .receipt-view,
+.receipt-actions a.receipt-view,
 .receipt-actions .receipt-share {
   background: var(--accent);
   border-color: transparent;
@@ -651,16 +655,6 @@
   .recent td:last-child {
     grid-column: 1/-1;
   }
-  .recent td:last-child > a {
-    display: flex;
-    justify-content: center;
-    border-radius: 8px;
-    background: #fff3f6;
-    margin-top: 5px;
-  }
-  .recent td:last-child > a:after {
-    content: " PDF";
-  }
   .person span {
     display: none;
   }
@@ -670,7 +664,6 @@
   }
   .receipt-actions {
     margin-top: 6px;
-    flex-wrap: wrap;
   }
   .receipt-actions a {
     flex: 1 0 auto;
