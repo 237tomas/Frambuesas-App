@@ -1,6 +1,6 @@
 # Frambuesas App Nube
 
-Aplicación web para gestionar clientes y compartir comprobantes JPG de compras de frambuesa, mora, arándano y frutilla.
+Aplicación web para gestionar clientes y compartir comprobantes PNG de compras de frambuesa, mora, arándano y frutilla.
 
 La app permite:
 
@@ -8,8 +8,8 @@ La app permite:
 - Fijar los precios por kilo en Inicio. Cada fruta mantiene el último precio guardado hasta que se cambie.
 - Elegir una fruta por compra y usar su precio vigente o un precio personalizado para esa entrega. Los cambios de precio conservan los comprobantes emitidos y los montos pendientes.
 - Editar y activar/desactivar clientes.
-- Ver comprobantes nuevos y anteriores en JPG y descargarlos en PNG optimizado.
-- Usar **WhatsApp** para abrir el chat del cliente con el mensaje y el enlace al JPG listos para enviar.
+- Ver comprobantes nuevos y anteriores y descargarlos en PNG optimizado.
+- Usar **WhatsApp** para abrir el chat del cliente con el mensaje y el enlace al PNG listos para enviar.
 - Subir los PDFs a Supabase Storage.
 - Consultar historial de comprobantes por cliente y de forma global.
 - Compartir comprobantes mediante links cortos como `/c/[code]`.
@@ -127,9 +127,9 @@ Los PDFs se suben con rutas similares a:
 clientes/{clienteId}/{folio}.pdf
 ```
 
-La ruta privada `/comprobantes/[id]/imagen` verifica la sesión y que el comprobante siga vigente. Convierte el PDF en memoria a 1080 px de ancho. La vista y los enlaces cortos muestran un JPG. Con `?accion=descargar`, tanto esta ruta como la antigua ruta `/pdf` entregan un PNG de hasta 128 colores. Cualquier persona con el enlace corto puede ver el JPG mientras el comprobante esté vigente.
+Las rutas privadas `/comprobantes/[id]/imagen` y `/comprobantes/[id]/pdf` verifican la sesión y la vigencia del comprobante. La vista, la descarga y los enlaces cortos de WhatsApp usan el mismo PNG de 1080 px de ancho y hasta 128 colores. Con `?accion=descargar` la imagen se entrega como archivo adjunto. Cualquier persona con el enlace corto puede ver la imagen mientras el comprobante esté vigente.
 
-El bucket puede ser privado porque la app usa `SUPABASE_SERVICE_ROLE_KEY` desde el servidor y genera URLs firmadas temporales para la vista original del PDF.
+El servidor lee el PDF original del bucket privado con `SUPABASE_SERVICE_ROLE_KEY` y genera el PNG en memoria.
 
 ## Scripts
 

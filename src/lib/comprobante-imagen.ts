@@ -4,7 +4,7 @@ import sharp from "sharp";
 const ancho = 1080;
 let motor: Promise<PDFiumLibrary> | undefined;
 
-export async function generarImagenComprobante(pdf: Uint8Array, formato: "png" | "jpg") {
+export async function generarImagenComprobante(pdf: Uint8Array) {
   motor ??= PDFiumLibrary.init({ disableBase64Warning: true }).catch((error) => {
     motor = undefined;
     throw error;
@@ -31,11 +31,7 @@ export async function generarImagenComprobante(pdf: Uint8Array, formato: "png" |
     const imagen = sharp(partes.length === 1 ? partes[0] : Buffer.concat(partes), {
       raw: { width: ancho, height: alto, channels: 4 },
     }).flatten({ background: "white" });
-    if (formato === "png") {
-      return imagen.png({ palette: true, colours: 128, compressionLevel: 9, dither: 0 }).toBuffer();
-    }
-    const jpg = await imagen.jpeg({ quality: 82 }).toBuffer();
-    return jpg.length <= 200_000 ? jpg : imagen.jpeg({ quality: 74, mozjpeg: true }).toBuffer();
+    return imagen.png({ palette: true, colours: 128, compressionLevel: 9, dither: 0 }).toBuffer();
   } finally {
     documento.destroy();
   }

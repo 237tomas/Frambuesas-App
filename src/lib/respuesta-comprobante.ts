@@ -8,12 +8,11 @@ export async function responderImagen(item: { storagePath: string; folio: string
     const { data, error } = await getSupabaseAdminClient().storage
       .from(getComprobantesBucket()).download(item.storagePath);
     if (error) throw error;
-    const formato = descargar ? "png" : "jpg";
-    const imagen = await generarImagenComprobante(new Uint8Array(await data.arrayBuffer()), formato);
-    const nombre = `comprobante-${encodeURIComponent(item.folio)}.${formato}`;
+    const imagen = await generarImagenComprobante(new Uint8Array(await data.arrayBuffer()));
+    const nombre = `comprobante-${encodeURIComponent(item.folio)}.png`;
     return new Response(new Uint8Array(imagen), {
       headers: {
-        "Content-Type": descargar ? "image/png" : "image/jpeg",
+        "Content-Type": "image/png",
         "Content-Disposition": (descargar ? "attachment" : "inline") + '; filename="' + nombre + '"',
         "Cache-Control": "private, no-store",
         "X-Robots-Tag": "noindex, nofollow, noarchive",

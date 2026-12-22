@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
-import { responderImagen } from "@/lib/respuesta-comprobante";
 import { requireAdmin } from "@/lib/admin-auth";
+import { responderImagen } from "@/lib/respuesta-comprobante";
 import { getPublicAppUrl, isExternallyReachableAppUrl } from "@/lib/app-url";
 import { buildWhatsappMessage, formatCLP, normalizePhoneForWa } from "@/lib/comprobante-ui";
 import { prisma } from "@/lib/prisma";
-import { getComprobantesBucket, getSupabaseAdminClient, hasSupabaseAdminEnv } from "@/lib/supabase-admin";
+import { hasSupabaseAdminEnv } from "@/lib/supabase-admin";
+import { nuevoCodigoComprobante } from "@/lib/comprobante-links";
 import { formatFechaChile } from "@/lib/timezone";
 
 function redirectPrivate(url: string) {
@@ -32,33 +33,38 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   });
   if (!item) return new Response("Comprobante no encontrado.", { status: 404 });
 
-  if (action === "descargar") return responderImagen(item, true);
+  if (!hasSupabaseAdminEnv()) return new Response("Comprobante no disponible.", { status: 503 });
 
-  const appUrl = getPublicAppUrl();
-  let link: string;
-  if (share && item.shortCode && isExternallyReachableAppUrl(appUrl)) {
-    link = `${appUrl}/c/${item.shortCode}`;
-  } else {
-    if (!hasSupabaseAdminEnv()) return new Response("PDF no disponible.", { status: 503 });
-    const { data, error } = await getSupabaseAdminClient().storage
-      .from(getComprobantesBucket())
-      .createSignedUrl(item.storagePath, 3600,
-        action === "ver" ? undefined : { download: `comprobante-${item.folio}.pdf` });
-    if (error || !data?.signedUrl) {
-      return new Response("No se pudo abrir el PDF. Vuelve a intentarlo.", { status: 502 });
-    }
-    link = data.signedUrl;
-  }
-  if (!share) return redirectPrivate(link);
+  if (!share) return responderImagen(item, action === "descargar");
 
   const phone = normalizePhoneForWa(item.cliente.telefonoWhatsapp);
-  if (!phone) return new Response("Cliente sin teléfono.", { status: 422 });
+  if (!phone) return new Response("Revisa el teléfono WhatsApp del cliente.", { status: 422 });
+  const appUrl = getPublicAppUrl();
+  if (!isExternallyReachableAppUrl(appUrl)) {
+    return new Response("Configura la dirección pública de la aplicación.", { status: 503 });
+  }
+
+  let code = item.shortCode;
+  if (!code) {
+    // Dos aperturas simultáneas deben compartir el mismo enlace histórico.
+    await prisma.comprobante.updateMany({
+      where: { id, shortCode: null, anuladoEn: null },
+      data: { shortCode: nuevoCodigoComprobante() },
+    });
+    const actualizado = await prisma.comprobante.findUnique({
+      where: { id, anuladoEn: null },
+      select: { shortCode: true },
+    });
+    if (!actualizado?.shortCode) return new Response("Comprobante no disponible.", { status: 404 });
+    code = actualizado.shortCode;
+  }
+
   const message = buildWhatsappMessage({
     nombre: item.cliente.nombre,
     folio: item.folio,
     total: formatCLP(item.montoTotal),
     fecha: formatFechaChile(item.createdAt),
-    link,
+    link: `${appUrl}/c/${encodeURIComponent(code)}`,
   });
   return redirectPrivate(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`);
 }
