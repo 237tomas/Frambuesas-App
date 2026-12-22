@@ -6,7 +6,8 @@ import { buildWhatsappMessage, formatCLP, normalizePhoneForWa } from "@/lib/comp
 import { prisma } from "@/lib/prisma";
 import { hasSupabaseAdminEnv } from "@/lib/supabase-admin";
 import { nuevoCodigoComprobante } from "@/lib/comprobante-links";
-import { formatFechaChile } from "@/lib/timezone";
+import { nombreProducto } from "@/lib/productos";
+import { CHILE_TIME_ZONE } from "@/lib/timezone";
 
 function redirectPrivate(url: string) {
   return NextResponse.redirect(url, {
@@ -27,7 +28,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const item = await prisma.comprobante.findUnique({
     where: { id, anuladoEn: null },
     select: {
-      storagePath: true, folio: true, shortCode: true, montoTotal: true, createdAt: true,
+      producto: true, storagePath: true, folio: true, shortCode: true, montoTotal: true, createdAt: true,
       cliente: share && { select: { nombre: true, telefonoWhatsapp: true } },
     },
   });
@@ -61,9 +62,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const message = buildWhatsappMessage({
     nombre: item.cliente.nombre,
-    folio: item.folio,
+    producto: nombreProducto[item.producto],
     total: formatCLP(item.montoTotal),
-    fecha: formatFechaChile(item.createdAt),
+    fecha: item.createdAt.toLocaleDateString("es-ES", {
+      timeZone: CHILE_TIME_ZONE, day: "2-digit", month: "2-digit", year: "numeric",
+    }),
     link: `${appUrl}/c/${encodeURIComponent(code)}`,
   });
   return redirectPrivate(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`);

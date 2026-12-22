@@ -1,3 +1,4 @@
+import { nuevoCodigoComprobante } from "./comprobante-links";
 import { datosPago } from "./estado-pago";
 import type { MetodoPago, Producto } from "@/generated/prisma/enums";
 import { calcularPago, type Pesaje } from "./pago";
@@ -33,18 +34,9 @@ function buildFolio(date: Date): string {
   return `CP-${year}${pad(month)}${pad(day)}-${pad(hour)}${pad(minute)}${pad(second)}-${rnd}`;
 }
 
-function buildShortCode(length = 8): string {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
-  let result = "";
-  for (let i = 0; i < length; i += 1) {
-    result += alphabet[randomInt(alphabet.length)];
-  }
-  return result;
-}
-
 async function createUniqueShortCode(): Promise<string> {
   for (let attempt = 0; attempt < 8; attempt += 1) {
-    const code = buildShortCode(8);
+    const code = nuevoCodigoComprobante();
     const existing = await prisma.comprobante.findUnique({
       where: { shortCode: code },
       select: { id: true },

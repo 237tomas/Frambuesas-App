@@ -35,27 +35,29 @@ export function parseDateEnd(value: string | undefined): Date | null {
 }
 
 export function normalizePhoneForWa(phone: string): string {
-  return phone.replace(/\D/g, "");
+  const digits = phone.replace(/\D/g, "").replace(/^00/, "");
+  if (/^9\d{8}$/.test(digits) && !phone.trim().startsWith("+")) return "56" + digits;
+  return /^[1-9]\d{7,14}$/.test(digits) ? digits : "";
 }
 
 export function buildWhatsappMessage(params: {
   nombre: string;
-  folio: string;
+  producto: string;
   total: string;
   fecha: string;
   link: string;
 }): string {
   return [
-    `Hola ${params.nombre},`,
+    `¡Hola, ${params.nombre}! 👋`,
     "",
-    "Te compartimos tu comprobante:",
-    `*Folio:* ${params.folio}`,
-    `*Total:* ${params.total}`,
-    `*Fecha:* ${params.fecha}`,
+    `Te compartimos tu comprobante de entrega de ${params.producto.toLowerCase()}s.`,
     "",
-    "Puedes verlo o descargarlo aqui:",
+    `📅 Fecha · ${params.fecha}`,
+    `💰 Total · ${params.total}`,
+    "",
+    "👇 Revisa tu comprobante aquí",
     params.link,
     "",
-    "Gracias por confiar en Frambuesas App.",
+    "¡Muchas gracias! 🍓",
   ].join("\n");
 }

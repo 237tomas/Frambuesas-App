@@ -421,10 +421,10 @@ export function FormCompra({
             {pending
               ? "Generando…"
               : cambio && !personalizado && diario
-                ? "Confirmar " + formatCLP(diario) + "/kg y generar PDF"
+                ? "Confirmar " + formatCLP(diario) + "/kg y generar comprobante"
                 : pesoCambio && bandejas > 0
-                  ? "Confirmar peso y generar PDF"
-                  : "Generar y subir PDF"}
+                  ? "Confirmar peso y generar comprobante"
+                  : "Generar comprobante"}
           </button>
         </div>
       </fieldset>
@@ -434,7 +434,7 @@ export function FormCompra({
         className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-5 text-zinc-900 shadow-xl backdrop:bg-zinc-950/45"
       >
         <h2 id="confirmar-compra" className="text-xl font-bold">
-          ¿Registrar la compra y subir el PDF?
+          ¿Registrar la compra y generar el comprobante?
         </h2>
         <p className="mt-3 break-words font-semibold">{seleccionado?.nombre}</p>
         <p className="text-sm text-zinc-600">{seleccionado?.rut}</p>
@@ -468,7 +468,7 @@ export function FormCompra({
             disabled={pending || registrada}
             className="min-h-12 rounded-xl bg-rose-600 px-4 font-semibold text-white hover:bg-rose-700"
           >
-            {inmediato ? "Confirmo que ya pagué y deseo generar el PDF" : "Confirmar y subir PDF"}
+            {inmediato ? "Confirmo que ya pagué y deseo generar el comprobante" : "Confirmar y generar comprobante"}
           </button>
         </div>
       </dialog>
