@@ -68,7 +68,7 @@ async function loadPanel(now: Date) {
       select: {
         id: true,
         createdAt: true,
-        producto: true, kilos: true,
+        producto: true, kilos: true, bandejas: true,
         montoTotal: true,
         folio: true, pagadoEn: true, metodoPago: true, fechaProgramada: true,
         cliente: { select: { nombre: true } },
@@ -276,7 +276,7 @@ export default async function Home() {
               <tr>
                 <th>Cliente</th>
                 <th>Fecha</th>
-                <th>Kilos</th>
+                <th>Kilos y bandejas</th>
                 <th>Total</th>
                 <th>Acciones</th>
               </tr>
@@ -303,7 +303,10 @@ export default async function Home() {
                     <td data-label="Fecha">
                       {dateLabel.format(item.createdAt)}
                     </td>
-                    <td data-label="Kilos">{nombreProducto[item.producto]} · {kilos.format(item.kilos)} kg</td>
+                    <td data-label="Kilos y bandejas">
+                      {nombreProducto[item.producto]} · {kilos.format(item.kilos)} kg
+                      <div>{bandejasTexto(item.bandejas)}</div>
+                    </td>
                     <td data-label="Total">
                       <b>{formatCLP(item.montoTotal)}</b>
                     </td>

@@ -186,7 +186,7 @@ export default async function ComprobantesGlobalPage({
                       Cliente
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                      Folio
+                      Kilogramos
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500">
                       Bandejas
@@ -217,8 +217,8 @@ export default async function ComprobantesGlobalPage({
                             ? `${cliente.nombre} (${cliente.rut})`
                             : "Cliente no disponible"}
                         </td>
-                        <td data-label="Folio" className="px-4 py-3 text-sm font-medium text-zinc-900">{item.folio}<small className="block">{nombreProducto[item.producto]}</small>
-                          {papelera && <small className="block">{item.kilos.toLocaleString("es-CL")} kg</small>}
+                        <td data-label="Kilogramos" className="px-4 py-3 text-sm font-medium tabular-nums text-zinc-900">
+                          <span>{item.kilos.toLocaleString("es-CL")} kg · {nombreProducto[item.producto]}</span>
                         </td>
                         <td data-label="Bandejas" className="px-4 py-3 text-sm tabular-nums text-zinc-700">
                           {item.bandejas.toLocaleString("es-CL")}
