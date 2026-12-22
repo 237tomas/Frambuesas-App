@@ -189,6 +189,9 @@ export default async function ComprobantesGlobalPage({
                       Folio
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                      Bandejas
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500">
                       Total
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500">
@@ -216,6 +219,9 @@ export default async function ComprobantesGlobalPage({
                         </td>
                         <td data-label="Folio" className="px-4 py-3 text-sm font-medium text-zinc-900">{item.folio}<small className="block">{nombreProducto[item.producto]}</small>
                           {papelera && <small className="block">{item.kilos.toLocaleString("es-CL")} kg</small>}
+                        </td>
+                        <td data-label="Bandejas" className="px-4 py-3 text-sm tabular-nums text-zinc-700">
+                          {item.bandejas.toLocaleString("es-CL")}
                         </td>
                         <td data-label="Total" className="px-4 py-3 text-sm text-zinc-700">{formatCLP(item.montoTotal)}<EstadoPago item={item} /></td>
                         <td data-label="Emisión" className="px-4 py-3 text-sm text-zinc-700">

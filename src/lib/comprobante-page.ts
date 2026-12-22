@@ -11,7 +11,7 @@ export async function getComprobantePage(filtros: Prisma.ComprobanteWhereInput, 
     take: PAGE_SIZE,
     skip: (number - 1) * PAGE_SIZE,
     select: {
-      id: true, anuladoEn: true, clienteId: true, createdAt: true, kilos: true, producto: true,
+      id: true, anuladoEn: true, clienteId: true, createdAt: true, kilos: true, bandejas: true, producto: true,
       montoTotal: true, folio: true, pagadoEn: true, metodoPago: true, fechaProgramada: true,
     },
   });
