@@ -5,24 +5,13 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   ADMIN_SESSION_COOKIE,
+  ADMIN_SESSION_SECONDS,
   createAdminSessionToken,
   hasValidAdminSession,
+  hasUsableAdminPassword,
 } from "@/lib/admin-session";
 
-const SESSION_MAX_AGE_SECONDS = 60 * 60 * 12;
-
-function hasUsableAdminPassword(): boolean {
-  return Boolean(process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.length >= 11);
-}
-
-function hasUsableSessionSecret(): boolean {
-  const secret = process.env.ADMIN_SESSION_SECRET;
-  return Boolean(secret && secret.length >= 32);
-}
-
-export function isAdminAuthConfigured(): boolean {
-  return hasUsableAdminPassword() && hasUsableSessionSecret();
-}
+export { isAdminAuthConfigured } from "@/lib/admin-session";
 
 export function matchesAdminPassword(candidate: string): boolean {
   const expected = process.env.ADMIN_PASSWORD;
@@ -48,7 +37,7 @@ export async function createAdminSession(): Promise<void> {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
-    maxAge: SESSION_MAX_AGE_SECONDS,
+    maxAge: ADMIN_SESSION_SECONDS,
     path: "/",
   });
 }

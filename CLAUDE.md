@@ -49,7 +49,7 @@ npx prisma migrate deploy                           # apply migrations (also run
 Password-based single-admin auth, no user accounts.
 
 - **`src/proxy.ts`** is the Next.js 16 middleware (this version names the file `proxy.ts`, not `middleware.ts`). Its `matcher` gates `/`, `/clientes/*`, `/compras/*`, `/comprobantes/*`, `/flujo-caja/*`, redirecting unauthenticated requests to `/login`.
-- **`src/lib/admin-session.ts`** — signs/verifies a JWT (jose, HS256) stored in the `frambuesas_admin_session` httpOnly cookie, 12h expiry. Requires `ADMIN_SESSION_SECRET` (≥32 chars).
+- **`src/lib/admin-session.ts`** — signs/verifies a JWT (jose, HS256) stored in the `frambuesas_admin_session` httpOnly cookie, 90-day expiry. Changing `ADMIN_SESSION_SECRET` (≥32 chars) or `ADMIN_PASSWORD` revokes existing sessions.
 - **`src/lib/admin-auth.ts`** — `matchesAdminPassword` (constant-time compare against `ADMIN_PASSWORD`, ≥11 chars) and **`requireAdmin()`**, which redirects to `/login` if unauthenticated. Call `requireAdmin()` at the top of every Server Action and protected page/service — the proxy is defense-in-depth, not the only check.
 - **`src/lib/login-rate-limit.ts`** — in-memory, best-effort brute-force limiter (8 failed attempts / 15 min, keyed by `x-forwarded-for`). `login/actions.ts` checks it before verifying the password and clears it on success. Per-process only — it does **not** span Vercel serverless instances, so treat it as a speed bump, not a hard guarantee.
 

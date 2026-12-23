@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { ADMIN_SESSION_DAYS } from "@/lib/admin-session";
 import { iniciarSesion } from "./actions";
 import { CampoContrasena } from "./campo-contrasena";
 
@@ -44,7 +45,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           Acceso administrador
         </h1>
         <p className="mt-3 text-sm text-zinc-600">
-          Ingresa la contraseña para gestionar clientes y comprobantes.
+          Recordaremos este navegador durante {ADMIN_SESSION_DAYS} días.
+          Si compartes el dispositivo, cierra sesión al terminar.
         </p>
 
         {errorMessage ? (

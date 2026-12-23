@@ -1,24 +1,39 @@
 import { SignJWT, jwtVerify } from "jose";
 
 export const ADMIN_SESSION_COOKIE = "frambuesas_admin_session";
+export const ADMIN_SESSION_DAYS = 90;
+export const ADMIN_SESSION_SECONDS = ADMIN_SESSION_DAYS * 24 * 60 * 60;
 const SESSION_ISSUER = "frambuesas-app-nube";
 const SESSION_AUDIENCE = "admin";
 
-function getSessionKey(): Uint8Array | null {
-  const secret = process.env.ADMIN_SESSION_SECRET;
+export function hasUsableAdminPassword(): boolean {
+  return Boolean(process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.length >= 11);
+}
 
-  if (!secret || secret.length < 32) {
+function hasUsableSessionSecret(): boolean {
+  const secret = process.env.ADMIN_SESSION_SECRET;
+  return Boolean(secret && secret.length >= 32);
+}
+
+export function isAdminAuthConfigured(): boolean {
+  return hasUsableAdminPassword() && hasUsableSessionSecret();
+}
+
+function getSessionKey(): Uint8Array | null {
+  if (!isAdminAuthConfigured()) {
     return null;
   }
 
-  return new TextEncoder().encode(secret);
+  // Rotar cualquiera de las dos credenciales revoca las sesiones recordadas.
+  const credentials = [process.env.ADMIN_SESSION_SECRET, process.env.ADMIN_PASSWORD];
+  return new TextEncoder().encode(JSON.stringify(credentials));
 }
 
 export async function createAdminSessionToken(): Promise<string> {
   const key = getSessionKey();
 
   if (!key) {
-    throw new Error("ADMIN_SESSION_SECRET must contain at least 32 characters.");
+    throw new Error("Credenciales de administrador sin configurar.");
   }
 
   return new SignJWT({ role: "admin" })
@@ -27,7 +42,7 @@ export async function createAdminSessionToken(): Promise<string> {
     .setIssuer(SESSION_ISSUER)
     .setAudience(SESSION_AUDIENCE)
     .setIssuedAt()
-    .setExpirationTime("12h")
+    .setExpirationTime(`${ADMIN_SESSION_SECONDS}s`)
     .sign(key);
 }
 
