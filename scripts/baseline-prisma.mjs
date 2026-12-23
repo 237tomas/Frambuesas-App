@@ -32,7 +32,7 @@ if (
 ) {
   const ref = "khzvxvnlabyjnkyoxupv";
   if (
-    (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "preview") ||
+    process.env.VERCEL_ENV !== "preview" ||
     databaseUrl.hostname !== "aws-0-us-east-2.pooler.supabase.com" ||
     databaseUrl.username !== `postgres.${ref}` ||
     databaseUrl.search ||
