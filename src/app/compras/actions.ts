@@ -119,6 +119,6 @@ export async function crearCompra(formData: FormData) {
   revalidatePath("/clientes");
   revalidatePath(`/clientes/${result.cliente.id}/comprobantes`);
   return {
-    destino: buildRedirectUrl({ clienteId: result.cliente.id, ok: "creado" }),
+    destino: buildRedirectUrl({ ok: "creado" }),
   };
 }
