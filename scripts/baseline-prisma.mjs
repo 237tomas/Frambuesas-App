@@ -25,6 +25,22 @@ function getSslConfig(hostname) {
 }
 
 const databaseUrl = new URL(connectionString);
+// Nunca iniciar una migración de la demo contra otro proyecto.
+if (process.env.VERCEL_GIT_COMMIT_REF === "demo") {
+  const ref = "khzvxvnlabyjnkyoxupv";
+  if (
+    process.env.VERCEL_ENV !== "preview" ||
+    databaseUrl.hostname !== "aws-0-us-east-2.pooler.supabase.com" ||
+    databaseUrl.username !== `postgres.${ref}` ||
+    databaseUrl.search ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL !== `https://${ref}.supabase.co` ||
+    process.env.SUPABASE_COMPROBANTES_BUCKET !== "comprobantes-demo" ||
+    !process.env.SUPABASE_SERVICE_ROLE_KEY
+  ) {
+    throw new Error("Demo sin conexión aislada. Se canceló la migración.");
+  }
+}
+
 const client = new pg.Client({
   connectionString,
   ...getSslConfig(databaseUrl.hostname),
