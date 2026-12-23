@@ -29,9 +29,9 @@ const links = {
   cash: ["/flujo-caja", "Flujo de caja", Wallet],
 } as const;
 
-function Brand() {
+function Brand({ demo }: { demo: boolean }) {
   return (
-    <Link className="brand" href="/" aria-label="TuttifrutApp">
+    <Link className="brand" href="/" aria-label={demo ? "TuttifrutApp Demo" : "TuttifrutApp"}>
       <svg width="34" height="38" viewBox="0 0 36 40" aria-hidden="true">
         <path
           fill="#258662"
@@ -48,6 +48,7 @@ function Brand() {
       </svg>
       <span>
         Tuttifrut<b>App</b>
+        {demo && <small className="block text-center text-[10px] font-bold tracking-widest text-amber-600">DEMO</small>}
       </span>
     </Link>
   );
@@ -69,7 +70,7 @@ function NavigationProgress() {
   return pending ? <i className="navigation-progress" aria-hidden="true" /> : null;
 }
 
-export function Navigation({ children }: { children: ReactNode }) {
+export function Navigation({ children, demo }: { children: ReactNode; demo: boolean }) {
   const path = usePathname();
   const router = useRouter();
   const themeDialog = useRef<HTMLDialogElement>(null);
@@ -128,7 +129,7 @@ export function Navigation({ children }: { children: ReactNode }) {
   return (
     <div className={small ? "crm compact" : "crm"}>
       <aside className="rail">
-        <Brand />
+        <Brand demo={demo} />
         <nav aria-label="Principal">
           {item("purchase")}
           <p>General</p>
@@ -155,7 +156,7 @@ export function Navigation({ children }: { children: ReactNode }) {
         </footer>
       </aside>
       <header className="mobile-top">
-        <Brand />
+        <Brand demo={demo} />
         <div className="flex items-center">
           {botonTema}
           <Logout />

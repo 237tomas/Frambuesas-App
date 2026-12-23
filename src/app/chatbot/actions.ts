@@ -1,5 +1,6 @@
 "use server";
 
+import { isDemo } from "@/lib/demo";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin-auth";
 import { responderPregunta, type MensajeChat } from "@/lib/chatbot/agente";
@@ -24,6 +25,7 @@ export async function preguntar(entrada: unknown): Promise<RespuestaChat> {
   // así que verificamos el admin aquí también.
   await requireAdmin();
 
+  if (isDemo) return { ok: false, error: "Chat desactivado en la demo." };
   const parsed = entradaSchema.safeParse(entrada);
   if (!parsed.success) {
     return { ok: false, error: "La pregunta no es válida." };

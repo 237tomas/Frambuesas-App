@@ -1,3 +1,4 @@
+import { isDemo } from "./demo";
 import type { Producto } from "@/generated/prisma/enums";
 import { nombreProducto } from "./productos";
 import { CHILE_TIME_ZONE } from "./timezone";
@@ -46,7 +47,7 @@ function dibujarMarca(doc: PDFKit.PDFDocument) {
   doc.restore();
   doc.font(negrita).fontSize(18).fillColor(tinta)
     .text("Tuttifrut", margen + 35, 25, { continued: true })
-    .fillColor(rojo).text("App");
+    .fillColor(rojo).text(isDemo ? "App (DEMO)" : "App");
 }
 
 export function generarComprobantePdfBuffer(

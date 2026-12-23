@@ -1,3 +1,4 @@
+import { isDemo } from "@/lib/demo";
 import { Suspense } from "react";
 import { Navigation } from "./navigation";
 import type { Metadata } from "next";
@@ -20,8 +21,8 @@ export const metadata: Metadata = {
   applicationName: "TuttifrutApp",
   appleWebApp: { title: "TuttifrutApp", capable: false },
   title: {
-    default: "TuttifrutApp",
-    template: "%s · TuttifrutApp",
+    default: isDemo ? "TuttifrutApp · Demo" : "TuttifrutApp",
+    template: isDemo ? "%s · TuttifrutApp · Demo" : "%s · TuttifrutApp",
   },
   description:
     "Gestión de clientes y comprobantes de compra de frutas.",
@@ -63,9 +64,9 @@ export default function RootLayout({
         ` }} />
       </head>
       <body className="min-h-full flex flex-col">
-        <Navigation>{children}</Navigation>
+        <Navigation demo={isDemo}>{children}</Navigation>
         <Suspense fallback={null}>
-          <ChatbotGate />
+          {!isDemo && <ChatbotGate />}
         </Suspense>
       </body>
     </html>

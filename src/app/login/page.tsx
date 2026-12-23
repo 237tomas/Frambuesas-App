@@ -1,3 +1,4 @@
+import { isDemo } from "@/lib/demo";
 import { redirect } from "next/navigation";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { ADMIN_SESSION_DAYS } from "@/lib/admin-session";
@@ -39,7 +40,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-zinc-50 via-white to-zinc-100 px-4 py-10">
       <main className="w-full max-w-md rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl shadow-zinc-200/70 sm:p-8">
         <p className="text-sm font-semibold uppercase tracking-[0.14em] text-zinc-500">
-          TuttifrutApp
+          TuttifrutApp{isDemo && " · Demo"}
         </p>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-zinc-900">
           Acceso administrador
