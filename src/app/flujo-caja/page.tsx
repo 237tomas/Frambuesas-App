@@ -1,3 +1,4 @@
+import { camposFruta, porFruta } from "@/lib/productos";
 import { ventasPeriodo } from "@/lib/ventas";
 import { ComprasSemanales } from "./compras-semanales";
 import { diaChile } from "@/lib/estado-pago";
@@ -64,14 +65,14 @@ export default async function FlujoCajaPage({
       },
       select: {
         createdAt: true,
-        producto: true,
-        kilos: true,
-        montoTotal: true,
+        ...camposFruta,
       },
     }),
     ventasPeriodo(new Date(inicio), new Date(fin)),
   ]);
-  const lotes = agruparCompras(comprobantes, ventas);
+  const lotes = agruparCompras(comprobantes.flatMap(compra =>
+    porFruta(compra).map(linea => ({ ...linea, createdAt: compra.createdAt }))
+  ), ventas);
   const conteo = new Map<string, number>();
   for (const compra of comprobantes) {
     const dia = isoDia(diaChile(compra.createdAt));

@@ -1,3 +1,4 @@
+import { camposFruta, porFruta, frutasCompra } from "@/lib/productos";
 import { ventasPeriodo } from "@/lib/ventas";
 import { ingresoVenta, preciosPorDia } from "@/lib/ganancias";
 import { isoDia, sumarDias } from "@/lib/semana-pagos";
@@ -59,7 +60,7 @@ async function loadPanel(now: Date) {
         },
       },
       select: {
-        createdAt: true, producto: true, kilos: true, bandejas: true, montoTotal: true,
+        createdAt: true, ...camposFruta,
       },
     }),
     prisma.comprobante.findMany({
@@ -69,8 +70,7 @@ async function loadPanel(now: Date) {
       select: {
         id: true,
         createdAt: true,
-        producto: true, kilos: true, bandejas: true,
-        montoTotal: true,
+        ...camposFruta,
         folio: true, pagadoEn: true, metodoPago: true, fechaProgramada: true,
         cliente: { select: { nombre: true } },
       },
@@ -85,10 +85,12 @@ async function loadPanel(now: Date) {
     bucket.kg += row.kilos;
     bucket.bandejas += row.bandejas;
     bucket.total += row.montoTotal;
-    const fruta = bucket.porFruta[row.producto];
-    fruta.costo += row.montoTotal;
-    fruta.kg += row.kilos;
-    fruta.bandejas += row.bandejas;
+    for (const detalle of porFruta(row)) {
+      const fruta = bucket.porFruta[detalle.producto];
+      fruta.costo += detalle.montoTotal;
+      fruta.kg += detalle.kilos;
+      fruta.bandejas += detalle.bandejas;
+    }
   }
   return { week, latest };
 }
@@ -303,7 +305,7 @@ export default async function Home() {
                       {dateLabel.format(item.createdAt)}
                     </td>
                     <td data-label="Kilos y bandejas">
-                      {nombreProducto[item.producto]} · {kilos.format(item.kilos)} kg
+                      {frutasCompra(item)} · {kilos.format(item.kilos)} kg
                       <div>{bandejasTexto(item.bandejas)}</div>
                     </td>
                     <td data-label="Total">

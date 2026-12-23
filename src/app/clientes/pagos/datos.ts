@@ -1,3 +1,4 @@
+import { camposFruta } from "@/lib/productos";
 import { prisma } from "@/lib/prisma";
 import { diaChile } from "@/lib/estado-pago";
 import { semanaPagos } from "@/lib/semana-pagos";
@@ -20,7 +21,7 @@ export async function pagosSemana(fecha: string | undefined, consulta: string) {
       select: {
         id: true, folio: true, clienteId: true, modalidadPago: true,
         pagadoEn: true, metodoPago: true, createdAt: true,
-        producto: true, kilos: true, precioKilo: true, montoTotal: true,
+        ...camposFruta,
         cliente: { select: { nombre: true, rut: true, telefonoWhatsapp: true } },
       },
       orderBy: [{ cliente: { nombre: "asc" } }, { createdAt: "asc" }],

@@ -1,26 +1,24 @@
 import { isDemo } from "./demo";
-import type { Producto } from "@/generated/prisma/enums";
+import type { LineaFruta } from "./productos";
 import { nombreProducto } from "./productos";
 import { CHILE_TIME_ZONE } from "./timezone";
-import { kg, kgPagables, type Pesaje } from "./pago";
+import { kg, kgPagables, type PesajeProducto } from "./pago";
 import { formatCLP } from "./comprobante-ui";
 import { type datosPago, fechaPago, medios } from "./estado-pago";
 import PDFDocument from "pdfkit";
 
 type ComprobantePdfInput = {
   registroPago: ReturnType<typeof datosPago>;
-  producto: Producto;
+  lineas: LineaFruta[];
   folio: string;
   fechaIso: string;
   clienteNombre: string;
   clienteRut: string;
   kilos: number;
   bruto: number;
-  pesajes: Pesaje[];
-  tara: number;
+  pesajes: PesajeProducto[];
   bandejas: number;
   gramosBandeja: number;
-  precioKilo: number;
   montoTotal: number;
   observaciones: string | null;
 };
@@ -80,11 +78,16 @@ export function generarComprobantePdfBuffer(
       doc.font(fuente).fontSize(tamano).heightOfString(valor, opciones);
 
     const margenInferior = 16;
-    const inicio = 279 + altoTexto(input.clienteNombre, negrita, 16)
+    const mixta = input.lineas.length > 1;
+    const desglose = input.lineas.map(l =>
+      `${nombreProducto[l.producto]} · ${kgPagables(l.kilos)} × ${formatCLP(l.precioKilo)}/kg = ${formatCLP(l.montoTotal)}`
+    ).join("\n");
+    const extra = mixta ? altoTexto(desglose, normal, 12) + 12 : 0;
+    const inicio = 279 + extra + altoTexto(input.clienteNombre, negrita, 16)
       + altoTexto(rut, normal, 13, { width: contenido, lineGap: 0 }) + 22;
     const detalle = input.pesajes.length > 1
-      ? input.pesajes.map(({ kilos, bandejas }, i) =>
-          `Pesaje ${i + 1} · ${kg(kilos)} brutos · ${bandejas} ${bandejas === 1 ? "bandeja" : "bandejas"}`
+      ? input.pesajes.map(({ kilos, bandejas, producto }, i) =>
+          `Pesaje ${i + 1}${mixta ? " · " + nombreProducto[producto] : ""} · ${kg(kilos)} brutos · ${bandejas} ${bandejas === 1 ? "bandeja" : "bandejas"}`
         ).join("\n")
       : "";
     const yDetalle = inicio + 22;
@@ -106,7 +109,7 @@ export function generarComprobantePdfBuffer(
 
     dibujarMarca(doc);
     doc.font(negrita).fontSize(15).fillColor(tinta)
-      .text("Comprobante de entrega · " + nombreProducto[input.producto], margen, 61);
+      .text("Comprobante de entrega · " + (mixta ? "Varias frutas" : nombreProducto[input.lineas[0].producto]), margen, 61);
     doc.font(normal).fontSize(12).fillColor(gris)
       .text("Folio " + input.folio, margen, 85)
       .text(fecha, margen, 102);
@@ -117,10 +120,11 @@ export function generarComprobantePdfBuffer(
       .text(input.registroPago.pagadoEn ? "Total pagado" : "Total a pagar", margen, 144, centro)
       .fontSize(34).text(formatCLP(input.montoTotal), margen, 165, centro);
     doc.font(normal).fontSize(14).fillColor(tinta)
-      .text(kgPagables(input.kilos) + " × " + formatCLP(input.precioKilo) + "/kg", margen, 211, centro);
+      .text(mixta ? kgPagables(input.kilos) + " netos" : kgPagables(input.kilos) + " × " + formatCLP(input.lineas[0].precioKilo) + "/kg", margen, 211, centro);
 
-    doc.font(negrita).fontSize(12).fillColor(rojo).text("PRODUCTOR", margen, 259);
-    doc.fontSize(16).fillColor(tinta).text(input.clienteNombre, margen, 279, texto);
+    if (mixta) doc.font(normal).fontSize(12).fillColor(tinta).text(desglose, margen, 252, texto);
+    doc.font(negrita).fontSize(12).fillColor(rojo).text("PRODUCTOR", margen, 259 + extra);
+    doc.fontSize(16).fillColor(tinta).text(input.clienteNombre, margen, 279 + extra, texto);
     doc.font(normal).fontSize(13).fillColor(gris).text(rut, margen);
     doc.font(negrita).fontSize(12).fillColor(rojo).text("PESAJE", margen, inicio);
 

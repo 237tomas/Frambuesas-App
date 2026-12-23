@@ -177,11 +177,11 @@ export type IntWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedIntFilter<$PrismaModel>
 }
 
-export type EnumProductoFilter<$PrismaModel = never> = {
-  equals?: $Enums.Producto | Prisma.EnumProductoFieldRefInput<$PrismaModel>
-  in?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel>
-  notIn?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumProductoFilter<$PrismaModel> | $Enums.Producto
+export type EnumProductoNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.Producto | Prisma.EnumProductoFieldRefInput<$PrismaModel> | null
+  in?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumProductoNullableFilter<$PrismaModel> | $Enums.Producto | null
 }
 
 export type EnumModalidadPagoNullableFilter<$PrismaModel = never> = {
@@ -220,14 +220,14 @@ export type FloatFilter<$PrismaModel = never> = {
   not?: Prisma.NestedFloatFilter<$PrismaModel> | number
 }
 
-export type EnumProductoWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.Producto | Prisma.EnumProductoFieldRefInput<$PrismaModel>
-  in?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel>
-  notIn?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumProductoWithAggregatesFilter<$PrismaModel> | $Enums.Producto
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumProductoFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumProductoFilter<$PrismaModel>
+export type EnumProductoNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Producto | Prisma.EnumProductoFieldRefInput<$PrismaModel> | null
+  in?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumProductoNullableWithAggregatesFilter<$PrismaModel> | $Enums.Producto | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumProductoNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumProductoNullableFilter<$PrismaModel>
 }
 
 export type EnumModalidadPagoNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -278,6 +278,23 @@ export type FloatWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedFloatFilter<$PrismaModel>
   _min?: Prisma.NestedFloatFilter<$PrismaModel>
   _max?: Prisma.NestedFloatFilter<$PrismaModel>
+}
+
+export type EnumProductoFilter<$PrismaModel = never> = {
+  equals?: $Enums.Producto | Prisma.EnumProductoFieldRefInput<$PrismaModel>
+  in?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProductoFilter<$PrismaModel> | $Enums.Producto
+}
+
+export type EnumProductoWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Producto | Prisma.EnumProductoFieldRefInput<$PrismaModel>
+  in?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProductoWithAggregatesFilter<$PrismaModel> | $Enums.Producto
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumProductoFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumProductoFilter<$PrismaModel>
 }
 
 export type NestedStringFilter<$PrismaModel = never> = {
@@ -456,11 +473,11 @@ export type NestedFloatFilter<$PrismaModel = never> = {
   not?: Prisma.NestedFloatFilter<$PrismaModel> | number
 }
 
-export type NestedEnumProductoFilter<$PrismaModel = never> = {
-  equals?: $Enums.Producto | Prisma.EnumProductoFieldRefInput<$PrismaModel>
-  in?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel>
-  notIn?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumProductoFilter<$PrismaModel> | $Enums.Producto
+export type NestedEnumProductoNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.Producto | Prisma.EnumProductoFieldRefInput<$PrismaModel> | null
+  in?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumProductoNullableFilter<$PrismaModel> | $Enums.Producto | null
 }
 
 export type NestedEnumModalidadPagoNullableFilter<$PrismaModel = never> = {
@@ -488,14 +505,14 @@ export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
 }
 
-export type NestedEnumProductoWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.Producto | Prisma.EnumProductoFieldRefInput<$PrismaModel>
-  in?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel>
-  notIn?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumProductoWithAggregatesFilter<$PrismaModel> | $Enums.Producto
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumProductoFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumProductoFilter<$PrismaModel>
+export type NestedEnumProductoNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Producto | Prisma.EnumProductoFieldRefInput<$PrismaModel> | null
+  in?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumProductoNullableWithAggregatesFilter<$PrismaModel> | $Enums.Producto | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumProductoNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumProductoNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumModalidadPagoNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -546,6 +563,23 @@ export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedFloatFilter<$PrismaModel>
   _min?: Prisma.NestedFloatFilter<$PrismaModel>
   _max?: Prisma.NestedFloatFilter<$PrismaModel>
+}
+
+export type NestedEnumProductoFilter<$PrismaModel = never> = {
+  equals?: $Enums.Producto | Prisma.EnumProductoFieldRefInput<$PrismaModel>
+  in?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProductoFilter<$PrismaModel> | $Enums.Producto
+}
+
+export type NestedEnumProductoWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.Producto | Prisma.EnumProductoFieldRefInput<$PrismaModel>
+  in?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel>
+  notIn?: $Enums.Producto[] | Prisma.ListEnumProductoFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProductoWithAggregatesFilter<$PrismaModel> | $Enums.Producto
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumProductoFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumProductoFilter<$PrismaModel>
 }
 
 

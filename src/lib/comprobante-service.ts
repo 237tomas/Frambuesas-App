@@ -1,7 +1,7 @@
 import { nuevoCodigoComprobante } from "./comprobante-links";
 import { datosPago } from "./estado-pago";
-import type { MetodoPago, Producto } from "@/generated/prisma/enums";
-import { calcularPago, type Pesaje } from "./pago";
+import type { MetodoPago } from "@/generated/prisma/enums";
+import { cotizarCompra, type PesajeProducto, type Tarifas } from "./pago";
 import { randomInt } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
@@ -13,16 +13,12 @@ import {
 import { getChileDateParts } from "@/lib/timezone";
 
 type CrearComprobanteInput = {
-  producto: Producto;
-  sabado?: string;
+  sabado: string;
   opcionPago: MetodoPago | "SABADO";
   clienteId: string;
-  kilos: number;
-  precioKilo: number;
-  pesajes: Pesaje[];
-  bandejas?: number;
-  gramosBandeja?: number;
-  modoPrecio: "dia" | "personalizado";
+  tarifas: Tarifas;
+  pesajes: PesajeProducto[];
+  gramosBandeja: number;
   observaciones: string | null;
 };
 
@@ -55,25 +51,36 @@ export async function crearComprobanteParaCliente(
 ) {
   await requireAdmin();
 
-  const diario = input.modoPrecio === "dia";
-  const bandejas = input.bandejas ?? 0;
-  const gramosBandeja = bandejas ? (input.gramosBandeja ?? 0) : 0;
-  const [cliente, vigente, peso] = await Promise.all([
+  const { grupos, totales, pago } = cotizarCompra(
+    input.pesajes,
+    input.gramosBandeja,
+    input.tarifas,
+  );
+  if (!pago || totales.kilos === undefined) {
+    return { ok: false as const, reason: "validacion" as const };
+  }
+  const bandejas = totales.bandejas;
+  const gramosBandeja = bandejas ? input.gramosBandeja : 0;
+  const diarios = grupos.filter((g) => g.modoPrecio === "dia");
+  const [cliente, vigentes, peso] = await Promise.all([
     prisma.cliente.findUnique({ where: { id: input.clienteId } }),
-    diario ? prisma.precioDia.findUnique({ where: { producto: input.producto } }) : null,
+    diarios.length ? prisma.precioDia.findMany() : [],
     bandejas ? prisma.pesoBandeja.findUnique({ where: { id: 1 } }) : null,
   ]);
   if (!cliente) {
     return { ok: false as const, reason: "cliente-no-encontrado" as const };
   }
 
-  if (diario && vigente?.precioKilo !== input.precioKilo) {
-    return {
-      ok: false as const,
-      cliente,
-      reason: "precio" as const,
-      precio: vigente?.precioKilo ?? null,
-    };
+  for (const { producto, precioKilo } of diarios) {
+    const precio =
+      vigentes.find((v) => v.producto === producto)?.precioKilo ?? null;
+    if (precio !== precioKilo)
+      return {
+        ok: false as const,
+        reason: "precio" as const,
+        producto,
+        precio,
+      };
   }
 
   if (bandejas && peso?.gramos !== gramosBandeja) {
@@ -84,18 +91,21 @@ export async function crearComprobanteParaCliente(
       gramos: peso?.gramos ?? null,
     };
   }
-  const pago = calcularPago(
-    input.kilos,
-    bandejas,
-    gramosBandeja,
-    input.precioKilo,
-  );
-  if (!pago)
-    return { ok: false as const, cliente, reason: "validacion" as const };
+  const lineas = grupos.map((g) => ({
+    producto: g.producto,
+    precioKilo: g.precioKilo,
+    bandejas: g.bandejas,
+    kilos: g.pago!.kilos,
+    montoTotal: g.pago!.montoTotal,
+  }));
+  const unica = lineas.length === 1 ? lineas[0] : null;
   const now = new Date();
   const registroPago = datosPago(input.opcionPago, now);
-  if (input.sabado !== undefined && registroPago.fechaProgramada &&
-      registroPago.fechaProgramada.toISOString() !== input.sabado) {
+  if (
+    input.sabado !== undefined &&
+    registroPago.fechaProgramada &&
+    registroPago.fechaProgramada.toISOString() !== input.sabado
+  ) {
     return { ok: false as const, cliente, reason: "fecha" as const };
   }
   const folio = buildFolio(now);
@@ -107,17 +117,16 @@ export async function crearComprobanteParaCliente(
   const pdfBuffer = await generarComprobantePdfBuffer({
     folio,
     registroPago,
-    bruto: input.kilos,
+    bruto: totales.kilos,
     pesajes: input.pesajes,
-    tara: pago.tara,
+    lineas,
     fechaIso: now.toISOString(),
     clienteNombre: cliente.nombre,
     clienteRut: cliente.rut,
     kilos,
     bandejas,
     gramosBandeja,
-    producto: input.producto,
-    precioKilo: input.precioKilo,
+
     montoTotal,
     observaciones: input.observaciones,
   });
@@ -145,8 +154,9 @@ export async function crearComprobanteParaCliente(
     kilos,
     bandejas,
     gramosBandeja,
-    producto: input.producto,
-    precioKilo: input.precioKilo,
+    producto: unica?.producto ?? null,
+    precioKilo: unica?.precioKilo ?? null,
+    detalles: unica ? undefined : { create: lineas },
     montoTotal,
     observaciones: input.observaciones,
     nombreArchivo,
@@ -160,16 +170,17 @@ export async function crearComprobanteParaCliente(
   try {
     // El precio puede cambiar durante la subida. Bloquear solo al guardar en Postgres.
     const result =
-      diario || bandejas > 0
+      diarios.length || bandejas > 0
         ? await prisma.$transaction(async (tx) => {
-            if (diario) {
+            for (const { producto, precioKilo } of diarios) {
               const [row] = await tx.$queryRaw<
                 { precioKilo: number }[]
-              >`SELECT "precioKilo" FROM "PrecioDia" WHERE producto = ${input.producto}::"Producto" FOR SHARE`;
-              if (row?.precioKilo !== input.precioKilo) {
+              >`SELECT "precioKilo" FROM "PrecioDia" WHERE producto = ${producto}::"Producto" FOR SHARE`;
+              if (row?.precioKilo !== precioKilo) {
                 return {
                   ok: false as const,
                   reason: "precio" as const,
+                  producto,
                   precio: row?.precioKilo ?? null,
                 };
               }

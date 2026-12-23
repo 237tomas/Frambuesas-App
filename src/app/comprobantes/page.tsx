@@ -1,4 +1,4 @@
-import { nombreProducto } from "@/lib/productos";
+import { frutasCompra } from "@/lib/productos";
 import { EstadoPago } from "@/app/estado-pago";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -218,7 +218,7 @@ export default async function ComprobantesGlobalPage({
                             : "Cliente no disponible"}
                         </td>
                         <td data-label="Kilogramos" className="px-4 py-3 text-sm font-medium tabular-nums text-zinc-900">
-                          <span>{item.kilos.toLocaleString("es-CL")} kg · {nombreProducto[item.producto]}</span>
+                          <span>{item.kilos.toLocaleString("es-CL")} kg · {frutasCompra(item)}</span>
                         </td>
                         <td data-label="Bandejas" className="px-4 py-3 text-sm tabular-nums text-zinc-700">
                           {item.bandejas.toLocaleString("es-CL")}
@@ -242,7 +242,7 @@ export default async function ComprobantesGlobalPage({
                               id={item.id}
                               anuladoEn={item.anuladoEn}
                               folio={item.folio}
-                              producto={nombreProducto[item.producto]}
+                              producto={frutasCompra(item)}
                               kilos={item.kilos}
                               montoTotal={item.montoTotal}
                               pagadoEn={item.pagadoEn}

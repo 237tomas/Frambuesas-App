@@ -1,5 +1,5 @@
 import { Producto } from "@/generated/prisma/enums";
-import { productos, nombreProducto } from "@/lib/productos";
+import { productos, nombreProducto, camposFruta, porFruta } from "@/lib/productos";
 import "server-only";
 import type OpenAI from "openai";
 import { z } from "zod";
@@ -238,14 +238,11 @@ const ultimaCompra = crearHerramienta({
   schema: z.object({ producto: productoOpcional, productorId: z.string().min(1) }),
   async ejecutar({ producto, productorId }) {
     const compra = await prisma.comprobante.findFirst({
-      where: { producto, anuladoEn: null, clienteId: productorId },
+      where: { anuladoEn: null, clienteId: productorId, ...(producto && { OR: [{ producto }, { detalles: { some: { producto } } }] }) },
       orderBy: { createdAt: "desc" },
       select: {
-        producto: true,
+        ...camposFruta,
         folio: true,
-        kilos: true,
-        precioKilo: true,
-        montoTotal: true,
         createdAt: true,
       },
     });
@@ -254,23 +251,44 @@ const ultimaCompra = crearHerramienta({
       return { encontrada: false };
     }
 
+    const lineas = porFruta(compra).filter(l => !producto || l.producto === producto);
     return {
       encontrada: true,
       compra: {
         folio: compra.folio,
         fecha: formatearFechaChile(compra.createdAt),
         fechaIso: compra.createdAt.toISOString(),
-        producto: nombreProducto[compra.producto],
-        kilos: compra.kilos,
-        kilosTexto: formatKilos(compra.kilos),
-        precioKilo: compra.precioKilo,
-        precioKiloTexto: formatCLP(compra.precioKilo),
-        montoTotal: compra.montoTotal,
-        montoTotalTexto: formatCLP(compra.montoTotal),
+        frutas: lineas.map(l => ({
+          producto: nombreProducto[l.producto], kilos: l.kilos,
+          precioKilo: l.precioKilo, montoTotal: l.montoTotal,
+        })),
+        kilos: producto ? lineas[0].kilos : compra.kilos,
+        montoTotal: producto ? lineas[0].montoTotal : compra.montoTotal,
       },
     };
   },
 });
+
+async function totalesPeriodo(desde: Date, hasta: Date, producto?: Producto, clienteId?: string) {
+  const compras = await prisma.comprobante.findMany({
+    where: {
+      clienteId, anuladoEn: null, createdAt: { gte: desde, lt: hasta },
+      ...(producto && { OR: [{ producto }, { detalles: { some: { producto } } }] }),
+    },
+    select: { clienteId: true, ...camposFruta },
+  });
+  const grupos = new Map<string, { clienteId: string; kilos: number; monto: number; compras: number }>();
+  for (const compra of compras) {
+    const fila = producto ? porFruta(compra).find(l => l.producto === producto) : compra;
+    if (!fila) continue;
+    const g = grupos.get(compra.clienteId) ?? { clienteId: compra.clienteId, kilos: 0, monto: 0, compras: 0 };
+    g.kilos += fila.kilos;
+    g.monto += fila.montoTotal;
+    g.compras++;
+    grupos.set(compra.clienteId, g);
+  }
+  return [...grupos.values()].sort((a, b) => b.kilos - a.kilos);
+}
 
 const kilosPorPeriodo = crearHerramienta({
   nombre: "kilosPorPeriodo",
@@ -292,19 +310,13 @@ const kilosPorPeriodo = crearHerramienta({
   schema: z.object({ producto: productoOpcional, productorId: z.string().min(1), periodo: periodoSchema }),
   async ejecutar({ producto, productorId, periodo }) {
     const { desde, hasta, etiqueta } = resolverPeriodo(periodo);
-    const agg = await prisma.comprobante.aggregate({
-      where: { producto, anuladoEn: null, clienteId: productorId, createdAt: { gte: desde, lt: hasta } },
-      _sum: { kilos: true, montoTotal: true },
-      _count: { _all: true },
-    });
-
-    const kilos = agg._sum.kilos ?? 0;
-    const monto = agg._sum.montoTotal ?? 0;
-
+    const [grupo] = await totalesPeriodo(desde, hasta, producto, productorId);
+    const kilos = grupo?.kilos ?? 0;
+    const monto = grupo?.monto ?? 0;
     return {
       periodo: etiqueta,
       rangoFechas: formatearRangoChile(desde, hasta),
-      compras: agg._count._all,
+      compras: grupo?.compras ?? 0,
       kilos,
       kilosTexto: formatKilos(kilos),
       montoTotal: monto,
@@ -338,15 +350,7 @@ const topProductoresPorKilos = crearHerramienta({
   async ejecutar({ producto, periodo, limite }) {
     const { desde, hasta, etiqueta } = resolverPeriodo(periodo);
     const rangoFechas = formatearRangoChile(desde, hasta);
-    const grupos = await prisma.comprobante.groupBy({
-      by: ["clienteId"],
-      where: { producto, anuladoEn: null, createdAt: { gte: desde, lt: hasta } },
-      _sum: { kilos: true, montoTotal: true },
-      _count: { _all: true },
-      orderBy: { _sum: { kilos: "desc" } },
-      take: limite ?? 1,
-    });
-
+    const grupos = (await totalesPeriodo(desde, hasta, producto)).slice(0, limite ?? 1);
     if (grupos.length === 0) {
       return { periodo: etiqueta, rangoFechas, resultados: [] };
     }
@@ -362,15 +366,15 @@ const topProductoresPorKilos = crearHerramienta({
       periodo: etiqueta,
       rangoFechas,
       resultados: grupos.map((g, i) => {
-        const kilos = g._sum.kilos ?? 0;
-        const monto = g._sum.montoTotal ?? 0;
+        const kilos = g.kilos;
+        const monto = g.monto;
         return {
           posicion: i + 1,
           productorId: g.clienteId,
           nombre: nombrePorId.get(g.clienteId) ?? "(desconocido)",
           kilos,
           kilosTexto: formatKilos(kilos),
-          compras: g._count._all,
+          compras: g.compras,
           montoTotal: monto,
           montoTotalTexto: formatCLP(monto),
         };

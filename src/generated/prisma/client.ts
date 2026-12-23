@@ -71,3 +71,8 @@ export type PesoBandeja = Prisma.PesoBandejaModel
  * 
  */
 export type PrecioVenta = Prisma.PrecioVentaModel
+/**
+ * Model DetalleFruta
+ *
+ */
+export type DetalleFruta = Prisma.DetalleFrutaModel

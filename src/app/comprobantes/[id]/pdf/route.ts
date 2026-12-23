@@ -6,7 +6,7 @@ import { buildWhatsappMessage, formatCLP, normalizePhoneForWa } from "@/lib/comp
 import { prisma } from "@/lib/prisma";
 import { hasSupabaseAdminEnv } from "@/lib/supabase-admin";
 import { nuevoCodigoComprobante } from "@/lib/comprobante-links";
-import { nombreProducto } from "@/lib/productos";
+import { frutasCompra, camposFruta } from "@/lib/productos";
 import { CHILE_TIME_ZONE } from "@/lib/timezone";
 
 function redirectPrivate(url: string) {
@@ -28,7 +28,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const item = await prisma.comprobante.findUnique({
     where: { id, anuladoEn: null },
     select: {
-      producto: true, storagePath: true, folio: true, shortCode: true, montoTotal: true, createdAt: true,
+      ...camposFruta, storagePath: true, folio: true, shortCode: true, createdAt: true,
       cliente: share && { select: { nombre: true, telefonoWhatsapp: true } },
     },
   });
@@ -62,7 +62,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const message = buildWhatsappMessage({
     nombre: item.cliente.nombre,
-    producto: nombreProducto[item.producto],
+    producto: frutasCompra(item),
     total: formatCLP(item.montoTotal),
     fecha: item.createdAt.toLocaleDateString("es-ES", {
       timeZone: CHILE_TIME_ZONE, day: "2-digit", month: "2-digit", year: "numeric",

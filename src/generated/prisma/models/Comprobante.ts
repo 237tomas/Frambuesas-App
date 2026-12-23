@@ -280,7 +280,7 @@ export type ComprobanteGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 export type ComprobanteGroupByOutputType = {
-  producto: $Enums.Producto
+  producto: $Enums.Producto | null
   modalidadPago: $Enums.ModalidadPago | null
   metodoPago: $Enums.MetodoPago | null
   fechaProgramada: Date | null
@@ -293,7 +293,7 @@ export type ComprobanteGroupByOutputType = {
   kilos: number
   bandejas: number
   gramosBandeja: number
-  precioKilo: number
+  precioKilo: number | null
   montoTotal: number
   observaciones: string | null
   nombreArchivo: string
@@ -325,7 +325,7 @@ export type ComprobanteWhereInput = {
   AND?: Prisma.ComprobanteWhereInput | Prisma.ComprobanteWhereInput[]
   OR?: Prisma.ComprobanteWhereInput[]
   NOT?: Prisma.ComprobanteWhereInput | Prisma.ComprobanteWhereInput[]
-  producto?: Prisma.EnumProductoFilter<"Comprobante"> | $Enums.Producto
+  producto?: Prisma.EnumProductoNullableFilter<"Comprobante"> | $Enums.Producto | null
   modalidadPago?: Prisma.EnumModalidadPagoNullableFilter<"Comprobante"> | $Enums.ModalidadPago | null
   metodoPago?: Prisma.EnumMetodoPagoNullableFilter<"Comprobante"> | $Enums.MetodoPago | null
   fechaProgramada?: Prisma.DateTimeNullableFilter<"Comprobante"> | Date | string | null
@@ -338,17 +338,18 @@ export type ComprobanteWhereInput = {
   kilos?: Prisma.FloatFilter<"Comprobante"> | number
   bandejas?: Prisma.IntFilter<"Comprobante"> | number
   gramosBandeja?: Prisma.IntFilter<"Comprobante"> | number
-  precioKilo?: Prisma.IntFilter<"Comprobante"> | number
+  precioKilo?: Prisma.IntNullableFilter<"Comprobante"> | number | null
   montoTotal?: Prisma.IntFilter<"Comprobante"> | number
   observaciones?: Prisma.StringNullableFilter<"Comprobante"> | string | null
   nombreArchivo?: Prisma.StringFilter<"Comprobante"> | string
   storagePath?: Prisma.StringFilter<"Comprobante"> | string
   createdAt?: Prisma.DateTimeFilter<"Comprobante"> | Date | string
+  detalles?: Prisma.DetalleFrutaListRelationFilter
   cliente?: Prisma.XOR<Prisma.ClienteScalarRelationFilter, Prisma.ClienteWhereInput>
 }
 
 export type ComprobanteOrderByWithRelationInput = {
-  producto?: Prisma.SortOrder
+  producto?: Prisma.SortOrderInput | Prisma.SortOrder
   modalidadPago?: Prisma.SortOrderInput | Prisma.SortOrder
   metodoPago?: Prisma.SortOrderInput | Prisma.SortOrder
   fechaProgramada?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -361,12 +362,13 @@ export type ComprobanteOrderByWithRelationInput = {
   kilos?: Prisma.SortOrder
   bandejas?: Prisma.SortOrder
   gramosBandeja?: Prisma.SortOrder
-  precioKilo?: Prisma.SortOrder
+  precioKilo?: Prisma.SortOrderInput | Prisma.SortOrder
   montoTotal?: Prisma.SortOrder
   observaciones?: Prisma.SortOrderInput | Prisma.SortOrder
   nombreArchivo?: Prisma.SortOrder
   storagePath?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  detalles?: Prisma.DetalleFrutaOrderByRelationAggregateInput
   cliente?: Prisma.ClienteOrderByWithRelationInput
 }
 
@@ -378,7 +380,7 @@ export type ComprobanteWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.ComprobanteWhereInput | Prisma.ComprobanteWhereInput[]
   OR?: Prisma.ComprobanteWhereInput[]
   NOT?: Prisma.ComprobanteWhereInput | Prisma.ComprobanteWhereInput[]
-  producto?: Prisma.EnumProductoFilter<"Comprobante"> | $Enums.Producto
+  producto?: Prisma.EnumProductoNullableFilter<"Comprobante"> | $Enums.Producto | null
   modalidadPago?: Prisma.EnumModalidadPagoNullableFilter<"Comprobante"> | $Enums.ModalidadPago | null
   metodoPago?: Prisma.EnumMetodoPagoNullableFilter<"Comprobante"> | $Enums.MetodoPago | null
   fechaProgramada?: Prisma.DateTimeNullableFilter<"Comprobante"> | Date | string | null
@@ -388,16 +390,17 @@ export type ComprobanteWhereUniqueInput = Prisma.AtLeast<{
   kilos?: Prisma.FloatFilter<"Comprobante"> | number
   bandejas?: Prisma.IntFilter<"Comprobante"> | number
   gramosBandeja?: Prisma.IntFilter<"Comprobante"> | number
-  precioKilo?: Prisma.IntFilter<"Comprobante"> | number
+  precioKilo?: Prisma.IntNullableFilter<"Comprobante"> | number | null
   montoTotal?: Prisma.IntFilter<"Comprobante"> | number
   observaciones?: Prisma.StringNullableFilter<"Comprobante"> | string | null
   nombreArchivo?: Prisma.StringFilter<"Comprobante"> | string
   createdAt?: Prisma.DateTimeFilter<"Comprobante"> | Date | string
+  detalles?: Prisma.DetalleFrutaListRelationFilter
   cliente?: Prisma.XOR<Prisma.ClienteScalarRelationFilter, Prisma.ClienteWhereInput>
 }, "id" | "folio" | "shortCode" | "storagePath">
 
 export type ComprobanteOrderByWithAggregationInput = {
-  producto?: Prisma.SortOrder
+  producto?: Prisma.SortOrderInput | Prisma.SortOrder
   modalidadPago?: Prisma.SortOrderInput | Prisma.SortOrder
   metodoPago?: Prisma.SortOrderInput | Prisma.SortOrder
   fechaProgramada?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -410,7 +413,7 @@ export type ComprobanteOrderByWithAggregationInput = {
   kilos?: Prisma.SortOrder
   bandejas?: Prisma.SortOrder
   gramosBandeja?: Prisma.SortOrder
-  precioKilo?: Prisma.SortOrder
+  precioKilo?: Prisma.SortOrderInput | Prisma.SortOrder
   montoTotal?: Prisma.SortOrder
   observaciones?: Prisma.SortOrderInput | Prisma.SortOrder
   nombreArchivo?: Prisma.SortOrder
@@ -427,7 +430,7 @@ export type ComprobanteScalarWhereWithAggregatesInput = {
   AND?: Prisma.ComprobanteScalarWhereWithAggregatesInput | Prisma.ComprobanteScalarWhereWithAggregatesInput[]
   OR?: Prisma.ComprobanteScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ComprobanteScalarWhereWithAggregatesInput | Prisma.ComprobanteScalarWhereWithAggregatesInput[]
-  producto?: Prisma.EnumProductoWithAggregatesFilter<"Comprobante"> | $Enums.Producto
+  producto?: Prisma.EnumProductoNullableWithAggregatesFilter<"Comprobante"> | $Enums.Producto | null
   modalidadPago?: Prisma.EnumModalidadPagoNullableWithAggregatesFilter<"Comprobante"> | $Enums.ModalidadPago | null
   metodoPago?: Prisma.EnumMetodoPagoNullableWithAggregatesFilter<"Comprobante"> | $Enums.MetodoPago | null
   fechaProgramada?: Prisma.DateTimeNullableWithAggregatesFilter<"Comprobante"> | Date | string | null
@@ -440,7 +443,7 @@ export type ComprobanteScalarWhereWithAggregatesInput = {
   kilos?: Prisma.FloatWithAggregatesFilter<"Comprobante"> | number
   bandejas?: Prisma.IntWithAggregatesFilter<"Comprobante"> | number
   gramosBandeja?: Prisma.IntWithAggregatesFilter<"Comprobante"> | number
-  precioKilo?: Prisma.IntWithAggregatesFilter<"Comprobante"> | number
+  precioKilo?: Prisma.IntNullableWithAggregatesFilter<"Comprobante"> | number | null
   montoTotal?: Prisma.IntWithAggregatesFilter<"Comprobante"> | number
   observaciones?: Prisma.StringNullableWithAggregatesFilter<"Comprobante"> | string | null
   nombreArchivo?: Prisma.StringWithAggregatesFilter<"Comprobante"> | string
@@ -449,7 +452,7 @@ export type ComprobanteScalarWhereWithAggregatesInput = {
 }
 
 export type ComprobanteCreateInput = {
-  producto?: $Enums.Producto
+  producto?: $Enums.Producto | null
   modalidadPago?: $Enums.ModalidadPago | null
   metodoPago?: $Enums.MetodoPago | null
   fechaProgramada?: Date | string | null
@@ -461,17 +464,18 @@ export type ComprobanteCreateInput = {
   kilos: number
   bandejas?: number
   gramosBandeja?: number
-  precioKilo: number
+  precioKilo?: number | null
   montoTotal: number
   observaciones?: string | null
   nombreArchivo: string
   storagePath: string
   createdAt?: Date | string
+  detalles?: Prisma.DetalleFrutaCreateNestedManyWithoutComprobanteInput
   cliente: Prisma.ClienteCreateNestedOneWithoutComprobantesInput
 }
 
 export type ComprobanteUncheckedCreateInput = {
-  producto?: $Enums.Producto
+  producto?: $Enums.Producto | null
   modalidadPago?: $Enums.ModalidadPago | null
   metodoPago?: $Enums.MetodoPago | null
   fechaProgramada?: Date | string | null
@@ -484,16 +488,17 @@ export type ComprobanteUncheckedCreateInput = {
   kilos: number
   bandejas?: number
   gramosBandeja?: number
-  precioKilo: number
+  precioKilo?: number | null
   montoTotal: number
   observaciones?: string | null
   nombreArchivo: string
   storagePath: string
   createdAt?: Date | string
+  detalles?: Prisma.DetalleFrutaUncheckedCreateNestedManyWithoutComprobanteInput
 }
 
 export type ComprobanteUpdateInput = {
-  producto?: Prisma.EnumProductoFieldUpdateOperationsInput | $Enums.Producto
+  producto?: Prisma.NullableEnumProductoFieldUpdateOperationsInput | $Enums.Producto | null
   modalidadPago?: Prisma.NullableEnumModalidadPagoFieldUpdateOperationsInput | $Enums.ModalidadPago | null
   metodoPago?: Prisma.NullableEnumMetodoPagoFieldUpdateOperationsInput | $Enums.MetodoPago | null
   fechaProgramada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -505,17 +510,18 @@ export type ComprobanteUpdateInput = {
   kilos?: Prisma.FloatFieldUpdateOperationsInput | number
   bandejas?: Prisma.IntFieldUpdateOperationsInput | number
   gramosBandeja?: Prisma.IntFieldUpdateOperationsInput | number
-  precioKilo?: Prisma.IntFieldUpdateOperationsInput | number
+  precioKilo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   montoTotal?: Prisma.IntFieldUpdateOperationsInput | number
   observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nombreArchivo?: Prisma.StringFieldUpdateOperationsInput | string
   storagePath?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  detalles?: Prisma.DetalleFrutaUpdateManyWithoutComprobanteNestedInput
   cliente?: Prisma.ClienteUpdateOneRequiredWithoutComprobantesNestedInput
 }
 
 export type ComprobanteUncheckedUpdateInput = {
-  producto?: Prisma.EnumProductoFieldUpdateOperationsInput | $Enums.Producto
+  producto?: Prisma.NullableEnumProductoFieldUpdateOperationsInput | $Enums.Producto | null
   modalidadPago?: Prisma.NullableEnumModalidadPagoFieldUpdateOperationsInput | $Enums.ModalidadPago | null
   metodoPago?: Prisma.NullableEnumMetodoPagoFieldUpdateOperationsInput | $Enums.MetodoPago | null
   fechaProgramada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -528,16 +534,17 @@ export type ComprobanteUncheckedUpdateInput = {
   kilos?: Prisma.FloatFieldUpdateOperationsInput | number
   bandejas?: Prisma.IntFieldUpdateOperationsInput | number
   gramosBandeja?: Prisma.IntFieldUpdateOperationsInput | number
-  precioKilo?: Prisma.IntFieldUpdateOperationsInput | number
+  precioKilo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   montoTotal?: Prisma.IntFieldUpdateOperationsInput | number
   observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nombreArchivo?: Prisma.StringFieldUpdateOperationsInput | string
   storagePath?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  detalles?: Prisma.DetalleFrutaUncheckedUpdateManyWithoutComprobanteNestedInput
 }
 
 export type ComprobanteCreateManyInput = {
-  producto?: $Enums.Producto
+  producto?: $Enums.Producto | null
   modalidadPago?: $Enums.ModalidadPago | null
   metodoPago?: $Enums.MetodoPago | null
   fechaProgramada?: Date | string | null
@@ -550,7 +557,7 @@ export type ComprobanteCreateManyInput = {
   kilos: number
   bandejas?: number
   gramosBandeja?: number
-  precioKilo: number
+  precioKilo?: number | null
   montoTotal: number
   observaciones?: string | null
   nombreArchivo: string
@@ -559,7 +566,7 @@ export type ComprobanteCreateManyInput = {
 }
 
 export type ComprobanteUpdateManyMutationInput = {
-  producto?: Prisma.EnumProductoFieldUpdateOperationsInput | $Enums.Producto
+  producto?: Prisma.NullableEnumProductoFieldUpdateOperationsInput | $Enums.Producto | null
   modalidadPago?: Prisma.NullableEnumModalidadPagoFieldUpdateOperationsInput | $Enums.ModalidadPago | null
   metodoPago?: Prisma.NullableEnumMetodoPagoFieldUpdateOperationsInput | $Enums.MetodoPago | null
   fechaProgramada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -571,7 +578,7 @@ export type ComprobanteUpdateManyMutationInput = {
   kilos?: Prisma.FloatFieldUpdateOperationsInput | number
   bandejas?: Prisma.IntFieldUpdateOperationsInput | number
   gramosBandeja?: Prisma.IntFieldUpdateOperationsInput | number
-  precioKilo?: Prisma.IntFieldUpdateOperationsInput | number
+  precioKilo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   montoTotal?: Prisma.IntFieldUpdateOperationsInput | number
   observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nombreArchivo?: Prisma.StringFieldUpdateOperationsInput | string
@@ -580,7 +587,7 @@ export type ComprobanteUpdateManyMutationInput = {
 }
 
 export type ComprobanteUncheckedUpdateManyInput = {
-  producto?: Prisma.EnumProductoFieldUpdateOperationsInput | $Enums.Producto
+  producto?: Prisma.NullableEnumProductoFieldUpdateOperationsInput | $Enums.Producto | null
   modalidadPago?: Prisma.NullableEnumModalidadPagoFieldUpdateOperationsInput | $Enums.ModalidadPago | null
   metodoPago?: Prisma.NullableEnumMetodoPagoFieldUpdateOperationsInput | $Enums.MetodoPago | null
   fechaProgramada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -593,7 +600,7 @@ export type ComprobanteUncheckedUpdateManyInput = {
   kilos?: Prisma.FloatFieldUpdateOperationsInput | number
   bandejas?: Prisma.IntFieldUpdateOperationsInput | number
   gramosBandeja?: Prisma.IntFieldUpdateOperationsInput | number
-  precioKilo?: Prisma.IntFieldUpdateOperationsInput | number
+  precioKilo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   montoTotal?: Prisma.IntFieldUpdateOperationsInput | number
   observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nombreArchivo?: Prisma.StringFieldUpdateOperationsInput | string
@@ -693,6 +700,11 @@ export type ComprobanteSumOrderByAggregateInput = {
   montoTotal?: Prisma.SortOrder
 }
 
+export type ComprobanteScalarRelationFilter = {
+  is?: Prisma.ComprobanteWhereInput
+  isNot?: Prisma.ComprobanteWhereInput
+}
+
 export type ComprobanteCreateNestedManyWithoutClienteInput = {
   create?: Prisma.XOR<Prisma.ComprobanteCreateWithoutClienteInput, Prisma.ComprobanteUncheckedCreateWithoutClienteInput> | Prisma.ComprobanteCreateWithoutClienteInput[] | Prisma.ComprobanteUncheckedCreateWithoutClienteInput[]
   connectOrCreate?: Prisma.ComprobanteCreateOrConnectWithoutClienteInput | Prisma.ComprobanteCreateOrConnectWithoutClienteInput[]
@@ -735,8 +747,8 @@ export type ComprobanteUncheckedUpdateManyWithoutClienteNestedInput = {
   deleteMany?: Prisma.ComprobanteScalarWhereInput | Prisma.ComprobanteScalarWhereInput[]
 }
 
-export type EnumProductoFieldUpdateOperationsInput = {
-  set?: $Enums.Producto
+export type NullableEnumProductoFieldUpdateOperationsInput = {
+  set?: $Enums.Producto | null
 }
 
 export type NullableEnumModalidadPagoFieldUpdateOperationsInput = {
@@ -759,8 +771,22 @@ export type FloatFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type ComprobanteCreateNestedOneWithoutDetallesInput = {
+  create?: Prisma.XOR<Prisma.ComprobanteCreateWithoutDetallesInput, Prisma.ComprobanteUncheckedCreateWithoutDetallesInput>
+  connectOrCreate?: Prisma.ComprobanteCreateOrConnectWithoutDetallesInput
+  connect?: Prisma.ComprobanteWhereUniqueInput
+}
+
+export type ComprobanteUpdateOneRequiredWithoutDetallesNestedInput = {
+  create?: Prisma.XOR<Prisma.ComprobanteCreateWithoutDetallesInput, Prisma.ComprobanteUncheckedCreateWithoutDetallesInput>
+  connectOrCreate?: Prisma.ComprobanteCreateOrConnectWithoutDetallesInput
+  upsert?: Prisma.ComprobanteUpsertWithoutDetallesInput
+  connect?: Prisma.ComprobanteWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ComprobanteUpdateToOneWithWhereWithoutDetallesInput, Prisma.ComprobanteUpdateWithoutDetallesInput>, Prisma.ComprobanteUncheckedUpdateWithoutDetallesInput>
+}
+
 export type ComprobanteCreateWithoutClienteInput = {
-  producto?: $Enums.Producto
+  producto?: $Enums.Producto | null
   modalidadPago?: $Enums.ModalidadPago | null
   metodoPago?: $Enums.MetodoPago | null
   fechaProgramada?: Date | string | null
@@ -772,16 +798,17 @@ export type ComprobanteCreateWithoutClienteInput = {
   kilos: number
   bandejas?: number
   gramosBandeja?: number
-  precioKilo: number
+  precioKilo?: number | null
   montoTotal: number
   observaciones?: string | null
   nombreArchivo: string
   storagePath: string
   createdAt?: Date | string
+  detalles?: Prisma.DetalleFrutaCreateNestedManyWithoutComprobanteInput
 }
 
 export type ComprobanteUncheckedCreateWithoutClienteInput = {
-  producto?: $Enums.Producto
+  producto?: $Enums.Producto | null
   modalidadPago?: $Enums.ModalidadPago | null
   metodoPago?: $Enums.MetodoPago | null
   fechaProgramada?: Date | string | null
@@ -793,12 +820,13 @@ export type ComprobanteUncheckedCreateWithoutClienteInput = {
   kilos: number
   bandejas?: number
   gramosBandeja?: number
-  precioKilo: number
+  precioKilo?: number | null
   montoTotal: number
   observaciones?: string | null
   nombreArchivo: string
   storagePath: string
   createdAt?: Date | string
+  detalles?: Prisma.DetalleFrutaUncheckedCreateNestedManyWithoutComprobanteInput
 }
 
 export type ComprobanteCreateOrConnectWithoutClienteInput = {
@@ -831,7 +859,7 @@ export type ComprobanteScalarWhereInput = {
   AND?: Prisma.ComprobanteScalarWhereInput | Prisma.ComprobanteScalarWhereInput[]
   OR?: Prisma.ComprobanteScalarWhereInput[]
   NOT?: Prisma.ComprobanteScalarWhereInput | Prisma.ComprobanteScalarWhereInput[]
-  producto?: Prisma.EnumProductoFilter<"Comprobante"> | $Enums.Producto
+  producto?: Prisma.EnumProductoNullableFilter<"Comprobante"> | $Enums.Producto | null
   modalidadPago?: Prisma.EnumModalidadPagoNullableFilter<"Comprobante"> | $Enums.ModalidadPago | null
   metodoPago?: Prisma.EnumMetodoPagoNullableFilter<"Comprobante"> | $Enums.MetodoPago | null
   fechaProgramada?: Prisma.DateTimeNullableFilter<"Comprobante"> | Date | string | null
@@ -844,7 +872,7 @@ export type ComprobanteScalarWhereInput = {
   kilos?: Prisma.FloatFilter<"Comprobante"> | number
   bandejas?: Prisma.IntFilter<"Comprobante"> | number
   gramosBandeja?: Prisma.IntFilter<"Comprobante"> | number
-  precioKilo?: Prisma.IntFilter<"Comprobante"> | number
+  precioKilo?: Prisma.IntNullableFilter<"Comprobante"> | number | null
   montoTotal?: Prisma.IntFilter<"Comprobante"> | number
   observaciones?: Prisma.StringNullableFilter<"Comprobante"> | string | null
   nombreArchivo?: Prisma.StringFilter<"Comprobante"> | string
@@ -852,8 +880,8 @@ export type ComprobanteScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Comprobante"> | Date | string
 }
 
-export type ComprobanteCreateManyClienteInput = {
-  producto?: $Enums.Producto
+export type ComprobanteCreateWithoutDetallesInput = {
+  producto?: $Enums.Producto | null
   modalidadPago?: $Enums.ModalidadPago | null
   metodoPago?: $Enums.MetodoPago | null
   fechaProgramada?: Date | string | null
@@ -865,7 +893,111 @@ export type ComprobanteCreateManyClienteInput = {
   kilos: number
   bandejas?: number
   gramosBandeja?: number
-  precioKilo: number
+  precioKilo?: number | null
+  montoTotal: number
+  observaciones?: string | null
+  nombreArchivo: string
+  storagePath: string
+  createdAt?: Date | string
+  cliente: Prisma.ClienteCreateNestedOneWithoutComprobantesInput
+}
+
+export type ComprobanteUncheckedCreateWithoutDetallesInput = {
+  producto?: $Enums.Producto | null
+  modalidadPago?: $Enums.ModalidadPago | null
+  metodoPago?: $Enums.MetodoPago | null
+  fechaProgramada?: Date | string | null
+  pagadoEn?: Date | string | null
+  anuladoEn?: Date | string | null
+  id?: string
+  clienteId: string
+  folio: string
+  shortCode?: string | null
+  kilos: number
+  bandejas?: number
+  gramosBandeja?: number
+  precioKilo?: number | null
+  montoTotal: number
+  observaciones?: string | null
+  nombreArchivo: string
+  storagePath: string
+  createdAt?: Date | string
+}
+
+export type ComprobanteCreateOrConnectWithoutDetallesInput = {
+  where: Prisma.ComprobanteWhereUniqueInput
+  create: Prisma.XOR<Prisma.ComprobanteCreateWithoutDetallesInput, Prisma.ComprobanteUncheckedCreateWithoutDetallesInput>
+}
+
+export type ComprobanteUpsertWithoutDetallesInput = {
+  update: Prisma.XOR<Prisma.ComprobanteUpdateWithoutDetallesInput, Prisma.ComprobanteUncheckedUpdateWithoutDetallesInput>
+  create: Prisma.XOR<Prisma.ComprobanteCreateWithoutDetallesInput, Prisma.ComprobanteUncheckedCreateWithoutDetallesInput>
+  where?: Prisma.ComprobanteWhereInput
+}
+
+export type ComprobanteUpdateToOneWithWhereWithoutDetallesInput = {
+  where?: Prisma.ComprobanteWhereInput
+  data: Prisma.XOR<Prisma.ComprobanteUpdateWithoutDetallesInput, Prisma.ComprobanteUncheckedUpdateWithoutDetallesInput>
+}
+
+export type ComprobanteUpdateWithoutDetallesInput = {
+  producto?: Prisma.NullableEnumProductoFieldUpdateOperationsInput | $Enums.Producto | null
+  modalidadPago?: Prisma.NullableEnumModalidadPagoFieldUpdateOperationsInput | $Enums.ModalidadPago | null
+  metodoPago?: Prisma.NullableEnumMetodoPagoFieldUpdateOperationsInput | $Enums.MetodoPago | null
+  fechaProgramada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pagadoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anuladoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  folio?: Prisma.StringFieldUpdateOperationsInput | string
+  shortCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kilos?: Prisma.FloatFieldUpdateOperationsInput | number
+  bandejas?: Prisma.IntFieldUpdateOperationsInput | number
+  gramosBandeja?: Prisma.IntFieldUpdateOperationsInput | number
+  precioKilo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  montoTotal?: Prisma.IntFieldUpdateOperationsInput | number
+  observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreArchivo?: Prisma.StringFieldUpdateOperationsInput | string
+  storagePath?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cliente?: Prisma.ClienteUpdateOneRequiredWithoutComprobantesNestedInput
+}
+
+export type ComprobanteUncheckedUpdateWithoutDetallesInput = {
+  producto?: Prisma.NullableEnumProductoFieldUpdateOperationsInput | $Enums.Producto | null
+  modalidadPago?: Prisma.NullableEnumModalidadPagoFieldUpdateOperationsInput | $Enums.ModalidadPago | null
+  metodoPago?: Prisma.NullableEnumMetodoPagoFieldUpdateOperationsInput | $Enums.MetodoPago | null
+  fechaProgramada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pagadoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  anuladoEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clienteId?: Prisma.StringFieldUpdateOperationsInput | string
+  folio?: Prisma.StringFieldUpdateOperationsInput | string
+  shortCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kilos?: Prisma.FloatFieldUpdateOperationsInput | number
+  bandejas?: Prisma.IntFieldUpdateOperationsInput | number
+  gramosBandeja?: Prisma.IntFieldUpdateOperationsInput | number
+  precioKilo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  montoTotal?: Prisma.IntFieldUpdateOperationsInput | number
+  observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nombreArchivo?: Prisma.StringFieldUpdateOperationsInput | string
+  storagePath?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ComprobanteCreateManyClienteInput = {
+  producto?: $Enums.Producto | null
+  modalidadPago?: $Enums.ModalidadPago | null
+  metodoPago?: $Enums.MetodoPago | null
+  fechaProgramada?: Date | string | null
+  pagadoEn?: Date | string | null
+  anuladoEn?: Date | string | null
+  id?: string
+  folio: string
+  shortCode?: string | null
+  kilos: number
+  bandejas?: number
+  gramosBandeja?: number
+  precioKilo?: number | null
   montoTotal: number
   observaciones?: string | null
   nombreArchivo: string
@@ -874,7 +1006,7 @@ export type ComprobanteCreateManyClienteInput = {
 }
 
 export type ComprobanteUpdateWithoutClienteInput = {
-  producto?: Prisma.EnumProductoFieldUpdateOperationsInput | $Enums.Producto
+  producto?: Prisma.NullableEnumProductoFieldUpdateOperationsInput | $Enums.Producto | null
   modalidadPago?: Prisma.NullableEnumModalidadPagoFieldUpdateOperationsInput | $Enums.ModalidadPago | null
   metodoPago?: Prisma.NullableEnumMetodoPagoFieldUpdateOperationsInput | $Enums.MetodoPago | null
   fechaProgramada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -886,16 +1018,17 @@ export type ComprobanteUpdateWithoutClienteInput = {
   kilos?: Prisma.FloatFieldUpdateOperationsInput | number
   bandejas?: Prisma.IntFieldUpdateOperationsInput | number
   gramosBandeja?: Prisma.IntFieldUpdateOperationsInput | number
-  precioKilo?: Prisma.IntFieldUpdateOperationsInput | number
+  precioKilo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   montoTotal?: Prisma.IntFieldUpdateOperationsInput | number
   observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nombreArchivo?: Prisma.StringFieldUpdateOperationsInput | string
   storagePath?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  detalles?: Prisma.DetalleFrutaUpdateManyWithoutComprobanteNestedInput
 }
 
 export type ComprobanteUncheckedUpdateWithoutClienteInput = {
-  producto?: Prisma.EnumProductoFieldUpdateOperationsInput | $Enums.Producto
+  producto?: Prisma.NullableEnumProductoFieldUpdateOperationsInput | $Enums.Producto | null
   modalidadPago?: Prisma.NullableEnumModalidadPagoFieldUpdateOperationsInput | $Enums.ModalidadPago | null
   metodoPago?: Prisma.NullableEnumMetodoPagoFieldUpdateOperationsInput | $Enums.MetodoPago | null
   fechaProgramada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -907,16 +1040,17 @@ export type ComprobanteUncheckedUpdateWithoutClienteInput = {
   kilos?: Prisma.FloatFieldUpdateOperationsInput | number
   bandejas?: Prisma.IntFieldUpdateOperationsInput | number
   gramosBandeja?: Prisma.IntFieldUpdateOperationsInput | number
-  precioKilo?: Prisma.IntFieldUpdateOperationsInput | number
+  precioKilo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   montoTotal?: Prisma.IntFieldUpdateOperationsInput | number
   observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nombreArchivo?: Prisma.StringFieldUpdateOperationsInput | string
   storagePath?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  detalles?: Prisma.DetalleFrutaUncheckedUpdateManyWithoutComprobanteNestedInput
 }
 
 export type ComprobanteUncheckedUpdateManyWithoutClienteInput = {
-  producto?: Prisma.EnumProductoFieldUpdateOperationsInput | $Enums.Producto
+  producto?: Prisma.NullableEnumProductoFieldUpdateOperationsInput | $Enums.Producto | null
   modalidadPago?: Prisma.NullableEnumModalidadPagoFieldUpdateOperationsInput | $Enums.ModalidadPago | null
   metodoPago?: Prisma.NullableEnumMetodoPagoFieldUpdateOperationsInput | $Enums.MetodoPago | null
   fechaProgramada?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -928,7 +1062,7 @@ export type ComprobanteUncheckedUpdateManyWithoutClienteInput = {
   kilos?: Prisma.FloatFieldUpdateOperationsInput | number
   bandejas?: Prisma.IntFieldUpdateOperationsInput | number
   gramosBandeja?: Prisma.IntFieldUpdateOperationsInput | number
-  precioKilo?: Prisma.IntFieldUpdateOperationsInput | number
+  precioKilo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   montoTotal?: Prisma.IntFieldUpdateOperationsInput | number
   observaciones?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nombreArchivo?: Prisma.StringFieldUpdateOperationsInput | string
@@ -936,6 +1070,35 @@ export type ComprobanteUncheckedUpdateManyWithoutClienteInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type ComprobanteCountOutputType
+ */
+
+export type ComprobanteCountOutputType = {
+  detalles: number
+}
+
+export type ComprobanteCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  detalles?: boolean | ComprobanteCountOutputTypeCountDetallesArgs
+}
+
+/**
+ * ComprobanteCountOutputType without action
+ */
+export type ComprobanteCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ComprobanteCountOutputType
+   */
+  select?: Prisma.ComprobanteCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * ComprobanteCountOutputType without action
+ */
+export type ComprobanteCountOutputTypeCountDetallesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DetalleFrutaWhereInput
+}
 
 
 export type ComprobanteSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -958,7 +1121,9 @@ export type ComprobanteSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   nombreArchivo?: boolean
   storagePath?: boolean
   createdAt?: boolean
+  detalles?: boolean | Prisma.Comprobante$detallesArgs<ExtArgs>
   cliente?: boolean | Prisma.ClienteDefaultArgs<ExtArgs>
+  _count?: boolean | Prisma.ComprobanteCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["comprobante"]>
 
 export type ComprobanteSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1031,7 +1196,9 @@ export type ComprobanteSelectScalar = {
 
 export type ComprobanteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"producto" | "modalidadPago" | "metodoPago" | "fechaProgramada" | "pagadoEn" | "anuladoEn" | "id" | "clienteId" | "folio" | "shortCode" | "kilos" | "bandejas" | "gramosBandeja" | "precioKilo" | "montoTotal" | "observaciones" | "nombreArchivo" | "storagePath" | "createdAt", ExtArgs["result"]["comprobante"]>
 export type ComprobanteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  detalles?: boolean | Prisma.Comprobante$detallesArgs<ExtArgs>
   cliente?: boolean | Prisma.ClienteDefaultArgs<ExtArgs>
+  _count?: boolean | Prisma.ComprobanteCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ComprobanteIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   cliente?: boolean | Prisma.ClienteDefaultArgs<ExtArgs>
@@ -1043,10 +1210,11 @@ export type ComprobanteIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.
 export type $ComprobantePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Comprobante"
   objects: {
+    detalles: Prisma.$DetalleFrutaPayload<ExtArgs>[]
     cliente: Prisma.$ClientePayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    producto: $Enums.Producto
+    producto: $Enums.Producto | null
     modalidadPago: $Enums.ModalidadPago | null
     metodoPago: $Enums.MetodoPago | null
     fechaProgramada: Date | null
@@ -1059,7 +1227,7 @@ export type $ComprobantePayload<ExtArgs extends runtime.Types.Extensions.Interna
     kilos: number
     bandejas: number
     gramosBandeja: number
-    precioKilo: number
+    precioKilo: number | null
     montoTotal: number
     observaciones: string | null
     nombreArchivo: string
@@ -1459,6 +1627,7 @@ readonly fields: ComprobanteFieldRefs;
  */
 export interface Prisma__ComprobanteClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  detalles<T extends Prisma.Comprobante$detallesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Comprobante$detallesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DetalleFrutaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   cliente<T extends Prisma.ClienteDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClienteDefaultArgs<ExtArgs>>): Prisma.Prisma__ClienteClient<runtime.Types.Result.GetResult<Prisma.$ClientePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1906,6 +2075,30 @@ export type ComprobanteDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many Comprobantes to delete.
    */
   limit?: number
+}
+
+/**
+ * Comprobante.detalles
+ */
+export type Comprobante$detallesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DetalleFruta
+   */
+  select?: Prisma.DetalleFrutaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DetalleFruta
+   */
+  omit?: Prisma.DetalleFrutaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DetalleFrutaInclude<ExtArgs> | null
+  where?: Prisma.DetalleFrutaWhereInput
+  orderBy?: Prisma.DetalleFrutaOrderByWithRelationInput | Prisma.DetalleFrutaOrderByWithRelationInput[]
+  cursor?: Prisma.DetalleFrutaWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DetalleFrutaScalarFieldEnum | Prisma.DetalleFrutaScalarFieldEnum[]
 }
 
 /**

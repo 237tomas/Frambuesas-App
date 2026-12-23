@@ -50,7 +50,7 @@ export function buildWhatsappMessage(params: {
   return [
     `¡Hola, ${params.nombre}! 👋`,
     "",
-    `Te compartimos tu comprobante de entrega de ${params.producto.toLowerCase()}s.`,
+    `Te compartimos tu comprobante de entrega de ${params.producto.toLowerCase().split(" + ").map(fruta => fruta + "s").join(" y ")}.`,
     "",
     `📅 Fecha · ${params.fecha}`,
     `💰 Total · ${params.total}`,

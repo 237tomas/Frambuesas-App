@@ -53,7 +53,8 @@ enum Producto {
 }
 
 model Comprobante {
-  producto      Producto @default(FRAMBUESA)
+  detalles      DetalleFruta[]
+  producto      Producto? @default(FRAMBUESA)
   modalidadPago ModalidadPago?
   metodoPago    MetodoPago?
   fechaProgramada DateTime? @db.Date
@@ -66,7 +67,7 @@ model Comprobante {
   kilos         Float
   bandejas      Int      @default(0)
   gramosBandeja Int      @default(0)
-  precioKilo    Int
+  precioKilo    Int?
   montoTotal    Int
   observaciones String?
   nombreArchivo String
@@ -99,4 +100,16 @@ model PrecioVenta {
   precioKilo Int
 
   @@id([fecha, producto])
+}
+
+model DetalleFruta {
+  comprobanteId String
+  comprobante   Comprobante @relation(fields: [comprobanteId], references: [id], onDelete: Cascade)
+  producto      Producto
+  kilos         Float
+  bandejas      Int
+  precioKilo    Int
+  montoTotal    Int
+
+  @@id([comprobanteId, producto])
 }

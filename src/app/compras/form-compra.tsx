@@ -2,7 +2,7 @@
 
 import { nombreProducto, productos } from "@/lib/productos";
 import type { Producto } from "@/generated/prisma/enums";
-import { calcularPago, calcularPeso, kg, kgPagables, leerKilos, promedioPorBandeja, sumarPesajes } from "@/lib/pago";
+import { cotizarCompra, type Tarifas, kg, kgPagables, leerKilos, promedioPorBandeja } from "@/lib/pago";
 import { Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
@@ -18,7 +18,7 @@ type Cliente = {
   id: string;
   nombre: string;
   rut: string;
-  ultima?: { producto: Producto; precioKilo: number; createdAt: Date };
+  ultima?: { lineas: { producto: Producto; precioKilo: number }[]; createdAt: Date };
 };
 const field = "h-11 w-full border border-zinc-300 px-4 text-sm";
 const date = new Intl.DateTimeFormat("es-CL", {
@@ -64,39 +64,36 @@ export function FormCompra({
   const opcion = inmediato ? metodo : "SABADO";
   const programado = "Transferencia bancaria programada para el sábado " + fechaPago(sabado);
   const [cliente, setCliente] = useState(clienteId ?? "");
-  const [producto, setProducto] = useState<Producto>("FRAMBUESA");
   const [precios, setPrecios] = useState(preciosDia);
-  const diario = precios[producto] ?? null;
-  const [personalizado, setPersonalizado] = useState(false);
-  const [valor, setValor] = useState("");
-  const [pesajes, setPesajes] = useState([{ id: 0, kilos: "", bandejas: "" }]);
+  const [valores, setValores] = useState<Partial<Record<Producto, string>>>({});
+  const [pesajes, setPesajes] = useState([{ id: 0, producto: "FRAMBUESA" as Producto, kilos: "", bandejas: "" }]);
   const siguienteId = useRef(1);
   const [editando, setEditando] = useState<number | null>(null);
   const [tara, setTara] = useState(gramosBandeja);
   const [pesoCambio, setPesoCambio] = useState(false);
-  const precio = personalizado ? Number(valor) : diario;
   const filas = pesajes.map((fila) => ({
+    producto: fila.producto,
     kilos: leerKilos(fila.kilos),
     bandejas: Number(fila.bandejas),
   }));
-  const totales = sumarPesajes(filas, tara ?? 0);
+  const tarifas: Tarifas = {};
+  for (const { producto } of filas) {
+    const valor = valores[producto];
+    tarifas[producto] = valor === undefined
+      ? { modoPrecio: "dia", precioKilo: precios[producto] ?? 0 }
+      : { modoPrecio: "personalizado", precioKilo: Number(valor) };
+  }
+  const { grupos, totales, neto, pago } = cotizarCompra(filas, tara ?? 0, tarifas);
   const peso = totales.kilos ?? 0;
   const bandejas = totales.bandejas ?? 0;
   const gramos = bandejas ? (tara ?? 0) : 0;
-  const pago = calcularPago(peso, bandejas, gramos, precio ?? 0);
-  const pesos = calcularPeso(peso, bandejas, gramos);
   const faltaPeso = bandejas > 0 && !tara;
 
   function actualizarPesaje(id: number, campo: "kilos" | "bandejas", valor: string) {
     setPesajes((filas) => filas.map((fila) => fila.id === id ? { ...fila, [campo]: valor } : fila));
   }
 
-  const precioValido =
-    precio !== null &&
-    Number.isInteger(precio) &&
-    precio > 0 &&
-    precio <= 2147483647;
-  const [cambio, setCambio] = useState(false);
+  const [cambio, setCambio] = useState<Producto | null>(null);
   const [registrada, setRegistrada] = useState(false);
   const [pending, startTransition] = useTransition();
   const seleccionado = clientes.find((c) => c.id === cliente);
@@ -121,8 +118,10 @@ export function FormCompra({
         setPesoCambio(true);
         return;
       }
-      setPrecios({ ...precios, [producto]: result.precio ?? undefined });
-      setCambio(true);
+      if (result.producto) {
+        setPrecios({ ...precios, [result.producto]: result.precio ?? undefined });
+        setCambio(result.producto);
+      }
     });
   }
 
@@ -151,29 +150,27 @@ export function FormCompra({
                 setCliente(id);
                 setInmediato(false);
                 setMetodo(null);
-                setValor("");
+                setValores({});
               }}
             />
             {!clientes.length && <p>No hay clientes activos.</p>}
-          </div>
-          <div className="grid gap-1">
-            <label htmlFor="producto" className="font-semibold">Producto</label>
-            <select id="producto" name="producto" className={field} value={producto}
-              onChange={(event) => {
-                setProducto(event.target.value as Producto);
-                setPersonalizado(false);
-                setValor("");
-                setCambio(false);
-              }}>
-              {productos.map((fruta) => (
-                <option key={fruta} value={fruta}>{nombreProducto[fruta]}</option>
-              ))}
-            </select>
           </div>
           <div className="grid min-w-0 gap-2">
             {pesajes.map((fila, indice) => (
               <fieldset key={fila.id} className="min-w-0 rounded-xl border border-zinc-200 px-3 pb-3">
                 <legend className="px-1 text-sm font-semibold">Pesaje {indice + 1}</legend>
+                <label className="mb-2 grid gap-1 text-sm font-medium">
+                  Producto
+                  <select name="producto" className={field} value={fila.producto}
+                    onChange={(event) => {
+                      const producto = event.target.value as Producto;
+                      setPesajes(filas => filas.map(f => f.id === fila.id ? { ...f, producto } : f));
+                    }}>
+                    {productos.map(fruta => (
+                      <option key={fruta} value={fruta}>{nombreProducto[fruta]}</option>
+                    ))}
+                  </select>
+                </label>
                 <div className="grid grid-cols-2 items-end gap-2">
                   <label className="grid min-w-0 gap-1 text-sm font-medium">
                     Bandejas
@@ -219,7 +216,7 @@ export function FormCompra({
                       <Trash2 size={18} />
                     </button>
                   )}
-                  <PromedioPesaje promedio={promedioPorBandeja(producto, filas[indice], tara)} />
+                  <PromedioPesaje promedio={promedioPorBandeja(fila.producto, filas[indice], tara)} />
                 </div>
               </fieldset>
             ))}
@@ -232,96 +229,106 @@ export function FormCompra({
               className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-dashed border-rose-300 bg-rose-50 text-sm font-semibold text-rose-800 hover:bg-rose-100"
               onClick={() => {
                 const id = siguienteId.current++;
-                setPesajes((filas) => [...filas, { id, kilos: "", bandejas: "" }]);
+                setPesajes((filas) => [...filas, { id, producto: filas[filas.length - 1].producto, kilos: "", bandejas: "" }]);
               }}
             >
               <Plus size={18} /> Agregar pesaje
             </button>
           </div>
-          <div className="grid gap-1">
-            <label className="font-semibold" htmlFor="precioKilo">
-              Precio por kilo
-            </label>
-            <div
-              role="group"
-              aria-label="Tipo de precio"
-              className="grid grid-cols-2 rounded-xl bg-zinc-100 p-1"
-            >
-              {["Precio del día", "Personalizado"].map((text, i) => (
-                <button
-                  key={text}
-                  type="button"
-                  aria-pressed={personalizado === (i === 1)}
-                  onClick={() => setPersonalizado(i === 1)}
-                  className="min-h-11 rounded-lg px-1 text-sm font-semibold text-zinc-600 aria-pressed:bg-rose-600 aria-pressed:text-white"
+          {grupos.map(({ producto, modoPrecio }) => {
+            const id = "precioKilo-" + producto;
+            const anterior = ultima?.lineas.find(l => l.producto === producto);
+            const personalizado = modoPrecio === "personalizado";
+            const diario = precios[producto];
+            const valor = valores[producto] ?? "";
+            const setValor = (nuevo?: string) => setValores(actual => ({ ...actual, [producto]: nuevo }));
+            return (
+              <div key={producto} className="grid gap-1">
+                <label className="font-semibold" htmlFor={id}>
+                  Precio por kilo · {nombreProducto[producto]}
+                </label>
+                <div
+                  role="group"
+                  aria-label="Tipo de precio"
+                  className="grid grid-cols-2 rounded-xl bg-zinc-100 p-1"
                 >
-                  {text}
-                </button>
-              ))}
-            </div>
-            <input
-              type="hidden"
-              name="modoPrecio"
-              value={personalizado ? "personalizado" : "dia"}
-            />
-            {personalizado ? (
-              <>
-                <input
-                  className={field}
-                  key="custom"
-                  type="number"
-                  id="precioKilo"
-                  name="precioKilo"
-                  inputMode="numeric"
-                  min="1"
-                  max="2147483647"
-                  step="1"
-                  required
-                  placeholder="Ingresa el precio en pesos"
-                  value={valor}
-                  onChange={(e) => setValor(e.target.value)}
-                />
-                {ultima?.producto === producto && (
-                  <p className="text-sm text-zinc-600">
-                    Última compra · {date.format(ultima.createdAt)} ·{" "}
-                    {formatCLP(ultima.precioKilo)}/kg
-                  </p>
-                )}
-              </>
-            ) : (
-              <>
-                <input type="hidden" name="precioKilo" value={diario ?? ""} />
-                <input
-                  className={field + " font-semibold"}
-                  readOnly
-                  id="precioKilo"
-                  value={
-                    diario ? formatCLP(diario) + " / kg" : "Sin precio del día"
-                  }
-                />
-                {!diario && (
-                  <p>
-                    <Link
-                      href={"/#precio-" + producto}
-                      className="font-semibold text-rose-700 underline"
+                  {["Precio del día", "Personalizado"].map((text, i) => (
+                    <button
+                      key={text}
+                      type="button"
+                      aria-pressed={personalizado === (i === 1)}
+                      onClick={() => setValor(i === 1 ? valor : undefined)}
+                      className="min-h-11 rounded-lg px-1 text-sm font-semibold text-zinc-600 aria-pressed:bg-rose-600 aria-pressed:text-white"
                     >
-                      Fijar precio en Inicio
-                    </Link>{" "}
-                    o usa Personalizado.
-                  </p>
+                      {text}
+                    </button>
+                  ))}
+                </div>
+                <input
+                  type="hidden"
+                  name={"modoPrecio-" + producto}
+                  value={personalizado ? "personalizado" : "dia"}
+                />
+                {personalizado ? (
+                  <>
+                    <input
+                      className={field}
+                      key="custom"
+                      type="number"
+                      id={id}
+                      name={id}
+                      inputMode="numeric"
+                      min="1"
+                      max="2147483647"
+                      step="1"
+                      required
+                      placeholder="Ingresa el precio en pesos"
+                      value={valor}
+                      onChange={(e) => setValor(e.target.value)}
+                    />
+                    {ultima && anterior && (
+                      <p className="text-sm text-zinc-600">
+                        Última compra · {date.format(ultima.createdAt)} ·{" "}
+                        {formatCLP(anterior.precioKilo)}/kg
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <input type="hidden" name={id} value={diario ?? ""} />
+                    <input
+                      className={field + " font-semibold"}
+                      readOnly
+                      id={id}
+                      value={
+                        diario ? formatCLP(diario) + " / kg" : "Sin precio del día"
+                      }
+                    />
+                    {!diario && (
+                      <p>
+                        <Link
+                          href={"/#precio-" + producto}
+                          className="font-semibold text-rose-700 underline"
+                        >
+                          Fijar precio en Inicio
+                        </Link>{" "}
+                        o usa Personalizado.
+                      </p>
+                    )}
+                    {cambio === producto && diario && (
+                      <p
+                        role="alert"
+                        className="rounded-lg bg-amber-50 p-3 text-amber-900"
+                      >
+                        El precio cambió a {formatCLP(diario)}/kg. Confirma el nuevo
+                        valor para generar el comprobante.
+                      </p>
+                    )}
+                  </>
                 )}
-                {cambio && diario && (
-                  <p
-                    role="alert"
-                    className="rounded-lg bg-amber-50 p-3 text-amber-900"
-                  >
-                    El precio cambió a {formatCLP(diario)}/kg. Confirma el nuevo
-                    valor para generar el comprobante.
-                  </p>
-                )}
-              </>
-            )}
-          </div>
+              </div>
+            );
+          })}
         </div>
         <div className="grid gap-2">
           <section
@@ -352,15 +359,21 @@ export function FormCompra({
               </dd>
               <dt className="font-semibold">Peso neto a pagar</dt>
               <dd className="font-semibold">
-                {pesos ? kgPagables(pesos.neto / 1000) : "—"}
+                {neto !== null ? kgPagables(neto) : "—"}
               </dd>
-              <dt>Producto</dt><dd>{nombreProducto[producto]}</dd>
-              <dt>Precio por kilo</dt>
-              <dd>{precioValido ? formatCLP(precio) : "—"}</dd>
             </dl>
-            {pesos && pesos.neto > 0 && (
+            {grupos.map(g => (
+              <div key={g.producto} className="mt-2 flex flex-wrap justify-between gap-1 border-t border-rose-200 pt-2 text-sm">
+                <div>
+                  <strong>{nombreProducto[g.producto]}</strong>
+                  <p>{g.peso ? kgPagables(g.peso.neto / 1000) : "—"} × {g.precioKilo > 0 ? formatCLP(g.precioKilo) : "—"}/kg</p>
+                </div>
+                <strong>{g.pago ? formatCLP(g.pago.montoTotal) : "Pendiente"}</strong>
+              </div>
+            ))}
+            {neto !== null && neto > 0 && (
               <p className="mt-2 text-xs text-zinc-600">
-                El peso neto se trunca a un decimal después de descontar las bandejas.
+                El peso neto de cada fruta se trunca a un decimal después de descontar las bandejas.
               </p>
             )}
             {faltaPeso ? (
@@ -370,9 +383,9 @@ export function FormCompra({
                   Fijar en Inicio
                 </Link>
               </p>
-            ) : pesos?.neto === 0 ? (
+            ) : grupos.some(g => g.peso?.neto === 0) ? (
               <p role="alert" className="mt-2 text-sm text-rose-800">
-                El peso neto debe ser de al menos 0,1 kg.
+                El peso neto debe ser de al menos 0,1 kg por fruta.
               </p>
             ) : pesoCambio && bandejas > 0 ? (
               <p role="alert" className="mt-2 text-sm text-rose-800">
@@ -420,8 +433,8 @@ export function FormCompra({
           >
             {pending
               ? "Generando…"
-              : cambio && !personalizado && diario
-                ? "Confirmar " + formatCLP(diario) + "/kg y generar comprobante"
+              : cambio && grupos.some(g => g.producto === cambio && g.modoPrecio === "dia")
+                ? "Confirmar precio y generar comprobante"
                 : pesoCambio && bandejas > 0
                   ? "Confirmar peso y generar comprobante"
                   : "Generar comprobante"}
@@ -431,18 +444,20 @@ export function FormCompra({
       <dialog
         ref={confirmacion}
         aria-labelledby="confirmar-compra"
-        className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-5 text-zinc-900 shadow-xl backdrop:bg-zinc-950/45"
+        className="fixed inset-0 m-auto max-h-[90dvh] overflow-y-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-5 text-zinc-900 shadow-xl backdrop:bg-zinc-950/45"
       >
         <h2 id="confirmar-compra" className="text-xl font-bold">
           ¿Registrar la compra y generar el comprobante?
         </h2>
         <p className="mt-3 break-words font-semibold">{seleccionado?.nombre}</p>
         <p className="text-sm text-zinc-600">{seleccionado?.rut}</p>
-        {pago && precio && (
+        {pago && (
           <div className="my-4 rounded-xl bg-rose-50 p-4 text-rose-950">
-            <p>
-              {nombreProducto[producto]} · {kgPagables(pago.kilos)} netos × {formatCLP(precio)}/kg
-            </p>
+            {grupos.map(g => (
+              <p key={g.producto} className="mb-2 text-sm">
+                <strong>{nombreProducto[g.producto]}</strong> · {kgPagables(g.pago!.kilos)} × {formatCLP(g.precioKilo)}/kg · {formatCLP(g.pago!.montoTotal)}
+              </p>
+            ))}
             {pesajes.length > 1 && (
               <p className="mt-1 text-sm">{pesajes.length} pesajes · {kg(peso)} brutos · {bandejas} bandejas</p>
             )}

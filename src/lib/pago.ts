@@ -105,3 +105,42 @@ export function kg(value: number) {
 export function kgPagables(value: number) {
   return value.toLocaleString("es-CL", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " kg";
 }
+
+export type PesajeProducto = Pesaje & { producto: Producto };
+
+// Se descuenta la tara y se trunca una vez por fruta, incluso si sus pesajes
+// aparecen intercalados con los de otros productos.
+export function agruparPesajes(filas: PesajeProducto[], gramos: number) {
+  const productos = [...new Set(filas.map((fila) => fila.producto))];
+  return productos.map((producto) => {
+    const pesajes = filas.filter((fila) => fila.producto === producto);
+    const totales = sumarPesajes(pesajes, gramos);
+    const kilos = totales.kilos ?? 0;
+    const bandejas = totales.bandejas ?? 0;
+    const gramosBandeja = bandejas ? gramos : 0;
+    const peso = calcularPeso(kilos, bandejas, gramosBandeja);
+    return { producto, pesajes, kilos, bandejas, gramosBandeja, peso };
+  });
+}
+
+export type Tarifa = { precioKilo: number; modoPrecio: "dia" | "personalizado" };
+export type Tarifas = Partial<Record<Producto, Tarifa>>;
+
+export function cotizarCompra(filas: PesajeProducto[], gramos: number, tarifas: Tarifas) {
+  const totales = sumarPesajes(filas, gramos);
+  const grupos = agruparPesajes(filas, gramos).map((grupo) => {
+    const tarifa = tarifas[grupo.producto];
+    const precioKilo = tarifa?.precioKilo ?? 0;
+    const pago = precioKilo <= 2147483647
+      ? calcularPago(grupo.kilos, grupo.bandejas, grupo.gramosBandeja, precioKilo)
+      : null;
+    return { ...grupo, precioKilo, modoPrecio: tarifa?.modoPrecio, pago };
+  });
+  const montoTotal = grupos.reduce((s, g) => s + (g.pago?.montoTotal ?? 0), 0);
+  const neto = grupos.every(g => g.peso)
+    ? grupos.reduce((s, g) => s + (g.peso?.neto ?? 0), 0) / 1000
+    : null;
+  const pago = !totales.error && neto && grupos.every(g => g.pago) && montoTotal <= 2147483647
+    ? { kilos: neto, montoTotal } : null;
+  return { grupos, totales, neto, pago };
+}

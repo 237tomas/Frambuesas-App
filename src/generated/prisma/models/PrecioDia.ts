@@ -330,6 +330,10 @@ export type PrecioDiaSumOrderByAggregateInput = {
   precioKilo?: Prisma.SortOrder
 }
 
+export type EnumProductoFieldUpdateOperationsInput = {
+  set?: $Enums.Producto
+}
+
 
 
 export type PrecioDiaSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
