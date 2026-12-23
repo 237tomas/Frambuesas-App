@@ -45,7 +45,7 @@ function dibujarMarca(doc: PDFKit.PDFDocument) {
   }
   doc.restore();
   doc.font(negrita).fontSize(18).fillColor(tinta)
-    .text("Frambuesas", margen + 35, 25, { continued: true })
+    .text("Tuttifrut", margen + 35, 25, { continued: true })
     .fillColor(rojo).text("App");
 }
 

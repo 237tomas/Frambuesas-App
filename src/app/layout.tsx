@@ -17,9 +17,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  applicationName: "TuttifrutApp",
+  appleWebApp: { title: "TuttifrutApp", capable: false },
   title: {
-    default: "Frambuesas App",
-    template: "%s · Frambuesas App",
+    default: "TuttifrutApp",
+    template: "%s · TuttifrutApp",
   },
   description:
     "Gestión de clientes y comprobantes de compra de frutas.",

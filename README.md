@@ -1,4 +1,4 @@
-# Frambuesas App Nube
+# TuttifrutApp
 
 Aplicación web para gestionar clientes y compartir comprobantes PNG de compras de frambuesa, mora, arándano y frutilla.
 

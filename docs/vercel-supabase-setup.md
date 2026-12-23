@@ -1,6 +1,6 @@
 # Guía de configuración: Vercel + Supabase + Prisma
 
-Esta guía explica cómo dejar Frambuesas App Nube funcionando en producción con Vercel y Supabase.
+Esta guía explica cómo dejar TuttifrutApp funcionando en producción con Vercel y Supabase.
 
 ## 1. Crear o revisar el proyecto en Supabase
 

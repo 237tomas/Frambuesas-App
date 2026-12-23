@@ -31,7 +31,7 @@ const links = {
 
 function Brand() {
   return (
-    <Link className="brand" href="/" aria-label="Frambuesas App">
+    <Link className="brand" href="/" aria-label="TuttifrutApp">
       <svg width="34" height="38" viewBox="0 0 36 40" aria-hidden="true">
         <path
           fill="#258662"
@@ -47,7 +47,7 @@ function Brand() {
         </g>
       </svg>
       <span>
-        Frambuesas<b>App</b>
+        Tuttifrut<b>App</b>
       </span>
     </Link>
   );
