@@ -4,16 +4,12 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { hasSupabaseAdminEnv } from "@/lib/supabase-admin";
-import {
-  parseDateEnd,
-  parseDateStart,
-} from "@/lib/comprobante-ui";
 import { getComprobantePage, PAGE_SIZE } from "@/lib/comprobante-page";
 import { ClienteSearchField } from "./cliente-search-field";
 
 export const metadata: Metadata = {
   title: "Comprobantes Global",
-  description: "Consulta global de comprobantes por cliente y fecha",
+  description: "Consulta global de comprobantes por cliente",
 };
 
 export const dynamic = "force-dynamic";
@@ -21,8 +17,6 @@ export const dynamic = "force-dynamic";
 type ComprobantesGlobalPageProps = {
   searchParams: Promise<{
     clienteId?: string;
-    from?: string;
-    to?: string;
     page?: string;
     vista?: string;
   }>;
@@ -34,23 +28,11 @@ export default async function ComprobantesGlobalPage({
 }: ComprobantesGlobalPageProps) {
   await requireAdmin();
 
-  const { clienteId, from, to, page, vista } = await searchParams;
+  const { clienteId, page, vista } = await searchParams;
   const papelera = vista === "papelera";
-  const fromDate = parseDateStart(from);
-  const toDate = parseDateEnd(to);
   const currentPage = Math.max(1, Number.parseInt(page ?? "1", 10) || 1);
 
-  const whereClause = {
-    ...(clienteId ? { clienteId } : {}),
-    ...(fromDate || toDate
-      ? {
-          createdAt: {
-            ...(fromDate ? { gte: fromDate } : {}),
-            ...(toDate ? { lte: toDate } : {}),
-          },
-        }
-      : {}),
-  };
+  const whereClause = clienteId ? { clienteId } : {};
 
   const [clientes, { comprobantes, totalItems, totalPages, safePage }] = await Promise.all([
     prisma.cliente.findMany({
@@ -67,8 +49,6 @@ export default async function ComprobantesGlobalPage({
     const params = new URLSearchParams();
     if (verPapelera) params.set("vista", "papelera");
     if (clienteId) params.set("clienteId", clienteId);
-    if (from) params.set("from", from);
-    if (to) params.set("to", to);
     params.set("page", String(targetPage));
     return `/comprobantes?${params.toString()}`;
   };
@@ -79,7 +59,7 @@ export default async function ComprobantesGlobalPage({
         <header className="page-heading">
           <div>
             <h1>Comprobantes</h1>
-            <p>Filtra por cliente y fecha de emisión.</p>
+            <p>Busca por nombre o RUT.</p>
           </div>
           <Link
             href={{ pathname: "/clientes/pagos", query: { q: clienteId ? clienteMap.get(clienteId)?.rut : undefined } }}
@@ -101,10 +81,10 @@ export default async function ComprobantesGlobalPage({
             );
           })}
         </nav>
-        <form className="mb-6 grid gap-5 surface p-5 sm:grid-cols-4 sm:items-end sm:p-6">
+        <form className="mb-6 grid gap-5 surface p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:p-6">
           {papelera && <input type="hidden" name="vista" value="papelera" />}
           <input type="hidden" name="page" value="1" />
-          <div className="grid gap-2 sm:col-span-2">
+          <div className="grid gap-2 min-w-0">
             <label htmlFor="clienteId" className="text-base font-medium text-zinc-800">
               Cliente
             </label>
@@ -119,31 +99,7 @@ export default async function ComprobantesGlobalPage({
               selectedClienteId={clienteId}
             />
           </div>
-          <div className="grid gap-2">
-            <label htmlFor="from" className="text-base font-medium text-zinc-800">
-              Desde
-            </label>
-            <input
-              id="from"
-              name="from"
-              type="date"
-              defaultValue={from ?? ""}
-              className="h-14 rounded-2xl border border-zinc-300 bg-white px-4 text-base text-zinc-900 outline-none transition focus:border-zinc-500 focus:ring-4 focus:ring-zinc-100"
-            />
-          </div>
-          <div className="grid gap-2">
-            <label htmlFor="to" className="text-base font-medium text-zinc-800">
-              Hasta
-            </label>
-            <input
-              id="to"
-              name="to"
-              type="date"
-              defaultValue={to ?? ""}
-              className="h-14 rounded-2xl border border-zinc-300 bg-white px-4 text-base text-zinc-900 outline-none transition focus:border-zinc-500 focus:ring-4 focus:ring-zinc-100"
-            />
-          </div>
-          <div className="sm:col-span-4 flex justify-center gap-3 pt-1">
+          <div className="flex justify-center gap-3 py-1">
             <button
               type="submit"
               className="inline-flex h-12 items-center rounded-full bg-rose-600 px-7 text-base font-semibold text-white transition hover:bg-rose-700"
