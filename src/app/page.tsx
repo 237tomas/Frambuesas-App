@@ -1,4 +1,4 @@
-import { camposFruta, porFruta, frutasCompra } from "@/lib/productos";
+import { camposFruta, porFruta, kilosPorFruta } from "@/lib/productos";
 import { ventasPeriodo } from "@/lib/ventas";
 import { ingresoVenta, preciosPorDia } from "@/lib/ganancias";
 import { isoDia, sumarDias } from "@/lib/semana-pagos";
@@ -305,7 +305,7 @@ export default async function Home() {
                       {dateLabel.format(item.createdAt)}
                     </td>
                     <td data-label="Kilos y bandejas">
-                      {frutasCompra(item)} · {kilos.format(item.kilos)} kg
+                      <span className="whitespace-pre-line">{kilosPorFruta([item])}</span>
                       <div>{bandejasTexto(item.bandejas)}</div>
                     </td>
                     <td data-label="Total">

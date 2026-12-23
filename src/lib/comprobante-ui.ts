@@ -42,7 +42,7 @@ export function normalizePhoneForWa(phone: string): string {
 
 export function buildWhatsappMessage(params: {
   nombre: string;
-  producto: string;
+  pesos: string;
   total: string;
   fecha: string;
   link: string;
@@ -50,7 +50,8 @@ export function buildWhatsappMessage(params: {
   return [
     `¡Hola, ${params.nombre}! 👋`,
     "",
-    `Te compartimos tu comprobante de entrega de ${params.producto.toLowerCase().split(" + ").map(fruta => fruta + "s").join(" y ")}.`,
+    "Te compartimos tu comprobante de entrega.",
+    params.pesos,
     "",
     `📅 Fecha · ${params.fecha}`,
     `💰 Total · ${params.total}`,

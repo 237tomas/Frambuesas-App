@@ -123,7 +123,6 @@ export async function crearComprobanteParaCliente(
     fechaIso: now.toISOString(),
     clienteNombre: cliente.nombre,
     clienteRut: cliente.rut,
-    kilos,
     bandejas,
     gramosBandeja,
 

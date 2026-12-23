@@ -1,4 +1,4 @@
-import { frutasCompra } from "@/lib/productos";
+import { kilosPorFruta } from "@/lib/productos";
 import { EstadoPago } from "@/app/estado-pago";
 import { formatFechaChile } from "@/lib/timezone";
 import { FotoComprobante } from "@/app/comprobantes/foto-comprobante";
@@ -47,6 +47,7 @@ export function TablaComprobantes({ comprobantes, papelera = false, hasStorageCo
       <tbody className="divide-y divide-zinc-100 bg-white">
         {comprobantes.map((item) => {
           const cliente = item.cliente;
+          const pesos = kilosPorFruta([item]);
           return (
             <tr key={item.id}>
               <td data-label="Cliente" className="px-4 py-3 text-sm text-zinc-800">
@@ -55,7 +56,7 @@ export function TablaComprobantes({ comprobantes, papelera = false, hasStorageCo
                   : "Cliente no disponible"}
               </td>
               <td data-label="Kilogramos" className="px-4 py-3 text-sm font-medium tabular-nums text-zinc-900">
-                <span>{item.kilos.toLocaleString("es-CL")} kg · {frutasCompra(item)}</span>
+                <span className="whitespace-pre-line">{pesos}</span>
               </td>
               <td data-label="Bandejas" className="px-4 py-3 text-sm tabular-nums text-zinc-700">
                 {item.bandejas.toLocaleString("es-CL")}
@@ -79,8 +80,7 @@ export function TablaComprobantes({ comprobantes, papelera = false, hasStorageCo
                     id={item.id}
                     anuladoEn={item.anuladoEn}
                     folio={item.folio}
-                    producto={frutasCompra(item)}
-                    kilos={item.kilos}
+                    pesos={pesos}
                     montoTotal={item.montoTotal}
                     pagadoEn={item.pagadoEn}
                     fechaProgramada={item.fechaProgramada}

@@ -14,7 +14,6 @@ type ComprobantePdfInput = {
   fechaIso: string;
   clienteNombre: string;
   clienteRut: string;
-  kilos: number;
   bruto: number;
   pesajes: PesajeProducto[];
   bandejas: number;
@@ -82,7 +81,7 @@ export function generarComprobantePdfBuffer(
     const desglose = input.lineas.map(l =>
       `${nombreProducto[l.producto]} · ${kgPagables(l.kilos)} × ${formatCLP(l.precioKilo)}/kg = ${formatCLP(l.montoTotal)}`
     ).join("\n");
-    const extra = mixta ? altoTexto(desglose, normal, 12) + 12 : 0;
+    const extra = mixta ? altoTexto(desglose, normal, 12) - 16 : 0;
     const inicio = 279 + extra + altoTexto(input.clienteNombre, negrita, 16)
       + altoTexto(rut, normal, 13, { width: contenido, lineGap: 0 }) + 22;
     const detalle = input.pesajes.length > 1
@@ -92,9 +91,10 @@ export function generarComprobantePdfBuffer(
       : "";
     const yDetalle = inicio + 22;
     const resumen = detalle ? yDetalle + altoTexto(detalle, normal, 12) - 10 : inicio;
-    const ySeparador = resumen + 74;
+    const yBandejas = resumen + (mixta ? 24 : 50);
+    const ySeparador = yBandejas + 24;
     const yNeto = ySeparador + 13;
-    const yEstado = yNeto + altoTexto("Peso neto", negrita, 14, { width: contenido, lineGap: 0 }) + 18;
+    const yEstado = yNeto + (input.lineas.length - 1) * 22 + altoTexto("Peso neto", negrita, 14, { width: contenido, lineGap: 0 }) + 18;
     let fin = yEstado + altoTexto(estado, negrita, 13);
     const yTituloNotas = fin + 20;
     const yNotas = yTituloNotas + altoTexto("OBSERVACIONES", negrita, 12, { width: contenido, lineGap: 0 }) + 6;
@@ -115,14 +115,14 @@ export function generarComprobantePdfBuffer(
       .text(fecha, margen, 102);
 
     const centro = { width: contenido, align: "center" as const };
-    doc.roundedRect(margen, 130, contenido, 108, 14).fill("#FFF0F4");
+    doc.roundedRect(margen, 130, contenido, 108 + extra, 14).fill("#FFF0F4");
     doc.font(negrita).fontSize(13).fillColor(rojo)
       .text(input.registroPago.pagadoEn ? "Total pagado" : "Total a pagar", margen, 144, centro)
       .fontSize(34).text(formatCLP(input.montoTotal), margen, 165, centro);
-    doc.font(normal).fontSize(14).fillColor(tinta)
-      .text(mixta ? kgPagables(input.kilos) + " netos" : kgPagables(input.kilos) + " × " + formatCLP(input.lineas[0].precioKilo) + "/kg", margen, 211, centro);
-
-    if (mixta) doc.font(normal).fontSize(12).fillColor(tinta).text(desglose, margen, 252, texto);
+    const primera = input.lineas[0];
+    doc.font(normal).fontSize(mixta ? 12 : 14).fillColor(tinta)
+      .text(mixta ? desglose : kgPagables(primera.kilos) + " × " + formatCLP(primera.precioKilo) + "/kg",
+        margen, 211, { ...centro, lineGap: 2 });
     doc.font(negrita).fontSize(12).fillColor(rojo).text("PRODUCTOR", margen, 259 + extra);
     doc.fontSize(16).fillColor(tinta).text(input.clienteNombre, margen, 279 + extra, texto);
     doc.font(normal).fontSize(13).fillColor(gris).text(rut, margen);
@@ -135,10 +135,13 @@ export function generarComprobantePdfBuffer(
     }
 
     if (detalle) doc.font(normal).fontSize(12).fillColor(gris).text(detalle, margen, yDetalle, texto);
-    fila(resumen + 24, "Peso bruto", kg(input.bruto));
-    fila(resumen + 50, "Bandejas entregadas", String(input.bandejas));
+    if (!mixta) fila(resumen + 24, "Peso bruto", kg(input.bruto));
+    fila(yBandejas, "Bandejas entregadas", String(input.bandejas));
     doc.moveTo(margen, ySeparador).lineTo(ancho - margen, ySeparador).stroke("#DDDDE4");
-    fila(yNeto, "Peso neto", kgPagables(input.kilos), true);
+    input.lineas.forEach((linea, i) => {
+      const etiqueta = mixta ? "Peso neto · " + nombreProducto[linea.producto] : "Peso neto";
+      fila(yNeto + i * 22, etiqueta, kgPagables(linea.kilos), true);
+    });
 
     doc.font(negrita).fontSize(13).fillColor(rojo).text(estado, margen, yEstado, texto);
 

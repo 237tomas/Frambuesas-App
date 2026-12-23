@@ -1,4 +1,4 @@
-import { nombreProducto, frutasCompra, porFruta } from "@/lib/productos";
+import { nombreProducto, kilosPorFruta, porFruta } from "@/lib/productos";
 import Link from "next/link";
 import { Banknote, CalendarClock, CheckCheck, ChevronLeft, ChevronRight } from "lucide-react";
 import { requireAdmin } from "@/lib/admin-auth";
@@ -129,7 +129,7 @@ export default async function PagosPage({ searchParams }: {
                   <div className="min-w-0 flex-1 basis-60 break-words">
                     <strong>{cliente.nombre}</strong> · {cliente.rut}
                     <details className="mt-1 text-sm text-zinc-600">
-                      <summary className="cursor-pointer">{filas.length === 1 ? "1 entrega" : filas.length + " entregas"} · {kg(filas.reduce((s, f) => s + f.kilos, 0))} · Ver detalle</summary>
+                      <summary className="cursor-pointer">{filas.length === 1 ? "1 entrega" : filas.length + " entregas"} · Ver detalle<span className="block whitespace-pre-line">{kilosPorFruta(filas)}</span></summary>
                       <p className="mt-3">Teléfono · {cliente.telefonoWhatsapp}</p>
                       {filas.map(f => (
                         <div key={f.id} className="mt-2 rounded-xl bg-zinc-50 p-3">
@@ -157,7 +157,7 @@ export default async function PagosPage({ searchParams }: {
             <details className="surface p-4 text-sm text-zinc-600">
               <summary className="cursor-pointer font-semibold">Sin información de pago · Excluidos de los totales</summary>
               {[...grupos.antiguos.values()].flat().map(f => (
-                <p key={f.id} className="mt-3 break-words">{f.cliente.nombre} · {f.cliente.rut} · {frutasCompra(f)} · {f.folio} · {formatFechaChile(f.createdAt)} · {formatCLP(f.montoTotal)}</p>
+                <p key={f.id} className="mt-3 break-words">{f.cliente.nombre} · {f.cliente.rut} · {f.folio} · {formatFechaChile(f.createdAt)} · {formatCLP(f.montoTotal)}<span className="block whitespace-pre-line">{kilosPorFruta([f])}</span></p>
               ))}
             </details>
           )}

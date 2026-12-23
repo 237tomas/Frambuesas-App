@@ -10,15 +10,14 @@ type Props = {
   cliente: string;
   id: string;
   folio: string;
-  producto: string;
-  kilos: number;
+  pesos: string;
   montoTotal: number;
   pagadoEn: Date | null;
   fechaProgramada: Date | null;
 };
 
 export function AccionComprobante({
-  anuladoEn, cliente, id, folio, producto, kilos, montoTotal, pagadoEn, fechaProgramada,
+  anuladoEn, cliente, id, folio, pesos, montoTotal, pagadoEn, fechaProgramada,
 }: Props) {
   const accion = anuladoEn ? "Restaurar" : "Borrar";
   const Icono = anuladoEn ? RotateCcw : Trash2;
@@ -75,8 +74,7 @@ export function AccionComprobante({
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-xl bg-zinc-50 p-4 wrap-anywhere [&_dt]:text-zinc-600 [&_dd]:text-right [&_dd]:font-semibold">
               <dt>Cliente</dt><dd>{cliente}</dd>
               <dt>Folio</dt><dd>{folio}</dd>
-              <dt>Producto</dt><dd>{producto}</dd>
-              <dt>Kilos</dt><dd>{kilos.toLocaleString("es-CL")} kg</dd>
+              <dt>Kilos</dt><dd className="whitespace-pre-line">{pesos}</dd>
               <dt>Total</dt><dd>{formatCLP(montoTotal)}</dd>
               <dt>Estado</dt><dd>{pagadoEn ? "Pagado" : fechaProgramada ? "Pendiente" : "Sin información de pago"}</dd>
             </dl>

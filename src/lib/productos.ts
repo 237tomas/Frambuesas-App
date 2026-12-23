@@ -1,3 +1,4 @@
+import { kg } from "./pago";
 import { Producto } from "@/generated/prisma/enums";
 
 export const productos = Object.values(Producto);
@@ -33,6 +34,12 @@ export function porFruta(compra: Compra): LineaFruta[] {
   return [{ producto, precioKilo, kilos, bandejas, montoTotal }];
 }
 
-export function frutasCompra(compra: Compra) {
-  return porFruta(compra).map(f => nombreProducto[f.producto]).join(" + ");
+export function kilosPorFruta(compras: Compra[]) {
+  const pesos = new Map<Producto, number>();
+  for (const compra of compras) {
+    for (const { producto, kilos } of porFruta(compra)) {
+      pesos.set(producto, (pesos.get(producto) ?? 0) + kilos);
+    }
+  }
+  return Array.from(pesos, ([producto, kilos]) => `${kg(kilos)} · ${nombreProducto[producto]}`).join("\n");
 }

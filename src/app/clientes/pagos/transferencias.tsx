@@ -1,4 +1,4 @@
-import { nombreProducto, porFruta } from "@/lib/productos";
+import { kilosPorFruta, nombreProducto, porFruta } from "@/lib/productos";
 import { ChevronDown, CircleCheck, Wallet } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { formatCLP } from "@/lib/comprobante-ui";
@@ -42,7 +42,6 @@ export async function Transferencias({ semana }: { semana: Semana }) {
         {pendientes.map(([clienteId, filas]) => {
           const { nombre, rut } = filas[0].cliente;
           const monto = filas.reduce((s, f) => s + f.montoTotal, 0);
-          const kilos = filas.reduce((s, f) => s + f.kilos, 0);
           const anteriores = [...(grupos.transferencias.get(clienteId) ?? []), ...(grupos.inmediatos.get(clienteId) ?? [])];
           const pagado = anteriores.reduce((s, f) => s + f.montoTotal, 0);
           const iniciales = nombre.trim().split(/\s+/).slice(0, 2).map(s => s[0]).join("").toUpperCase();
@@ -66,7 +65,7 @@ export async function Transferencias({ semana }: { semana: Semana }) {
                   <Cuenta clienteId={clienteId} datos={datos.get(clienteId) ?? null} monto={monto} />
                   <details className="my-3 text-sm text-zinc-600">
                     <summary className="cursor-pointer py-2">
-                      {filas.length === 1 ? "1 entrega" : filas.length + " entregas"} · {kg(kilos)} · Ver detalle
+                      {filas.length === 1 ? "1 entrega" : filas.length + " entregas"} · Ver detalle<span className="block whitespace-pre-line">{kilosPorFruta(filas)}</span>
                     </summary>
                     {filas.map(f => (
                       <p key={f.id} className="mt-2 break-words">{f.folio} · {formatFechaChile(f.createdAt)} · {porFruta(f).map(linea => (
