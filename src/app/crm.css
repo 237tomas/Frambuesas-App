@@ -302,15 +302,6 @@
   background: #f0ebff;
   color: #6946b5;
 }
-.purchase-recent td:nth-child(3),
-.purchase-recent td:nth-child(4) {
-  white-space: nowrap;
-}
-@media (min-width: 901px) {
-  .purchase-recent td:nth-child(2) {
-    white-space: nowrap;
-  }
-}
 .receipt-actions {
   display: flex;
   flex-wrap: wrap;
@@ -345,9 +336,6 @@
   filter: brightness(0.93);
 }
 @media (min-width: 701px) and (max-width: 1250px) {
-  .purchase-recent :is(th, td) {
-    padding-inline: 8px;
-  }
   .receipt-actions a {
     padding-inline: 6px;
   }
@@ -658,7 +646,6 @@
   .person span {
     display: none;
   }
-  .purchase-recent .person span,
   .transfer-list .person span {
     display: grid;
   }
