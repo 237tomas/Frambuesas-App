@@ -26,7 +26,10 @@ function getSslConfig(hostname) {
 
 const databaseUrl = new URL(connectionString);
 // Nunca iniciar una migración de la demo contra otro proyecto.
-if (process.env.VERCEL_GIT_COMMIT_REF === "demo") {
+if (
+  process.env.VERCEL_GIT_COMMIT_REF === "demo" ||
+  process.env.SUPABASE_COMPROBANTES_BUCKET === "comprobantes-demo"
+) {
   const ref = "khzvxvnlabyjnkyoxupv";
   if (
     process.env.VERCEL_ENV !== "preview" ||
