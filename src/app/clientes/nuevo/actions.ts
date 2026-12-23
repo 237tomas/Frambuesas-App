@@ -13,8 +13,8 @@ const nuevoClienteSchema = z.object({
   nombre: z.string().trim().min(1, "El nombre es obligatorio."),
   telefonoWhatsapp: z
     .string()
-    .trim()
-    .min(1, "El teléfono WhatsApp es obligatorio."),
+    .regex(/^[0-9]{8}$/)
+    .transform((digitos) => `+569${digitos}`),
   activo: z.boolean(),
   datosTransferencia: z
     .string()

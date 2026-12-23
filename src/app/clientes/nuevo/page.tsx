@@ -1,3 +1,4 @@
+import { TelefonoWhatsapp } from "./telefono-whatsapp";
 import { DatosTransferencia } from "../datos-transferencia";
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/admin-auth";
@@ -98,14 +99,7 @@ export default async function NuevoClientePage({
             >
               Teléfono WhatsApp
             </label>
-            <input
-              id="telefonoWhatsapp"
-              name="telefonoWhatsapp"
-              type="tel"
-              placeholder="+56 9 1234 5678"
-              className="h-11 rounded-xl border border-zinc-300 px-3 text-sm text-zinc-900 placeholder:text-zinc-400 outline-none transition focus:border-rose-400 focus:ring-4 focus:ring-rose-100"
-              required
-            />
+            <TelefonoWhatsapp />
           </div>
 
           <div className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3">
