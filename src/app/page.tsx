@@ -1,4 +1,5 @@
-import { ingresoVenta } from "@/lib/ganancias";
+import { ventasPeriodo } from "@/lib/ventas";
+import { ingresoVenta, preciosPorDia } from "@/lib/ganancias";
 import { isoDia, sumarDias } from "@/lib/semana-pagos";
 import { diaChile } from "@/lib/estado-pago";
 import { EstadoPago } from "@/app/estado-pago";
@@ -137,17 +138,15 @@ export default async function Home() {
     loadPanel(now),
     prisma.pesoBandeja.findUnique({ where: { id: 1 } }),
     prisma.precioDia.findMany(),
-    prisma.precioVenta.findMany({
-      where: { fecha: { gte: sumarDias(fecha, -6), lte: fecha } },
-    }),
+    ventasPeriodo(sumarDias(fecha, -6), sumarDias(fecha, 1)),
   ]);
   const today = week[6];
 
+  const precioDia = preciosPorDia(ventas);
   const semana = week.map((dia) => {
-    const preciosDia = ventas.filter((venta) => isoDia(venta.fecha) === isoDia(dia.date));
     const ganancias = productos.map((producto) => {
       const { kg, costo } = dia.porFruta[producto];
-      const precio = preciosDia.find((venta) => venta.producto === producto)?.precioKilo ?? null;
+      const precio = precioDia(producto, isoDia(dia.date));
       const ingreso = ingresoVenta(kg, precio);
       const ganancia = ingreso === null ? null : ingreso - costo;
       return { producto, kg, precio, ganancia };
@@ -243,7 +242,7 @@ export default async function Home() {
           </strong>
         </header>
         <p className="mt-1 mb-3 text-sm text-zinc-600">
-          Fija el precio de venta por kg de cada fruta. La estimación supone que vendes todos los kilos netos de hoy y descuenta el costo de compra.
+          El precio de venta por kilo de cada fruta se mantiene hasta que lo cambies. La estimación supone que vendes todos los kilos netos de hoy y descuenta el costo de compra.
         </p>
         {faltantes.length > 0 && (
           <p className="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-amber-900">

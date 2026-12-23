@@ -92,6 +92,8 @@ model PesoBandeja {
 }
 
 model PrecioVenta {
+  // Se conserva al corregir el precio de un día pasado en Caja.
+  precioVigente Int?
   fecha      DateTime @db.Date
   producto   Producto
   precioKilo Int

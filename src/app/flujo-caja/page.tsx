@@ -1,3 +1,4 @@
+import { ventasPeriodo } from "@/lib/ventas";
 import { ComprasSemanales } from "./compras-semanales";
 import { diaChile } from "@/lib/estado-pago";
 import { isoDia } from "@/lib/semana-pagos";
@@ -68,11 +69,7 @@ export default async function FlujoCajaPage({
         montoTotal: true,
       },
     }),
-    prisma.precioVenta.findMany({
-      where: {
-        fecha: { gte: new Date(inicio), lt: new Date(fin) },
-      },
-    }),
+    ventasPeriodo(new Date(inicio), new Date(fin)),
   ]);
   const lotes = agruparCompras(comprobantes, ventas);
   const conteo = new Map<string, number>();

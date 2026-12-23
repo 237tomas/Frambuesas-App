@@ -27,26 +27,31 @@ export type AggregatePrecioVenta = {
 }
 
 export type PrecioVentaAvgAggregateOutputType = {
+  precioVigente: number | null
   precioKilo: number | null
 }
 
 export type PrecioVentaSumAggregateOutputType = {
+  precioVigente: number | null
   precioKilo: number | null
 }
 
 export type PrecioVentaMinAggregateOutputType = {
+  precioVigente: number | null
   fecha: Date | null
   producto: $Enums.Producto | null
   precioKilo: number | null
 }
 
 export type PrecioVentaMaxAggregateOutputType = {
+  precioVigente: number | null
   fecha: Date | null
   producto: $Enums.Producto | null
   precioKilo: number | null
 }
 
 export type PrecioVentaCountAggregateOutputType = {
+  precioVigente: number
   fecha: number
   producto: number
   precioKilo: number
@@ -55,26 +60,31 @@ export type PrecioVentaCountAggregateOutputType = {
 
 
 export type PrecioVentaAvgAggregateInputType = {
+  precioVigente?: true
   precioKilo?: true
 }
 
 export type PrecioVentaSumAggregateInputType = {
+  precioVigente?: true
   precioKilo?: true
 }
 
 export type PrecioVentaMinAggregateInputType = {
+  precioVigente?: true
   fecha?: true
   producto?: true
   precioKilo?: true
 }
 
 export type PrecioVentaMaxAggregateInputType = {
+  precioVigente?: true
   fecha?: true
   producto?: true
   precioKilo?: true
 }
 
 export type PrecioVentaCountAggregateInputType = {
+  precioVigente?: true
   fecha?: true
   producto?: true
   precioKilo?: true
@@ -168,6 +178,7 @@ export type PrecioVentaGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 export type PrecioVentaGroupByOutputType = {
+  precioVigente: number | null
   fecha: Date
   producto: $Enums.Producto
   precioKilo: number
@@ -197,12 +208,14 @@ export type PrecioVentaWhereInput = {
   AND?: Prisma.PrecioVentaWhereInput | Prisma.PrecioVentaWhereInput[]
   OR?: Prisma.PrecioVentaWhereInput[]
   NOT?: Prisma.PrecioVentaWhereInput | Prisma.PrecioVentaWhereInput[]
+  precioVigente?: Prisma.IntNullableFilter<"PrecioVenta"> | number | null
   fecha?: Prisma.DateTimeFilter<"PrecioVenta"> | Date | string
   producto?: Prisma.EnumProductoFilter<"PrecioVenta"> | $Enums.Producto
   precioKilo?: Prisma.IntFilter<"PrecioVenta"> | number
 }
 
 export type PrecioVentaOrderByWithRelationInput = {
+  precioVigente?: Prisma.SortOrderInput | Prisma.SortOrder
   fecha?: Prisma.SortOrder
   producto?: Prisma.SortOrder
   precioKilo?: Prisma.SortOrder
@@ -213,12 +226,14 @@ export type PrecioVentaWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.PrecioVentaWhereInput | Prisma.PrecioVentaWhereInput[]
   OR?: Prisma.PrecioVentaWhereInput[]
   NOT?: Prisma.PrecioVentaWhereInput | Prisma.PrecioVentaWhereInput[]
+  precioVigente?: Prisma.IntNullableFilter<"PrecioVenta"> | number | null
   fecha?: Prisma.DateTimeFilter<"PrecioVenta"> | Date | string
   producto?: Prisma.EnumProductoFilter<"PrecioVenta"> | $Enums.Producto
   precioKilo?: Prisma.IntFilter<"PrecioVenta"> | number
 }, "fecha_producto">
 
 export type PrecioVentaOrderByWithAggregationInput = {
+  precioVigente?: Prisma.SortOrderInput | Prisma.SortOrder
   fecha?: Prisma.SortOrder
   producto?: Prisma.SortOrder
   precioKilo?: Prisma.SortOrder
@@ -233,48 +248,56 @@ export type PrecioVentaScalarWhereWithAggregatesInput = {
   AND?: Prisma.PrecioVentaScalarWhereWithAggregatesInput | Prisma.PrecioVentaScalarWhereWithAggregatesInput[]
   OR?: Prisma.PrecioVentaScalarWhereWithAggregatesInput[]
   NOT?: Prisma.PrecioVentaScalarWhereWithAggregatesInput | Prisma.PrecioVentaScalarWhereWithAggregatesInput[]
+  precioVigente?: Prisma.IntNullableWithAggregatesFilter<"PrecioVenta"> | number | null
   fecha?: Prisma.DateTimeWithAggregatesFilter<"PrecioVenta"> | Date | string
   producto?: Prisma.EnumProductoWithAggregatesFilter<"PrecioVenta"> | $Enums.Producto
   precioKilo?: Prisma.IntWithAggregatesFilter<"PrecioVenta"> | number
 }
 
 export type PrecioVentaCreateInput = {
+  precioVigente?: number | null
   fecha: Date | string
   producto: $Enums.Producto
   precioKilo: number
 }
 
 export type PrecioVentaUncheckedCreateInput = {
+  precioVigente?: number | null
   fecha: Date | string
   producto: $Enums.Producto
   precioKilo: number
 }
 
 export type PrecioVentaUpdateInput = {
+  precioVigente?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   producto?: Prisma.EnumProductoFieldUpdateOperationsInput | $Enums.Producto
   precioKilo?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type PrecioVentaUncheckedUpdateInput = {
+  precioVigente?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   producto?: Prisma.EnumProductoFieldUpdateOperationsInput | $Enums.Producto
   precioKilo?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type PrecioVentaCreateManyInput = {
+  precioVigente?: number | null
   fecha: Date | string
   producto: $Enums.Producto
   precioKilo: number
 }
 
 export type PrecioVentaUpdateManyMutationInput = {
+  precioVigente?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   producto?: Prisma.EnumProductoFieldUpdateOperationsInput | $Enums.Producto
   precioKilo?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type PrecioVentaUncheckedUpdateManyInput = {
+  precioVigente?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fecha?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   producto?: Prisma.EnumProductoFieldUpdateOperationsInput | $Enums.Producto
   precioKilo?: Prisma.IntFieldUpdateOperationsInput | number
@@ -286,63 +309,73 @@ export type PrecioVentaFechaProductoCompoundUniqueInput = {
 }
 
 export type PrecioVentaCountOrderByAggregateInput = {
+  precioVigente?: Prisma.SortOrder
   fecha?: Prisma.SortOrder
   producto?: Prisma.SortOrder
   precioKilo?: Prisma.SortOrder
 }
 
 export type PrecioVentaAvgOrderByAggregateInput = {
+  precioVigente?: Prisma.SortOrder
   precioKilo?: Prisma.SortOrder
 }
 
 export type PrecioVentaMaxOrderByAggregateInput = {
+  precioVigente?: Prisma.SortOrder
   fecha?: Prisma.SortOrder
   producto?: Prisma.SortOrder
   precioKilo?: Prisma.SortOrder
 }
 
 export type PrecioVentaMinOrderByAggregateInput = {
+  precioVigente?: Prisma.SortOrder
   fecha?: Prisma.SortOrder
   producto?: Prisma.SortOrder
   precioKilo?: Prisma.SortOrder
 }
 
 export type PrecioVentaSumOrderByAggregateInput = {
+  precioVigente?: Prisma.SortOrder
   precioKilo?: Prisma.SortOrder
 }
 
 
 
 export type PrecioVentaSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  precioVigente?: boolean
   fecha?: boolean
   producto?: boolean
   precioKilo?: boolean
 }, ExtArgs["result"]["precioVenta"]>
 
 export type PrecioVentaSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  precioVigente?: boolean
   fecha?: boolean
   producto?: boolean
   precioKilo?: boolean
 }, ExtArgs["result"]["precioVenta"]>
 
 export type PrecioVentaSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  precioVigente?: boolean
   fecha?: boolean
   producto?: boolean
   precioKilo?: boolean
 }, ExtArgs["result"]["precioVenta"]>
 
 export type PrecioVentaSelectScalar = {
+  precioVigente?: boolean
   fecha?: boolean
   producto?: boolean
   precioKilo?: boolean
 }
 
-export type PrecioVentaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"fecha" | "producto" | "precioKilo", ExtArgs["result"]["precioVenta"]>
+export type PrecioVentaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"precioVigente" | "fecha" | "producto" | "precioKilo", ExtArgs["result"]["precioVenta"]>
 
 export type $PrecioVentaPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PrecioVenta"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    precioVigente: number | null
     fecha: Date
     producto: $Enums.Producto
     precioKilo: number
@@ -429,8 +462,8 @@ export interface PrecioVentaDelegate<ExtArgs extends runtime.Types.Extensions.In
    * // Get first 10 PrecioVentas
    * const precioVentas = await prisma.precioVenta.findMany({ take: 10 })
    * 
-   * // Only select the `fecha`
-   * const precioVentaWithFechaOnly = await prisma.precioVenta.findMany({ select: { fecha: true } })
+   * // Only select the `precioVigente`
+   * const precioVentaWithPrecioVigenteOnly = await prisma.precioVenta.findMany({ select: { precioVigente: true } })
    * 
    */
   findMany<T extends PrecioVentaFindManyArgs>(args?: Prisma.SelectSubset<T, PrecioVentaFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PrecioVentaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -474,9 +507,9 @@ export interface PrecioVentaDelegate<ExtArgs extends runtime.Types.Extensions.In
    *   ]
    * })
    * 
-   * // Create many PrecioVentas and only return the `fecha`
-   * const precioVentaWithFechaOnly = await prisma.precioVenta.createManyAndReturn({
-   *   select: { fecha: true },
+   * // Create many PrecioVentas and only return the `precioVigente`
+   * const precioVentaWithPrecioVigenteOnly = await prisma.precioVenta.createManyAndReturn({
+   *   select: { precioVigente: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -565,9 +598,9 @@ export interface PrecioVentaDelegate<ExtArgs extends runtime.Types.Extensions.In
    *   ]
    * })
    * 
-   * // Update zero or more PrecioVentas and only return the `fecha`
-   * const precioVentaWithFechaOnly = await prisma.precioVenta.updateManyAndReturn({
-   *   select: { fecha: true },
+   * // Update zero or more PrecioVentas and only return the `precioVigente`
+   * const precioVentaWithPrecioVigenteOnly = await prisma.precioVenta.updateManyAndReturn({
+   *   select: { precioVigente: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -769,6 +802,7 @@ export interface Prisma__PrecioVentaClient<T, Null = never, ExtArgs extends runt
  * Fields of the PrecioVenta model
  */
 export interface PrecioVentaFieldRefs {
+  readonly precioVigente: Prisma.FieldRef<"PrecioVenta", 'Int'>
   readonly fecha: Prisma.FieldRef<"PrecioVenta", 'DateTime'>
   readonly producto: Prisma.FieldRef<"PrecioVenta", 'Producto'>
   readonly precioKilo: Prisma.FieldRef<"PrecioVenta", 'Int'>

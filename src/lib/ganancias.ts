@@ -21,7 +21,26 @@ type Compra = {
   kilos: number;
   montoTotal: number;
 };
-type Venta = { fecha: Date; producto: Producto; precioKilo: number };
+type Venta = {
+  fecha: Date;
+  producto: Producto;
+  precioKilo: number;
+  precioVigente?: number | null;
+};
+
+export function preciosPorDia(ventas: Venta[]) {
+  const historial = [...ventas].sort((a, b) => b.fecha.getTime() - a.fecha.getTime());
+  return (producto: Producto, dia: string) => {
+    for (const venta of historial) {
+      if (venta.producto !== producto) continue;
+      const fecha = isoDia(venta.fecha);
+      if (fecha === dia) return venta.precioKilo;
+      if (fecha < dia && venta.precioVigente != null) return venta.precioVigente;
+    }
+    return null;
+  };
+}
+
 export type Lote = {
   dia: string;
   producto: Producto;
@@ -31,9 +50,7 @@ export type Lote = {
 };
 
 export function agruparCompras(compras: Compra[], ventas: Venta[]) {
-  const precios = new Map(
-    ventas.map((v) => [isoDia(v.fecha) + v.producto, v.precioKilo]),
-  );
+  const precioDia = preciosPorDia(ventas);
   const grupos = new Map<string, Lote>();
   for (const compra of compras) {
     const dia = isoDia(diaChile(compra.createdAt));
@@ -44,7 +61,7 @@ export function agruparCompras(compras: Compra[], ventas: Venta[]) {
       producto,
       kg: 0,
       costo: 0,
-      precio: precios.get(clave) ?? null,
+      precio: precioDia(producto, dia),
     };
     lote.kg += compra.kilos;
     lote.costo += compra.montoTotal;

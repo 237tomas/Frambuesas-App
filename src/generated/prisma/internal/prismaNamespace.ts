@@ -962,6 +962,7 @@ export type PesoBandejaScalarFieldEnum = (typeof PesoBandejaScalarFieldEnum)[key
 
 
 export const PrecioVentaScalarFieldEnum = {
+  precioVigente: 'precioVigente',
   fecha: 'fecha',
   producto: 'producto',
   precioKilo: 'precioKilo'

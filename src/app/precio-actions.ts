@@ -84,17 +84,18 @@ export async function guardarVenta(form: FormData) {
     revalidatePath("/");
     return "Cambió el día. Revisa la fecha antes de guardar.";
   }
-  return escribirVenta(form, fecha);
+  return escribirVenta(form, fecha, true);
 }
 
 export async function guardarVentaCaja(form: FormData) {
   await requireAdmin();
-  const fecha = fechaCaja(form.get("dia"), diaChile(new Date()));
+  const hoy = diaChile(new Date());
+  const fecha = fechaCaja(form.get("dia"), hoy);
   if (!fecha) return "Elige una fecha válida hasta hoy.";
-  return escribirVenta(form, fecha);
+  return escribirVenta(form, fecha, fecha.getTime() === hoy.getTime());
 }
 
-async function escribirVenta(form: FormData, fecha: Date) {
+async function escribirVenta(form: FormData, fecha: Date, esHoy: boolean) {
   const producto = z.enum(Producto).safeParse(form.get("producto"));
   const precio = z.coerce.number().int().positive().max(2147483647).safeParse(form.get("venta"));
   if (!producto.success || !precio.success) return "Revisa la fruta y el precio de venta por kilo.";
@@ -103,16 +104,32 @@ async function escribirVenta(form: FormData, fecha: Date) {
   const anterior = Number(form.get("anterior"));
   if (!Number.isInteger(anterior) || anterior < 0 || anterior > 2147483647) return "Revisa el precio anterior.";
   try {
-    const resultado = anterior
-      ? await prisma.precioVenta.updateMany({
-          where: { ...clave, precioKilo: anterior },
-          data: { precioKilo: precio.data },
-        })
-      : await prisma.precioVenta.createMany({
-          data: [{ ...clave, precioKilo: precio.data }],
-          skipDuplicates: true,
-        });
-    if (!resultado.count) {
+    const guardado = await prisma.$transaction(async (tx) => {
+      const registro = await tx.precioVenta.findUnique({
+        where: { fecha_producto: clave },
+      });
+      const vigente = registro ?? await tx.precioVenta.findFirst({
+        where: { producto: clave.producto, fecha: { lt: fecha }, precioVigente: { not: null } },
+        orderBy: { fecha: "desc" },
+      });
+      if ((registro?.precioKilo ?? vigente?.precioVigente ?? 0) !== anterior) return false;
+
+      const data = {
+        precioKilo: precio.data,
+        ...(esHoy ? { precioVigente: precio.data } : {}),
+      };
+      const resultado = registro
+        ? await tx.precioVenta.updateMany({
+            where: { ...clave, precioKilo: anterior },
+            data,
+          })
+        : await tx.precioVenta.createMany({
+            data: [{ ...clave, ...data }],
+            skipDuplicates: true,
+          });
+      return resultado.count === 1;
+    });
+    if (!guardado) {
       revalidatePath("/flujo-caja");
       revalidatePath("/");
       return "El precio de venta cambió. Revisa el valor actualizado.";

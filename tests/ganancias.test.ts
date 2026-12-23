@@ -5,6 +5,7 @@ import {
   diasPeriodo,
   fechaCaja,
   ingresoVenta,
+  preciosPorDia,
   resumen,
 } from "../src/lib/ganancias";
 
@@ -84,4 +85,44 @@ test("semana de domingo a sábado, mes bisiesto y límite de hoy", () => {
   assert.equal(diasPeriodo(hoy, "mes", hoy).length, 20);
   assert.equal(fechaCaja("2026-02-30", hoy), null);
   assert.equal(fechaCaja("2026-12-21", hoy), null);
+});
+
+test("mantiene el precio por fruta entre semanas y años hasta el siguiente cambio", () => {
+  const inicial = {
+    producto: fruta.producto,
+    fecha: new Date("2026-12-23"),
+    precioKilo: 2700,
+    precioVigente: 2700,
+  };
+  const ventas = [
+    inicial,
+    { ...inicial, fecha: new Date("2027-02-01"), precioKilo: 2900, precioVigente: 2900 },
+    { ...inicial, fecha: new Date("2027-01-02"), precioKilo: 2600, precioVigente: null },
+  ];
+  const precio = preciosPorDia(ventas);
+  assert.equal(precio("FRAMBUESA", "2026-12-22"), null);
+  assert.equal(precio("MORA", "2027-01-01"), null);
+  assert.equal(precio("FRAMBUESA", "2027-01-01"), 2700);
+  assert.equal(precio("FRAMBUESA", "2027-01-02"), 2600);
+  assert.equal(precio("FRAMBUESA", "2027-01-31"), 2700);
+  assert.equal(precio("FRAMBUESA", "2027-02-01"), 2900);
+  assert.equal(precio("FRAMBUESA", "2028-01-01"), 2900);
+  const lotes = agruparCompras([{
+    producto: fruta.producto,
+    createdAt: new Date("2027-01-31T15:00:00Z"),
+    kilos: 10,
+    montoTotal: 21000,
+  }], ventas);
+  assert.equal(resumen(lotes).ganancia, 6000);
+});
+
+test("corregir el día del cambio en Caja conserva la tarifa posterior", () => {
+  const precio = preciosPorDia([{
+    producto: fruta.producto,
+    fecha: hoy,
+    precioKilo: 2500,
+    precioVigente: 2700,
+  }]);
+  assert.equal(precio(fruta.producto, "2026-12-20"), 2500);
+  assert.equal(precio(fruta.producto, "2026-12-21"), 2700);
 });
