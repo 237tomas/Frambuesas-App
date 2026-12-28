@@ -9,9 +9,9 @@ function fechaValida(fecha: unknown): fecha is Date {
   return fecha instanceof Date && Number.isFinite(fecha.getTime());
 }
 
-export async function anularComprobante(id: string, pagadoEn: Date | null, password: string) {
+export async function anularComprobante(id: string, revision: number, pagadoEn: Date | null, password: string) {
   await requireAdmin();
-  if (typeof id !== "string" || !id || (pagadoEn !== null && !fechaValida(pagadoEn))) {
+  if (typeof id !== "string" || !id || !Number.isInteger(revision) || (pagadoEn !== null && !fechaValida(pagadoEn))) {
     return "Datos de comprobante inválidos.";
   }
   const error = await verificarClaveAdmin(password);
@@ -19,7 +19,7 @@ export async function anularComprobante(id: string, pagadoEn: Date | null, passw
   if (error === "configuracion") return "Revisa la configuración de acceso del administrador.";
   if (error) return "Contraseña incorrecta. Vuelve a intentarlo.";
 
-  return cambiarEstado(id, pagadoEn, null);
+  return cambiarEstado(id, pagadoEn, null, revision);
 }
 
 export async function restaurarComprobante(id: string, anuladoEn: Date) {
@@ -30,12 +30,12 @@ export async function restaurarComprobante(id: string, anuladoEn: Date) {
   return cambiarEstado(id, null, anuladoEn);
 }
 
-async function cambiarEstado(id: string, pagadoEn: Date | null, anuladoEn: Date | null) {
+async function cambiarEstado(id: string, pagadoEn: Date | null, anuladoEn: Date | null, revision?: number) {
   // Verificar el pago al borrar y la fecha exacta de anulación al restaurar.
   let comprobante;
   try {
     [comprobante] = await prisma.comprobante.updateManyAndReturn({
-      where: anuladoEn ? { id, anuladoEn } : { id, anuladoEn: null, pagadoEn },
+      where: anuladoEn ? { id, anuladoEn } : { id, anuladoEn: null, pagadoEn, revision },
       data: { anuladoEn: anuladoEn ? null : new Date() },
       select: { clienteId: true },
     });

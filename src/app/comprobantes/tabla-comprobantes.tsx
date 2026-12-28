@@ -1,3 +1,4 @@
+import { EnlaceEditar } from "@/app/comprobantes/enlace-editar";
 import { kilosPorFruta } from "@/lib/productos";
 import { EstadoPago } from "@/app/estado-pago";
 import { formatFechaChile } from "@/lib/timezone";
@@ -75,9 +76,11 @@ export function TablaComprobantes({ comprobantes, papelera = false, hasStorageCo
                   {!papelera && (hasStorageConfig ? (
                     <FotoComprobante id={item.id} folio={item.folio} cliente={cliente?.nombre ?? "Cliente no disponible"} />
                   ) : <span className="text-xs text-zinc-500">No disponible</span>)}
+                  {!papelera && <EnlaceEditar id={item.id} />}
                   <AccionComprobante
                     cliente={cliente?.nombre ?? "Cliente no disponible"}
                     id={item.id}
+                    revision={item.revision}
                     anuladoEn={item.anuladoEn}
                     folio={item.folio}
                     pesos={pesos}

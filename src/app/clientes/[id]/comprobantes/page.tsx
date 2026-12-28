@@ -1,3 +1,4 @@
+import { EnlaceEditar } from "@/app/comprobantes/enlace-editar";
 import { kilosPorFruta } from "@/lib/productos";
 import { EstadoPago } from "@/app/estado-pago";
 import type { Metadata } from "next";
@@ -227,6 +228,7 @@ export default async function ComprobantesPage({
                         </td>
                         <td data-label="Acciones" className="px-4 py-3 text-right text-sm">
                           <div className="flex justify-end gap-2">
+                            <EnlaceEditar id={item.id} />
                             {hasStorageConfig ? (
                               <FotoComprobante id={item.id} folio={item.folio} cliente={cliente?.nombre ?? "Cliente no disponible"} />
                             ) : <span className="text-xs text-zinc-500">No disponible</span>}

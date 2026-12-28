@@ -28,7 +28,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const item = await prisma.comprobante.findUnique({
     where: { id, anuladoEn: null },
     select: {
-      ...camposFruta, storagePath: true, folio: true, shortCode: true, createdAt: true,
+      ...camposFruta, revision: true, storagePath: true, folio: true, shortCode: true, createdAt: true,
       cliente: share && { select: { nombre: true, telefonoWhatsapp: true } },
     },
   });
@@ -49,11 +49,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (!code) {
     // Dos aperturas simultáneas deben compartir el mismo enlace histórico.
     await prisma.comprobante.updateMany({
-      where: { id, shortCode: null, anuladoEn: null },
+      where: { id, revision: item.revision, shortCode: null, anuladoEn: null },
       data: { shortCode: nuevoCodigoComprobante() },
     });
     const actualizado = await prisma.comprobante.findUnique({
-      where: { id, anuladoEn: null },
+      where: { id, revision: item.revision, anuladoEn: null },
       select: { shortCode: true },
     });
     if (!actualizado?.shortCode) return new Response("Comprobante no disponible.", { status: 404 });

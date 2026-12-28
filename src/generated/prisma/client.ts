@@ -76,3 +76,8 @@ export type PrecioVenta = Prisma.PrecioVentaModel
  *
  */
 export type DetalleFruta = Prisma.DetalleFrutaModel
+/**
+ * Model EdicionComprobante
+ *
+ */
+export type EdicionComprobante = Prisma.EdicionComprobanteModel

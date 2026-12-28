@@ -390,7 +390,8 @@ export const ModelName = {
   PrecioDia: 'PrecioDia',
   PesoBandeja: 'PesoBandeja',
   PrecioVenta: 'PrecioVenta',
-  DetalleFruta: 'DetalleFruta'
+  DetalleFruta: 'DetalleFruta',
+  EdicionComprobante: 'EdicionComprobante'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -406,7 +407,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "cliente" | "mensajeChat" | "comprobante" | "precioDia" | "pesoBandeja" | "precioVenta" | "detalleFruta"
+    modelProps: "cliente" | "mensajeChat" | "comprobante" | "precioDia" | "pesoBandeja" | "precioVenta" | "detalleFruta" | "edicionComprobante"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -928,6 +929,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    EdicionComprobante: {
+      payload: Prisma.$EdicionComprobantePayload<ExtArgs>
+      fields: Prisma.EdicionComprobanteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EdicionComprobanteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EdicionComprobantePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EdicionComprobanteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EdicionComprobantePayload>
+        }
+        findFirst: {
+          args: Prisma.EdicionComprobanteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EdicionComprobantePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EdicionComprobanteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EdicionComprobantePayload>
+        }
+        findMany: {
+          args: Prisma.EdicionComprobanteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EdicionComprobantePayload>[]
+        }
+        create: {
+          args: Prisma.EdicionComprobanteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EdicionComprobantePayload>
+        }
+        createMany: {
+          args: Prisma.EdicionComprobanteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EdicionComprobanteCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EdicionComprobantePayload>[]
+        }
+        delete: {
+          args: Prisma.EdicionComprobanteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EdicionComprobantePayload>
+        }
+        update: {
+          args: Prisma.EdicionComprobanteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EdicionComprobantePayload>
+        }
+        deleteMany: {
+          args: Prisma.EdicionComprobanteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EdicionComprobanteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EdicionComprobanteUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EdicionComprobantePayload>[]
+        }
+        upsert: {
+          args: Prisma.EdicionComprobanteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EdicionComprobantePayload>
+        }
+        aggregate: {
+          args: Prisma.EdicionComprobanteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEdicionComprobante>
+        }
+        groupBy: {
+          args: Prisma.EdicionComprobanteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EdicionComprobanteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EdicionComprobanteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EdicionComprobanteCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -994,6 +1069,8 @@ export type MensajeChatScalarFieldEnum = (typeof MensajeChatScalarFieldEnum)[key
 
 
 export const ComprobanteScalarFieldEnum = {
+  revision: 'revision',
+  pesajes: 'pesajes',
   producto: 'producto',
   modalidadPago: 'modalidadPago',
   metodoPago: 'metodoPago',
@@ -1058,12 +1135,38 @@ export const DetalleFrutaScalarFieldEnum = {
 export type DetalleFrutaScalarFieldEnum = (typeof DetalleFrutaScalarFieldEnum)[keyof typeof DetalleFrutaScalarFieldEnum]
 
 
+export const EdicionComprobanteScalarFieldEnum = {
+  comprobanteId: 'comprobanteId',
+  revision: 'revision',
+  fecha: 'fecha',
+  anterior: 'anterior',
+  cambios: 'cambios'
+} as const
+
+export type EdicionComprobanteScalarFieldEnum = (typeof EdicionComprobanteScalarFieldEnum)[keyof typeof EdicionComprobanteScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -1080,6 +1183,15 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 
@@ -1135,6 +1247,20 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
  */
 export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
     
+
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+
 
 
 /**
@@ -1294,6 +1420,7 @@ export type GlobalOmitConfig = {
   pesoBandeja?: Prisma.PesoBandejaOmit
   precioVenta?: Prisma.PrecioVentaOmit
   detalleFruta?: Prisma.DetalleFrutaOmit
+  edicionComprobante?: Prisma.EdicionComprobanteOmit
 }
 
 /* Types for Logging */

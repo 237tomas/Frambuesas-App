@@ -147,6 +147,7 @@ export async function crearComprobanteParaCliente(
   const data = {
     ...registroPago,
     createdAt: now,
+    pesajes: input.pesajes,
     clienteId: cliente.id,
     folio,
     shortCode,

@@ -9,6 +9,7 @@ type Props = {
   anuladoEn: Date | null;
   cliente: string;
   id: string;
+  revision: number;
   folio: string;
   pesos: string;
   montoTotal: number;
@@ -17,7 +18,7 @@ type Props = {
 };
 
 export function AccionComprobante({
-  anuladoEn, cliente, id, folio, pesos, montoTotal, pagadoEn, fechaProgramada,
+  anuladoEn, cliente, id, revision, folio, pesos, montoTotal, pagadoEn, fechaProgramada,
 }: Props) {
   const accion = anuladoEn ? "Restaurar" : "Borrar";
   const Icono = anuladoEn ? RotateCcw : Trash2;
@@ -37,7 +38,7 @@ export function AccionComprobante({
       try {
         const mensaje = anuladoEn
           ? await restaurarComprobante(id, anuladoEn)
-          : await anularComprobante(id, pagadoEn, password);
+          : await anularComprobante(id, revision, pagadoEn, password);
         if (mensaje) setError(mensaje);
         else dialog.current?.close();
       } catch {

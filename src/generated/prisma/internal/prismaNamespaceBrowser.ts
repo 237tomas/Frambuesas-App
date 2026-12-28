@@ -57,7 +57,8 @@ export const ModelName = {
   PrecioDia: 'PrecioDia',
   PesoBandeja: 'PesoBandeja',
   PrecioVenta: 'PrecioVenta',
-  DetalleFruta: 'DetalleFruta'
+  DetalleFruta: 'DetalleFruta',
+  EdicionComprobante: 'EdicionComprobante'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -103,6 +104,8 @@ export type MensajeChatScalarFieldEnum = (typeof MensajeChatScalarFieldEnum)[key
 
 
 export const ComprobanteScalarFieldEnum = {
+  revision: 'revision',
+  pesajes: 'pesajes',
   producto: 'producto',
   modalidadPago: 'modalidadPago',
   metodoPago: 'metodoPago',
@@ -167,12 +170,38 @@ export const DetalleFrutaScalarFieldEnum = {
 export type DetalleFrutaScalarFieldEnum = (typeof DetalleFrutaScalarFieldEnum)[keyof typeof DetalleFrutaScalarFieldEnum]
 
 
+export const EdicionComprobanteScalarFieldEnum = {
+  comprobanteId: 'comprobanteId',
+  revision: 'revision',
+  fecha: 'fecha',
+  anterior: 'anterior',
+  cambios: 'cambios'
+} as const
+
+export type EdicionComprobanteScalarFieldEnum = (typeof EdicionComprobanteScalarFieldEnum)[keyof typeof EdicionComprobanteScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -189,4 +218,13 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 

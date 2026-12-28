@@ -1,14 +1,11 @@
-import { camposFruta, porFruta, kilosPorFruta } from "@/lib/productos";
+import { camposFruta, porFruta } from "@/lib/productos";
 import { ventasPeriodo } from "@/lib/ventas";
 import { ingresoVenta, preciosPorDia } from "@/lib/ganancias";
 import { isoDia, sumarDias } from "@/lib/semana-pagos";
 import { diaChile } from "@/lib/estado-pago";
-import { EstadoPago } from "@/app/estado-pago";
 import { nombreProducto, productos } from "@/lib/productos";
 import { AjusteCompra } from "./precio-dia";
-import Link from "next/link";
 import {
-  ArrowRight,
   CalendarDays,
   Layers,
   ShoppingBag,
@@ -19,8 +16,6 @@ import {
 import { requireAdmin } from "@/lib/admin-auth";
 import { formatCLP } from "@/lib/comprobante-ui";
 import { hasDatabaseUrl, prisma } from "@/lib/prisma";
-import { hasSupabaseAdminEnv } from "@/lib/supabase-admin";
-import { FotoComprobante } from "@/app/comprobantes/foto-comprobante";
 import { CHILE_TIME_ZONE, getChileDateParts } from "@/lib/timezone";
 
 const kilos = new Intl.NumberFormat("es-CL", { maximumFractionDigits: 3 });
@@ -50,32 +45,18 @@ async function loadPanel(now: Date) {
     ),
     total: 0,
   }));
-  const [rows, latest] = await Promise.all([
-    prisma.comprobante.findMany({
-      where: {
-        anuladoEn: null,
-        createdAt: {
-          gte: new Date(Date.UTC(year, month - 1, day - 6)),
-          lte: now,
-        },
+  const rows = await prisma.comprobante.findMany({
+    where: {
+      anuladoEn: null,
+      createdAt: {
+        gte: new Date(Date.UTC(year, month - 1, day - 6)),
+        lte: now,
       },
-      select: {
-        createdAt: true, ...camposFruta,
-      },
-    }),
-    prisma.comprobante.findMany({
-      where: { anuladoEn: null },
-      orderBy: { createdAt: "desc" },
-      take: 5,
-      select: {
-        id: true,
-        createdAt: true,
-        ...camposFruta,
-        folio: true, pagadoEn: true, metodoPago: true, fechaProgramada: true,
-        cliente: { select: { nombre: true } },
-      },
-    }),
-  ]);
+    },
+    select: {
+      createdAt: true, ...camposFruta,
+    },
+  });
   for (const row of rows) {
     const local = getChileDateParts(row.createdAt);
     const localNoon = Date.UTC(local.year, local.month - 1, local.day, 12);
@@ -92,7 +73,7 @@ async function loadPanel(now: Date) {
       fruta.bandejas += detalle.bandejas;
     }
   }
-  return { week, latest };
+  return { week };
 }
 
 function resultadoFruta(ganancia: number | null) {
@@ -136,7 +117,7 @@ export default async function Home() {
       </main>
     );
   const fecha = diaChile(now);
-  const [{ week, latest }, bandeja, precios, ventas] = await Promise.all([
+  const [{ week }, bandeja, precios, ventas] = await Promise.all([
     loadPanel(now),
     prisma.pesoBandeja.findUnique({ where: { id: 1 } }),
     prisma.precioDia.findMany(),
@@ -258,72 +239,6 @@ export default async function Home() {
               resumen={kg === 0 ? "Sin compras hoy" : kilos.format(kg) + " kg · " + resultadoFruta(ganancia)} />
           ))}
         </div>
-      </section>
-      <section className="surface recent">
-        <header>
-          <h2>Últimos comprobantes</h2>
-          <Link href="/comprobantes">
-            Ver todos <ArrowRight size={16} />
-          </Link>
-        </header>
-        {latest.length === 0 ? (
-          <p className="p-6 text-sm text-zinc-600">
-            Aún no hay comprobantes.{" "}
-            <Link href="/compras">Registrar primera compra</Link>
-          </p>
-        ) : (
-          <table className="records">
-            <thead>
-              <tr>
-                <th>Cliente</th>
-                <th>Fecha</th>
-                <th>Kilos y bandejas</th>
-                <th>Total</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {latest.map((item) => {
-                const name = item.cliente.nombre;
-                return (
-                  <tr key={item.id}>
-                    <td data-label="Cliente">
-                      <div className="person">
-                        <span aria-hidden="true">
-                          {name
-                            .trim()
-                            .split(/\s+/)
-                            .slice(0, 2)
-                            .map((s) => s[0])
-                            .join("")
-                            .toUpperCase()}
-                        </span>
-                        <div>{name}<EstadoPago item={item} /></div>
-                      </div>
-                    </td>
-                    <td data-label="Fecha">
-                      {dateLabel.format(item.createdAt)}
-                    </td>
-                    <td data-label="Kilos y bandejas">
-                      <span className="whitespace-pre-line">{kilosPorFruta([item])}</span>
-                      <div>{bandejasTexto(item.bandejas)}</div>
-                    </td>
-                    <td data-label="Total">
-                      <b>{formatCLP(item.montoTotal)}</b>
-                    </td>
-                    <td data-label="Acciones">
-                      {hasSupabaseAdminEnv() ? (
-                        <FotoComprobante id={item.id} folio={item.folio} cliente={name} />
-                      ) : (
-                        <span className="text-xs">Imagen no disponible</span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        )}
       </section>
       <GraficoSemanal titulo="Todas las frutas" dias={week} />
       <div className="grid gap-x-5 lg:grid-cols-2">

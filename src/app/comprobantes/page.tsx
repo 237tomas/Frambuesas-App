@@ -19,6 +19,7 @@ type ComprobantesGlobalPageProps = {
     clienteId?: string;
     page?: string;
     vista?: string;
+    editado?: string;
   }>;
 };
 
@@ -28,7 +29,7 @@ export default async function ComprobantesGlobalPage({
 }: ComprobantesGlobalPageProps) {
   await requireAdmin();
 
-  const { clienteId, page, vista } = await searchParams;
+  const { clienteId, page, vista, editado } = await searchParams;
   const papelera = vista === "papelera";
   const currentPage = Math.max(1, Number.parseInt(page ?? "1", 10) || 1);
 
@@ -69,6 +70,7 @@ export default async function ComprobantesGlobalPage({
           </Link>
         </header>
 
+        {editado === "1" && <p role="status" className="mb-4 rounded-xl bg-emerald-50 p-4 text-emerald-900">Comprobante actualizado correctamente.</p>}
         <nav aria-label="Vistas de comprobantes" className="mb-5 flex gap-2 text-sm font-semibold">
           {["Comprobantes", "Papelera"].map((nombre, index) => {
             const esPapelera = index === 1;

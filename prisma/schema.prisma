@@ -53,6 +53,9 @@ enum Producto {
 }
 
 model Comprobante {
+  revision      Int @default(0)
+  pesajes       Json?
+  ediciones     EdicionComprobante[]
   detalles      DetalleFruta[]
   producto      Producto? @default(FRAMBUESA)
   modalidadPago ModalidadPago?
@@ -112,4 +115,15 @@ model DetalleFruta {
   montoTotal    Int
 
   @@id([comprobanteId, producto])
+}
+
+model EdicionComprobante {
+  comprobanteId String
+  comprobante   Comprobante @relation(fields: [comprobanteId], references: [id], onDelete: Cascade)
+  revision      Int
+  fecha         DateTime @default(now())
+  anterior      Json
+  cambios       String[]
+
+  @@id([comprobanteId, revision])
 }
