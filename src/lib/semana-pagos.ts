@@ -28,3 +28,10 @@ export function semanaPagos(fecha: string | undefined, ahora: Date) {
     intervalo: { gte: inicioChile(domingo), lt: inicioChile(sumarDias(sabado, 1)) },
   };
 }
+
+export function pendientesHasta(sabado: Date) {
+  return {
+    anuladoEn: null, modalidadPago: "SABADO", pagadoEn: null,
+    fechaProgramada: { lte: sabado },
+  } as const;
+}

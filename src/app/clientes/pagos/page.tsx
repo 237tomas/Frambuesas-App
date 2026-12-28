@@ -15,7 +15,7 @@ export const metadata = { title: "Pagos a clientes" };
 const inmediatos = { clave: "inmediatos", titulo: "Pagos inmediatos", icono: Banknote, color: "bg-sky-50 text-sky-800" } as const;
 const secciones = [
   { clave: "pendientes", titulo: "Pendientes para el sábado", icono: CalendarClock, color: "bg-amber-50 text-amber-900" },
-  { clave: "transferencias", titulo: "Pagos del sábado realizados", icono: CheckCheck, color: "bg-emerald-50 text-emerald-800" },
+  { clave: "transferencias", titulo: "Transferencias semanales realizadas", icono: CheckCheck, color: "bg-emerald-50 text-emerald-800" },
   inmediatos,
 ] as const;
 
@@ -35,7 +35,7 @@ export default async function PagosPage({ searchParams }: {
   const q = typeof params.q === "string" ? params.q.trim() : "";
   const panel = params.vista === "transferencias";
   const datos = await pagosSemana(params.fecha, q);
-  const { grupos, sabado, domingo, atrasos, clientesVencidos, vencida } = datos;
+  const { grupos, sabado, domingo, actual, saldoAnterior, trasladado } = datos;
   function enlace(fecha: string, transferir = panel, filtro = q) {
     const query = new URLSearchParams();
     if (transferir) query.set("vista", "transferencias");
@@ -43,15 +43,16 @@ export default async function PagosPage({ searchParams }: {
     if (filtro) query.set("q", filtro);
     return "/clientes/pagos?" + query.toString();
   }
+  const fechaVista = actual ? "" : isoDia(sabado);
   const semana = (dias: number) => enlace(isoDia(sumarDias(sabado, dias)));
   const pestana = "border-b-2 px-2 py-3 text-center text-sm font-semibold sm:px-5 aria-[current=page]:border-rose-600 aria-[current=page]:text-rose-700 border-transparent text-zinc-600";
   const seccionesSemana = secciones.map(s => ({
-    ...s, titulo: s.clave === "pendientes" && vencida ? "Pendientes vencidos" : s.titulo,
+    ...s,
     lista: grupos[s.clave],
   }));
   const destinos = {
-    pendientes: enlace(isoDia(sabado), true) + "#pendientes",
-    transferencias: undefined,
+    pendientes: enlace(fechaVista, true) + "#pendientes",
+    transferencias: "#realizadas",
     inmediatos: "#inmediatos",
   };
   const flecha = "rounded-xl border border-zinc-200 p-2 hover:bg-rose-50 text-rose-700";
@@ -66,24 +67,9 @@ export default async function PagosPage({ searchParams }: {
       </header>
 
       <nav aria-label="Vistas de pagos" className="mb-5 flex border-b border-zinc-200">
-        <Link href={enlace(isoDia(sabado), false)} aria-current={!panel ? "page" : undefined} className={pestana}>Resumen semanal</Link>
-        <Link href={enlace(isoDia(sabado), true)} aria-current={panel ? "page" : undefined} className={pestana}>Realizar transferencias</Link>
+        <Link href={enlace(fechaVista, false)} aria-current={!panel ? "page" : undefined} className={pestana}>Resumen semanal</Link>
+        <Link href={enlace(fechaVista, true)} aria-current={panel ? "page" : undefined} className={pestana}>Realizar transferencias</Link>
       </nav>
-
-      {atrasos.size > 0 && (
-        <details className="mb-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-900">
-          <summary className="cursor-pointer font-semibold">
-            Pagos vencidos · {clientes(clientesVencidos)} · {formatCLP([...atrasos.values()].reduce((s, n) => s + n, 0))}
-            <span className="mt-1 block text-sm underline sm:ml-2 sm:inline">Ver todas las semanas</span>
-          </summary>
-          {[...atrasos].map(([dia, monto]) => (
-            <Link key={dia} href={enlace(dia, true, "") + "#pendientes"}
-              className="mt-3 block text-sm font-medium underline">
-              Sábado {fechaPago(new Date(dia))} · {formatCLP(monto)} →
-            </Link>
-          ))}
-        </details>
-      )}
 
       <section className="surface mb-5 flex flex-wrap items-center justify-between gap-4 p-4">
         <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
@@ -100,12 +86,26 @@ export default async function PagosPage({ searchParams }: {
           <button className="rounded-xl bg-zinc-900 px-4 py-2 text-sm font-semibold text-white">Buscar</button>
         </form>
       </section>
-      {q && <p className="mb-4 break-words">Resultados de “{q}” · <Link href={enlace(isoDia(sabado), panel, "")} className="text-rose-700 underline">Ver todos</Link></p>}
+      {q && <p className="mb-4 break-words">Resultados de “{q}” · <Link href={enlace(fechaVista, panel, "")} className="text-rose-700 underline">Ver todos</Link></p>}
+
+      {saldoAnterior > 0 && (
+        <p className="mb-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+          El total pendiente incluye <strong>{formatCLP(saldoAnterior)}</strong> de semanas anteriores.
+        </p>
+      )}
+      {trasladado > 0 && (
+        <p className="mb-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+          Se trasladaron {formatCLP(trasladado)} pendientes a la semana actual.{" "}
+          <Link className="font-semibold underline" href={enlace("", true)}>
+            Ver saldo acumulado
+          </Link>
+        </p>
+      )}
 
       {panel ? <Transferencias key={isoDia(sabado)} semana={datos} /> : (
         <>
-          <div className="mb-5 grid gap-3 sm:grid-cols-3">
-            {seccionesSemana.map(({ clave, titulo, lista, icono: Icono, color }) => (
+          <div className={`mb-5 grid gap-3 ${actual ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+            {seccionesSemana.filter(s => actual || s.clave !== "pendientes").map(({ clave, titulo, lista, icono: Icono, color }) => (
               <a key={clave} href={destinos[clave]} className="surface flex items-center justify-between gap-2 p-4 sm:block">
                 <div className="flex items-center gap-2 text-sm font-medium">
                   <Icono size={32} className={`shrink-0 rounded-lg p-1.5 ${color}`} />{titulo}
@@ -117,6 +117,26 @@ export default async function PagosPage({ searchParams }: {
               </a>
             ))}
           </div>
+
+          <section id="realizadas" className="surface mb-5 scroll-mt-24 p-4 sm:p-6">
+            <h2 className="text-lg font-semibold">Transferencias semanales realizadas</h2>
+            {!grupos.transferencias.size && <p className="mt-3 text-sm text-zinc-500">Sin registros para esta selección.</p>}
+            {[...grupos.transferencias].map(([clienteId, filas]) => (
+              <details key={clienteId} className="mt-4 border-t border-zinc-100 pt-4">
+                <summary className="cursor-pointer break-words">
+                  <strong>{filas[0].cliente.nombre}</strong> · {filas[0].cliente.rut} · {formatCLP(total(filas))}
+                </summary>
+                {filas.map(f => (
+                  <div key={f.id} className="mt-2 rounded-xl bg-zinc-50 p-3 text-sm">
+                    <strong>{f.folio} · {formatCLP(f.montoTotal)}</strong>
+                    <p>Entrega · {formatFechaChile(f.createdAt)}</p>
+                    {f.fechaProgramada && <p>Sábado original · {fechaPago(f.fechaProgramada)}</p>}
+                    {f.pagadoEn && <p>Pago · {formatFechaChile(f.pagadoEn)}</p>}
+                  </div>
+                ))}
+              </details>
+            ))}
+          </section>
 
           <section id={inmediatos.clave} className="surface mb-5 scroll-mt-24 p-4 sm:p-6">
             <h2 className="text-lg font-semibold">{inmediatos.titulo}</h2>

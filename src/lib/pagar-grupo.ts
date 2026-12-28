@@ -1,3 +1,5 @@
+import { sabadoPago } from "./estado-pago";
+import { pendientesHasta } from "./semana-pagos";
 import { prisma } from "./prisma";
 
 export type GrupoPago = {
@@ -11,17 +13,17 @@ export class GrupoModificado extends Error {}
 
 export async function pagarGrupo(grupo: GrupoPago) {
   return prisma.$transaction(async (tx) => {
+    const ahora = new Date();
+    const corte = sabadoPago(ahora);
+    if (grupo.fecha.getTime() !== corte.getTime()) throw new GrupoModificado();
     // Bloquear y actualizar únicamente las entregas que siguen pendientes.
     // Si cambió el grupo revisado, lanzar revierte toda la operación.
     const filas = await tx.comprobante.updateManyAndReturn({
       where: {
-        anuladoEn: null,
+        ...pendientesHasta(corte),
         clienteId: grupo.clienteId,
-        modalidadPago: "SABADO",
-        fechaProgramada: grupo.fecha,
-        pagadoEn: null,
       },
-      data: { metodoPago: "TRANSFERENCIA", pagadoEn: new Date() },
+      data: { metodoPago: "TRANSFERENCIA", pagadoEn: ahora },
       select: { id: true, montoTotal: true },
     });
     const ids = new Set(grupo.ids);

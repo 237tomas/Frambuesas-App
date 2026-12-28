@@ -20,7 +20,7 @@ export async function registrarPago(grupo: GrupoPago) {
     await pagarGrupo(datos.data);
   } catch (error) {
     if (error instanceof GrupoModificado) {
-      return "Las entregas cambiaron o ya se pagaron. Actualiza la página para revisar el saldo.";
+      return "Cambió la semana o el saldo pendiente. Vuelve a la semana actual y revisa el monto antes de confirmar.";
     }
     return "No pudimos confirmar el registro. Actualiza la página y revisa el estado antes de reintentar.";
   }

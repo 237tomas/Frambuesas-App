@@ -9,9 +9,10 @@ import type { GrupoPago } from "@/lib/pagar-grupo";
 
 const boton = "min-h-11 rounded-xl bg-rose-600 px-4 font-semibold text-white hover:bg-rose-700 disabled:opacity-50";
 
-export function ConfirmarPago({ cliente, grupo, folios, pagado, conCheck = false }: {
+export function ConfirmarPago({ cliente, grupo, folios, saldoAnterior, pagado, conCheck = false }: {
   conCheck?: boolean;
   folios: string[];
+  saldoAnterior: number;
   pagado: number;
   cliente: { nombre: string; rut: string };
   grupo: GrupoPago;
@@ -44,13 +45,19 @@ export function ConfirmarPago({ cliente, grupo, folios, pagado, conCheck = false
         if (guardando) e.preventDefault();
       }} className="fixed max-h-[90dvh] overflow-auto break-words inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-5 text-zinc-900 backdrop:bg-zinc-950/45">
         <fieldset disabled={guardando} className="grid min-w-0 gap-4">
-          <h2 className="text-lg font-semibold">Pago del sábado {fechaPago(grupo.fecha)}</h2>
+          <h2 className="text-lg font-semibold">Transferencia · Semana al {fechaPago(grupo.fecha)}</h2>
           <div>
             <p>{cliente.nombre} · {cliente.rut}</p>
             <p className="text-xl font-bold">{formatCLP(grupo.total)}</p>
+            {saldoAnterior > 0 && (
+              <p className="my-2 text-sm text-amber-900">
+                Saldo anterior · {formatCLP(saldoAnterior)}<br />
+                Esta semana · {formatCLP(grupo.total - saldoAnterior)}
+              </p>
+            )}
             <p className="text-sm">Comprobantes ({folios.length}) · {folios.join(", ")}</p>
           </div>
-          {pagado > 0 && <p className="text-amber-900">Este cliente ya recibió {formatCLP(pagado)} por otras entregas de esta semana. El monto a confirmar solo incluye el saldo pendiente.</p>}
+          {pagado > 0 && <p className="text-amber-900">Este cliente ya recibió {formatCLP(pagado)} esta semana por otras entregas. El monto a confirmar solo incluye el saldo pendiente.</p>}
           <p>Medio de pago · Transferencia bancaria</p>
           {error && <p role="alert" className="text-rose-700">{error}</p>}
           <button className={boton} disabled={!!error} onClick={confirmar}>
