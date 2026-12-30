@@ -78,7 +78,8 @@ export function Navigation({ children, demo }: { children: ReactNode; demo: bool
   const [small, setSmall] = useState(false);
   if (
     !Object.values(links).some(([href]) => path === href) &&
-    !path.startsWith("/clientes/")
+    !path.startsWith("/clientes/") &&
+    path !== "/flujo-caja/ventas"
   )
     return children;
 
@@ -97,6 +98,7 @@ export function Navigation({ children, demo }: { children: ReactNode; demo: bool
     const [href, label, Icon] = links[key];
     const active =
       path === href ||
+      (key === "cash" && path === "/flujo-caja/ventas") ||
       (key === "clients" &&
         path.startsWith("/clientes/") &&
         (mobile || (path !== links.add[0] && path !== links.payments[0])));

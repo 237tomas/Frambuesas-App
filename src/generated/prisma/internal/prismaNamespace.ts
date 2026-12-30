@@ -391,7 +391,9 @@ export const ModelName = {
   PesoBandeja: 'PesoBandeja',
   PrecioVenta: 'PrecioVenta',
   DetalleFruta: 'DetalleFruta',
-  EdicionComprobante: 'EdicionComprobante'
+  EdicionComprobante: 'EdicionComprobante',
+  VentaDiaria: 'VentaDiaria',
+  FrutaVenta: 'FrutaVenta'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -407,7 +409,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "cliente" | "mensajeChat" | "comprobante" | "precioDia" | "pesoBandeja" | "precioVenta" | "detalleFruta" | "edicionComprobante"
+    modelProps: "cliente" | "mensajeChat" | "comprobante" | "precioDia" | "pesoBandeja" | "precioVenta" | "detalleFruta" | "edicionComprobante" | "ventaDiaria" | "frutaVenta"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1003,6 +1005,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    VentaDiaria: {
+      payload: Prisma.$VentaDiariaPayload<ExtArgs>
+      fields: Prisma.VentaDiariaFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VentaDiariaFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VentaDiariaPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VentaDiariaFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VentaDiariaPayload>
+        }
+        findFirst: {
+          args: Prisma.VentaDiariaFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VentaDiariaPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VentaDiariaFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VentaDiariaPayload>
+        }
+        findMany: {
+          args: Prisma.VentaDiariaFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VentaDiariaPayload>[]
+        }
+        create: {
+          args: Prisma.VentaDiariaCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VentaDiariaPayload>
+        }
+        createMany: {
+          args: Prisma.VentaDiariaCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VentaDiariaCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VentaDiariaPayload>[]
+        }
+        delete: {
+          args: Prisma.VentaDiariaDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VentaDiariaPayload>
+        }
+        update: {
+          args: Prisma.VentaDiariaUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VentaDiariaPayload>
+        }
+        deleteMany: {
+          args: Prisma.VentaDiariaDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VentaDiariaUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VentaDiariaUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VentaDiariaPayload>[]
+        }
+        upsert: {
+          args: Prisma.VentaDiariaUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VentaDiariaPayload>
+        }
+        aggregate: {
+          args: Prisma.VentaDiariaAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVentaDiaria>
+        }
+        groupBy: {
+          args: Prisma.VentaDiariaGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VentaDiariaGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VentaDiariaCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VentaDiariaCountAggregateOutputType> | number
+        }
+      }
+    }
+    FrutaVenta: {
+      payload: Prisma.$FrutaVentaPayload<ExtArgs>
+      fields: Prisma.FrutaVentaFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FrutaVentaFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FrutaVentaPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FrutaVentaFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FrutaVentaPayload>
+        }
+        findFirst: {
+          args: Prisma.FrutaVentaFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FrutaVentaPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FrutaVentaFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FrutaVentaPayload>
+        }
+        findMany: {
+          args: Prisma.FrutaVentaFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FrutaVentaPayload>[]
+        }
+        create: {
+          args: Prisma.FrutaVentaCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FrutaVentaPayload>
+        }
+        createMany: {
+          args: Prisma.FrutaVentaCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FrutaVentaCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FrutaVentaPayload>[]
+        }
+        delete: {
+          args: Prisma.FrutaVentaDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FrutaVentaPayload>
+        }
+        update: {
+          args: Prisma.FrutaVentaUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FrutaVentaPayload>
+        }
+        deleteMany: {
+          args: Prisma.FrutaVentaDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FrutaVentaUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FrutaVentaUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FrutaVentaPayload>[]
+        }
+        upsert: {
+          args: Prisma.FrutaVentaUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FrutaVentaPayload>
+        }
+        aggregate: {
+          args: Prisma.FrutaVentaAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFrutaVenta>
+        }
+        groupBy: {
+          args: Prisma.FrutaVentaGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FrutaVentaGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FrutaVentaCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FrutaVentaCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1144,6 +1294,26 @@ export const EdicionComprobanteScalarFieldEnum = {
 } as const
 
 export type EdicionComprobanteScalarFieldEnum = (typeof EdicionComprobanteScalarFieldEnum)[keyof typeof EdicionComprobanteScalarFieldEnum]
+
+
+export const VentaDiariaScalarFieldEnum = {
+  fecha: 'fecha',
+  revision: 'revision'
+} as const
+
+export type VentaDiariaScalarFieldEnum = (typeof VentaDiariaScalarFieldEnum)[keyof typeof VentaDiariaScalarFieldEnum]
+
+
+export const FrutaVentaScalarFieldEnum = {
+  fecha: 'fecha',
+  producto: 'producto',
+  orden: 'orden',
+  bandejas: 'bandejas',
+  gramosNetos: 'gramosNetos',
+  precioKilo: 'precioKilo'
+} as const
+
+export type FrutaVentaScalarFieldEnum = (typeof FrutaVentaScalarFieldEnum)[keyof typeof FrutaVentaScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1421,6 +1591,8 @@ export type GlobalOmitConfig = {
   precioVenta?: Prisma.PrecioVentaOmit
   detalleFruta?: Prisma.DetalleFrutaOmit
   edicionComprobante?: Prisma.EdicionComprobanteOmit
+  ventaDiaria?: Prisma.VentaDiariaOmit
+  frutaVenta?: Prisma.FrutaVentaOmit
 }
 
 /* Types for Logging */

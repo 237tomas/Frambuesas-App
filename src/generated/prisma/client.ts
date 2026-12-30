@@ -81,3 +81,13 @@ export type DetalleFruta = Prisma.DetalleFrutaModel
  *
  */
 export type EdicionComprobante = Prisma.EdicionComprobanteModel
+/**
+ * Model VentaDiaria
+ *
+ */
+export type VentaDiaria = Prisma.VentaDiariaModel
+/**
+ * Model FrutaVenta
+ *
+ */
+export type FrutaVenta = Prisma.FrutaVentaModel

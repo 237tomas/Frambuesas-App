@@ -58,7 +58,9 @@ export const ModelName = {
   PesoBandeja: 'PesoBandeja',
   PrecioVenta: 'PrecioVenta',
   DetalleFruta: 'DetalleFruta',
-  EdicionComprobante: 'EdicionComprobante'
+  EdicionComprobante: 'EdicionComprobante',
+  VentaDiaria: 'VentaDiaria',
+  FrutaVenta: 'FrutaVenta'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -179,6 +181,26 @@ export const EdicionComprobanteScalarFieldEnum = {
 } as const
 
 export type EdicionComprobanteScalarFieldEnum = (typeof EdicionComprobanteScalarFieldEnum)[keyof typeof EdicionComprobanteScalarFieldEnum]
+
+
+export const VentaDiariaScalarFieldEnum = {
+  fecha: 'fecha',
+  revision: 'revision'
+} as const
+
+export type VentaDiariaScalarFieldEnum = (typeof VentaDiariaScalarFieldEnum)[keyof typeof VentaDiariaScalarFieldEnum]
+
+
+export const FrutaVentaScalarFieldEnum = {
+  fecha: 'fecha',
+  producto: 'producto',
+  orden: 'orden',
+  bandejas: 'bandejas',
+  gramosNetos: 'gramosNetos',
+  precioKilo: 'precioKilo'
+} as const
+
+export type FrutaVentaScalarFieldEnum = (typeof FrutaVentaScalarFieldEnum)[keyof typeof FrutaVentaScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -127,3 +127,23 @@ model EdicionComprobante {
 
   @@id([comprobanteId, revision])
 }
+
+// Vouchers entregados por el comprador. Independientes de PrecioVenta.
+model VentaDiaria {
+  fecha    DateTime     @id @db.Date
+  revision Int          @default(0)
+  frutas   FrutaVenta[]
+}
+
+model FrutaVenta {
+  fecha       DateTime    @db.Date
+  venta       VentaDiaria @relation(fields: [fecha], references: [fecha])
+  producto    Producto
+  orden       Int
+  bandejas    Int
+  gramosNetos Int
+  precioKilo  Int
+
+  @@id([fecha, producto])
+  @@index([producto, fecha])
+}

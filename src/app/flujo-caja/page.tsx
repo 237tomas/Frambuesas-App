@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { camposFruta, porFruta } from "@/lib/productos";
 import { ventasPeriodo } from "@/lib/ventas";
 import { ComprasSemanales } from "./compras-semanales";
@@ -98,6 +99,12 @@ export default async function FlujoCajaPage({
           <div>
             <h1>Flujo de caja</h1>
           </div>
+          <Link
+            href="/flujo-caja/ventas"
+            className="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-800"
+          >
+            VENTA
+          </Link>
         </header>
         <PanelGanancias
           fecha={isoDia(fecha)}
